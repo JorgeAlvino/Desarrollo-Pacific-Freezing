@@ -1,0 +1,221 @@
+/*
+ * It is advised not to edit the smartadmin_production.css
+ * as this will override any changes you make in the 
+ * later versions of this theme. 
+ * 
+ * We advise that you use use this CSS to override 
+ * SmartAdmin styles. 
+ * 
+ * Rename the stylesheet to whatever your liking so it will stay
+ * unique to you with each update of SmartAdmin.
+ */
+
+/*
+ * INDEX
+ * 
+ * - HTML
+ * - BODY
+ * - CUSTOM STYLES
+ */
+ 
+ #grid{
+ 	border-left:0;
+ }
+
+.k-grid td{
+	overflow:visible;
+}
+
+
+.SmallBox {
+	top:95px;
+}
+
+#logo{
+	color:#fdfdfd;
+	margin-top: 5px;
+}
+
+#logo img{
+	width: 60px !important;
+	height: 30px !important;
+}
+
+/* grid */
+
+.k-grid td{
+	border-width: 0 0 1px 0px;
+}
+
+
+#freezescreen {
+    visibility: show;
+    opacity: 1;
+    top: 0;
+    left: 0;
+    /*background-color: #fff;*/
+    position: absolute;
+    min-width: 100%;
+    min-height: 100%;
+    z-index:9999;
+}
+
+
+.grid-button-tool{
+	height: 16px;
+  padding: 3px 3px;
+  font-size:10px;
+}
+
+.aui-button.aui-dropdown2-trigger.active:first-child, .aui-button.aui-dropdown2-trigger.active{
+	padding-bottom:4px;
+}
+
+
+.liq_estado_ok{
+	color:green;
+	font-size:13px;
+	
+}
+
+.liq_estado_null{
+	color:#ccc;
+	font-size:13px;
+}
+
+
+#ribbon .breadcrumb li{
+	display:inline-block;
+	color:#262626!important;
+	font-size:13px;
+	font-weight:600;
+}
+
+
+
+#ribbon .breadcrumb{
+	margin-top:10px;
+	padding-top:0!important;
+}
+
+#ribbon .k-widget{
+	margin-top:3px;
+	clear:both;
+}
+
+.searchbox{
+	position:relative;
+}
+
+.searchbox .k-uniE600 {
+    position: absolute;
+    font-size: 15px;
+    left: 8px;
+    top: 3px;
+    color: #a9a9a9;
+}
+
+.searchbox .k-textbox{
+	padding-left:20px;
+}
+
+#ribbon .k-dropdown-wrap{
+	background-color:#fff;
+}
+
+strong{
+	font-weight:700;
+}
+
+
+/* messenger */
+
+.message-fail .messenger-message-inner{
+	color:#E53935;
+}
+
+.message-fail .messenger-message-inner:before{
+	background-color:#E53935;
+}
+
+.forauibuttoncompact{
+	float:left;
+	font-size:20px;
+	line-height:20px;
+	margin-top: 0px;
+  margin-right: 3px;
+}
+
+.searchform input.searchbox{
+	padding-left: 24px;
+	position: relative;
+}
+
+.searchform::after {
+	font-family: "Material Icons";
+  font-size: 16px;
+  content: "\e8b6";
+  color: #707070;
+  position: absolute;
+  left: 6px;
+  top: 2px;
+}
+
+.material-icons{
+	float:left;
+	margin-right:5px;
+}
+
+.menu-item-parent{
+	line-height:24px;
+}
+
+nav .nav-wrapper .aui-button i{
+	line-height: 20px;
+  height: 20px;
+  font-size:1.5rem;
+}
+
+.btn-menu-grid{
+	height:30px;
+	line-height:30px;
+	padding-right:5px;
+	padding-left:5px;
+}
+
+.btn-menu-grid i{
+	margin-right:0px;
+	
+}
+
+.bmg-dropdown-grid-cell-options .material-icons{
+	font-size:18px;
+	margin-right:8px;
+	
+}
+
+.bmg-dropdown-grid-cell-options li > a, 
+.bmg-dropdown-grid-cell-options li > span{
+	padding-left:10px;
+	font-size:12px;
+	color:#444;
+}
+
+.aui-dialog2-header-main{
+	font-size:24px;
+}
+
+.k-grid-content table{
+	position:relative;
+}
+
+
+/* toolbar inline */
+
+.navbar-secondary-color .nav-wrapper{
+	float:left;
+}
+
+form.aui fieldset label{
+	font-size:12px;
+}

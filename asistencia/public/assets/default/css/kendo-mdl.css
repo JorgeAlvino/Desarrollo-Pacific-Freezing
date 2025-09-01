@@ -1,0 +1,422 @@
+/**
+** css para reformatear el css Kendo DVL
+**/
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/*------------------------------------*\
+    $CONTENTS
+\*------------------------------------*/
+/**
+ * STYLE GUIDE VARIABLES------------------Declarations of Sass variables
+ * -----Typography
+ * -----Colors
+ * -----Textfield
+ * -----Switch
+ * -----Spinner
+ * -----Radio
+ * -----Menu
+ * -----List
+ * -----Layout
+ * -----Icon toggles
+ * -----Footer
+ * -----Column
+ * -----Checkbox
+ * -----Card
+ * -----Button
+ * -----Animation
+ * -----Progress
+ * -----Badge
+ * -----Shadows
+ * -----Grid
+ * -----Data table
+ * -----Dialog
+ * -----Snackbar
+ * -----Tooltip
+ * -----Chip
+ *
+ * Even though all variables have the `!default` directive, most of them
+ * should not be changed as they are dependent one another. This can cause
+ * visual distortions (like alignment issues) that are hard to track down
+ * and fix.
+ */
+/* ==========  TYPOGRAPHY  ========== */
+/* We're splitting fonts into "preferred" and "performance" in order to optimize
+   page loading. For important text, such as the body, we want it to load
+   immediately and not wait for the web font load, whereas for other sections,
+   such as headers and titles, we're OK with things taking a bit longer to load.
+   We do have some optional classes and parameters in the mixins, in case you
+   definitely want to make sure you're using the preferred font and don't mind
+   the performance hit.
+   We should be able to improve on this once CSS Font Loading L3 becomes more
+   widely available.
+*/
+/*$preferred_font: 'Roboto', 'Helvetica', 'Arial', sans-serif !default;*/
+/* ==========  COLORS  ========== */
+/**
+*
+* Material design color palettes.
+* @see http://www.google.com/design/spec/style/color.html
+*
+**/
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* ==========  Color Palettes  ========== */
+/* INI Colores Agregados para web-app*/
+/*color base #1A3954*/
+/*Color base #33A5E6*/
+/* color base #0f7173 */
+/* color base #f05d5e */
+/* FIN Colores Agregados para web-app*/
+/* colors.scss */
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* ==========  IMAGES  ========== */
+/* ==========  Color & Themes  ========== */
+/*INI pallete color primary and secondary DVL*/
+/*FIN pallete color primary and secondary DVL*/
+/* ==========  Typography  ========== */
+/* ==========  Components  ========== */
+/* ==========  Standard Buttons  ========== */
+/* ==========  Icon Toggles  ========== */
+/* ==========  Radio Buttons  ========== */
+/* ==========  Ripple effect  ========== */
+/* ==========  Layout  ========== */
+/* ==========  Content Tabs  ========== */
+/* ==========  Checkboxes  ========== */
+/* ==========  Switches  ========== */
+/* ==========  Spinner  ========== */
+/* ==========  Text fields  ========== */
+/* ==========  Card  ========== */
+/* ==========  Sliders ========== */
+/* ========== Progress ========== */
+/* ==========  List ========== */
+/* ==========  Item ========== */
+/* ==========  Dropdown menu ========== */
+/* ==========  Tooltips  ========== */
+/* ==========  Footer  ========== */
+/* TEXTFIELD */
+/* SWITCH */
+/* SPINNER */
+/* RADIO */
+/* MENU */
+/* LIST */
+/* LAYOUT */
+/*$layout-drawer-narrow: 240px !default;*/
+/*$layout-header-desktop-row-height: 64px !default;*/
+/* ICON TOGGLE */
+/* FOOTER */
+/*mega-footer*/
+/*mini-footer*/
+/* CHECKBOX */
+/* CARD */
+/* Card dimensions */
+/* Cover image */
+/* BUTTON */
+/**
+ *
+ * Dimensions
+ *
+ */
+/* ANIMATION */
+/* PROGRESS */
+/* BADGE */
+/* SHADOWS */
+/* GRID */
+/* DATA TABLE */
+/* DIALOG */
+/* SNACKBAR */
+/* TOOLTIP */
+/* CHIP */
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Typography */
+/* Shadows */
+/* Animations */
+/* Dialog */
+.mdl-textfield > .k-autocomplete {
+  padding: 0px;
+  background-color: transparent !important; }
+  .mdl-textfield > .k-autocomplete .k-input {
+    border: none;
+    /*border-bottom: 1px solid $input-text-bottom-border-color;*/
+    display: block;
+    font-size: 16px;
+    font-family: "Helvetica", "Arial", sans-serif;
+    margin: 0;
+    padding: 3px 0;
+    width: 100%;
+    background: none;
+    text-align: left;
+    color: inherit;
+    line-height: 19px;
+    height: inherit;
+    text-indent: 0px; }
+  .mdl-textfield > .k-autocomplete .k-state-header {
+    border-color: transparent; }
+  .mdl-textfield > .k-autocomplete .k-state-default {
+    border-color: transparent; }
+.mdl-textfield .k-autocomplete.k-state-default {
+  border-bottom: 1px solid rgba(0,0,0, 0.32); }
+.mdl-textfield .k-state-hover, .mdl-textfield .k-state-focused {
+  /*border: 1px solid #c5c5c5;*/
+  background-color: transparent;
+  background-image: none;
+  -webkit-box-shadow: none;
+  box-shadow: none; }
+
+.mdl-textfield > .k-datepicker {
+  padding: 0px;
+  background-color: transparent !important; }
+  .mdl-textfield > .k-datepicker .k-picker-wrap {
+    border: none; }
+    .mdl-textfield > .k-datepicker .k-picker-wrap .k-input {
+      font-size: 16px;
+      font-family: "Helvetica", "Arial", sans-serif;
+      margin: 0;
+      padding: 4px 0;
+      width: 100%;
+      background: none;
+      text-align: left;
+      color: inherit;
+      line-height: 18px;
+      height: inherit;
+      text-indent: 0px; }
+    .mdl-textfield > .k-datepicker .k-picker-wrap .k-select {
+      line-height: 24px;
+      height: inherit;
+      min-height: 6px;
+      /*& .k-i-calendar{
+        width: 20px;
+        height: 20px;
+      }
+      & .k-i-calendar:before{          
+        font-family: 'Material Icons';
+        font-size: 20px;
+        line-height: 16px;
+        content: 'event_note';
+      }*/ }
+  .mdl-textfield > .k-datepicker .k-state-default {
+    background-color: transparent !important;
+    border: none; }
+  .mdl-textfield > .k-datepicker .k-state-default:before {
+    height: auto; }
+
+/*.mdl-textfield{
+  & > .k-multiselect{
+    border-bottom: 1px solid $input-text-bottom-border-color;
+    & > .k-multiselect-wrap{
+      & > ul{
+        & > .k-button{
+          background-color: unquote("rgba(0,0,0, 0.08)");
+          text-transform: none !important;
+          & > .k-select{
+            text-transform: lowercase;
+            & > .k-i-close:before{
+              font-family: 'Material Icons';
+              font-size: 20px;
+              line-height: 16px;
+              content: 'clear';
+              margin-left: -2px;
+            }
+          }
+        }
+      }
+    }
+  }
+}*/
+.dropdown-header {
+  border-width: 0 0 1px 0;
+  background-color: rgb(51, 165, 230); }
+
+.dropdown-header > span {
+  display: inline-block;
+  padding: 10px; }
+
+.dropdown-header > span:first-child {
+  width: 130px; }
+
+/*
+.k-grid{
+  & .k-grid-header{
+    background-color: unquote("rgba(0,0,0, 0.06)");
+    & .k-header{
+      background-color: unquote("rgba(0,0,0, 0.01)");
+    }
+  }
+  & .k-grid-content{
+    & .k-grouping-row td{
+      background-color: unquote("rgba(0,0,0, 0.05)");
+      & p .k-i-collapse:before{
+        font-family: 'Material Icons';
+        font-size: 20px;
+        line-height: 16px;
+        content: 'expand_less';
+        margin-left: -5px;
+      }
+      & p .k-i-expand:before{
+        font-family: 'Material Icons';
+        font-size: 20px;
+        line-height: 16px;
+        content: 'expand_more';
+        margin-left: -5px;
+      }
+    }
+    & .k-master-row{
+      & .k-hierarchy-cell{
+        & .k-icon{
+          margin-left: -10px;
+        }
+        & .k-minus:before{
+          font-family: 'Material Icons';
+          font-size: 20px;
+          line-height: 16px;
+          content: 'expand_less';
+          margin-left: -5px;
+        }
+        & .k-plus:before{
+          font-family: 'Material Icons';
+          font-size: 20px;
+          line-height: 16px;
+          content: 'expand_more';
+          margin-left: -5px;
+        }
+      }
+    }
+    & tr td.k-group-cell{
+      background-color: unquote("rgba(0,0,0, 0.05)");
+    }
+  }
+}
+
+.k-i-arrow-s:before{
+  font-family: 'Material Icons';
+  font-size: 20px;
+  line-height: 16px;
+  content: 'arrow_drop_down';
+}
+.k-i-arrow-n:before{
+  font-family: 'Material Icons';
+  font-size: 20px;
+  line-height: 16px;
+  content: 'arrow_drop_up';
+}
+.k-list>.k-state-selected.k-state-focused{
+  color: unquote("rgb(27, 152, 224)");
+}
+*/
+/*Calendar */
+/*
+.k-calendar{
+  & .k-header{
+    background-color: unquote("rgb(51, 165, 230)");
+    & .k-state-hover{
+      background-color: unquote("rgb(20, 115, 169)");
+    }
+    & .k-nav-prev{
+      & .k-i-arrow-w:before{
+        font-family: 'Material Icons';
+        text-transform: none;
+        font-size: 26px;
+        line-height: 16px;
+        content: 'navigate_before';
+        margin-left: -5px;
+      }
+    }    
+    & .k-nav-next{      
+      & .k-i-arrow-e:before{
+        font-family: 'Material Icons';
+        text-transform: none;
+        font-size: 26px;
+        line-height: 16px;
+        content: 'navigate_next';
+        margin-left: -5px;
+      }
+    }
+  }
+
+  & td.k-state-selected{
+    background-color: unquote("rgb(51, 165, 230)");
+  }
+
+  & .k-footer{
+    & .k-nav-today{
+      color: unquote("rgb(27, 152, 224)");
+    }
+  }
+}
+*/
+/*
+.k-treeview{
+  & .k-plus:before{
+    font-family: 'Material Icons';
+    text-transform: none;
+    content: 'keyboard_arrow_right';
+    font-size: 26px;
+    line-height: 16px;
+    margin-left: -5px;
+  }
+  & .k-minus:before{
+    font-family: 'Material Icons';
+    text-transform: none;
+    content: 'keyboard_arrow_down';
+    font-size: 26px;
+    line-height: 16px;
+    margin-left: -5px;
+  }
+  & .k-state-selected{
+    color: unquote("rgb(51, 165, 230)");
+  }
+}
+*/

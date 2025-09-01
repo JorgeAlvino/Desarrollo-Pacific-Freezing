@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es-pe">
+	<head>
+		<meta charset="UTF-8" />
+		<link href="https://fonts.googleapis.com/css?family=Inconsolata:400,700&subset=latin,latin-ext" rel="stylesheet" type="text/css"/>
+		<style>
+		
+		html, body, div, span, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+abbr, address, cite, code,
+del, dfn, em, img, ins, kbd, q, samp,
+small, strong, sub, sup, var,
+b, i,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, figcaption, figure, 
+footer, header, hgroup, menu, nav, section, summary,
+time, mark, audio, video {
+    margin:0;
+    padding:0;
+    border:0;
+    outline:0;
+    font-size:100%;
+    vertical-align:baseline;
+    background:transparent;
+}
+
+body {
+    line-height:1;
+    margin: 0;
+}
+
+article,aside,details,figcaption,figure,
+footer,header,hgroup,menu,nav,section { 
+    display:block;
+}
+
+nav ul {
+    list-style:none;
+}
+
+blockquote, q {
+    quotes:none;
+}
+
+blockquote:before, blockquote:after,
+q:before, q:after {
+    content:'';
+    content:none;
+}
+
+a {
+    margin:0;
+    padding:0;
+    font-size:100%;
+    vertical-align:baseline;
+    background:transparent;
+}
+
+/* change colours to suit your needs */
+ins {
+    background-color:#ff9;
+    color:#000;
+    text-decoration:none;
+}
+
+/* change colours to suit your needs */
+mark {
+    background-color:#ff9;
+    color:#000; 
+    font-style:italic;
+    font-weight:bold;
+}
+
+del {
+    text-decoration: line-through;
+}
+
+abbr[title], dfn[title] {
+    border-bottom:1px dotted;
+    cursor:help;
+}
+
+table {
+    border-collapse:collapse;
+    border-spacing:0;
+}
+
+/* change border colour to suit your needs */
+hr {
+    display:block;
+    height:1px;
+    border:0;   
+    border-top:1px solid #cccccc;
+    margin:1em 0;
+    padding:0;
+}
+
+input, select {
+    vertical-align:middle;
+}
+			
+			html,body{
+				font-size:6mm;
+				width: 210mm; /* was 8.5in */
+        height: 297mm; /* was 5.5in */
+        display: block;
+			}
+
+			.inconsolata400{
+				font-family: 'Inconsolata';
+				font-weight:400;
+				}
+				
+			.inconsolata700{
+				font-family: 'Inconsolata';
+				font-weight:700;
+				}
+				
+				
+		#documento{
+			position: absolute;
+			width: 190mm;
+			height: 255mm;
+			top: 0mm;
+			left: 15mm;
+			/*background-color:gray;*/
+		}
+		
+		#documento div,#documento table td{
+			/*border:1px solid black;*/
+		}
+				
+		
+    #nombre_factura{
+		position: absolute;
+		top: 35mm;
+		left: 188mm;
+		width: 100mm;
+		height: 28mm;
+	 
+		line-height: 8mm;
+		text-align:center;
+      
+    }  
+    
+    #nombre_factura p{
+      font-size:8mm;
+    }
+
+		#doc_ruc{
+			position: absolute;
+			font-size: 4mm;
+			top: 65mm;
+			left: 52mm;
+			width: 80mm;
+			height: 6mm;
+		 
+			font-size:5mm;
+
+		}
+		
+		#doc_razon_social{
+			position: absolute;
+			font-size: 4mm;
+			top: 70mm;
+			left: 7mm;
+			width: 140mm;
+			height: 80mm;
+			 
+			font-size:5mm;
+		}
+		
+	
+	
+		#doc_condicion_pago{
+			position: absolute;
+			font-size: 4mm;
+			top: 58mm;
+			left: 90mm;
+			width: 80mm;
+			height: 6mm;
+		 
+
+		}
+		
+		#doc_condicion_pago p{
+			line-height:6mm;
+		}
+		
+		
+		#doc_vendedor{
+			position: absolute;
+			font-size: 4mm;
+			top: 63mm;
+			left: 90mm;
+			width: 80mm;
+			height: 6mm;
+			
+
+		}
+		
+		#doc_vendedor p{
+			line-height:6mm;
+		}		
+		
+		
+		
+		
+		
+		/* fecha de emision del documento*/	
+		#doc_fecha_emision{
+			position: absolute;
+			top: 86mm;
+			left: 56mm;
+			width: 50mm;
+			height: 5mm;
+			
+			font-size:5mm;
+		}
+			
+		
+		
+		#doc_num_modificado{
+			position: absolute;
+			top: 85mm;
+			left: 200mm;
+			width: 100mm;
+			height: 5mm;
+			
+			font-size:5mm;
+		}
+			
+			
+		
+		#doc_fecha_num_modificado{
+			position: absolute;
+			top: 85mm;
+			left: 245mm;
+			width: 40mm;
+			height: 5mm;
+			
+			font-size:5mm;
+		}
+			
+
+		/* detalle de la guia */
+		
+			#documento_detalle{
+				position: absolute;
+				font-size: 5mm;
+				top: 120mm;
+				width: 276mm;
+				left: 9mm;
+			}
+			
+			#documento_detalle td{
+				height:6mm;
+				vertical-align:bottom;
+				padding-bottom:1mm;
+			}
+			
+			#documento_detalle tr{
+				height:6mm;
+			}
+			
+			#documento_detalle .dg_codigo{
+				width:60mm;
+				text-align:center;
+        padding-left:2mm;
+			}
+			
+			#documento_detalle .dg_cantidad{
+				width:27mm;
+				text-align:center;
+        padding-left:2mm;
+			}
+			
+			#documento_detalle .dg_descripcion{
+				width:140mm;
+				padding-left:3mm;
+			}
+			
+			#documento_detalle .dg_punitario{
+				width:31mm;
+				text-align:right;
+				padding-right:4mm;
+        
+			}
+			
+			#documento_detalle .dg_valor_venta{
+				width:67mm;
+				text-align:right;
+				padding-right:3mm;
+			}
+
+
+		#doc_motivo_emision{
+			position: absolute;
+			top: 337mm;
+			left: 19mm;
+			width: 38mm;
+			height: 10mm;
+			
+			
+
+		}
+		
+		#doc_operaciones_gravadas{
+			position: absolute;
+			top: 339mm;
+			left: 120mm;
+			width: 38mm;
+			height: 6mm;
+			
+	
+		}
+		
+		#doc_igv{
+			position: absolute;
+			top: 338mm;
+			left: 180mm;
+			width: 40mm;
+			height: 6mm;
+		 
+	
+		}
+		
+		#doc_total_factura{
+			position: absolute;
+			top: 339mm;
+			left: 236mm;
+			width: 41mm;
+			height: 6mm;
+		 
+	
+		}
+
+      
+   #doc_resumen{
+ 		position: absolute;
+		top: 380mm;
+		left: 125mm;
+		width: 150mm;
+		height: 40mm;
+	    
+		font-size:5mm;
+    }
+		
+		
+   #doc_codigo_qr{
+ 		position: absolute;
+		top: 170mm;
+		left: 100mm;
+		width: 111mm;
+		height: 40mm;
+	        
+    }
+		
+		#doc_codigo_qr p{
+			line-height:6mm;
+		}   	
+
+			
+			#doc_subtotal p,
+			#doc_igv p,
+			#doc_total p{
+				line-height:8mm;
+				font-size:5mm;
+				text-align:right;
+			}
+			
+			
+			.center-text p{
+				text-align : center !important;
+			}
+			
+			
+	 	#nombre_factura p	{
+			text-align: center;
+			padding-left: 40px;
+		}
+		</style>
+		
+		
+	</head>
+	
+	
+	<body>
+     {% set cp = doc.company %}
+     {% set name = doc.tipoDoc|catalog('01') %}
+     {% set cl = doc.client %}
+     {% set moneda = doc.tipoMoneda|catalog('02') %}
+		<div id="documento">
+			
+			<!-- NOMBRE DE LA FACTURA ************************************************-->
+			<div id="nombre_factura">
+				<p class="inconsolata700">{{ name }}<br/>ELECTRÓNICA
+				<br/>No.: {{ doc.serie }}-{{ doc.correlativo }}
+				</p>
+			</div>				
+			
+			
+			
+			<!-- DATOS DEL CLIENTE ***************************************************-->
+			<div id="doc_ruc">
+				<p class="inconsolata700">{{ cl.tipoDoc|catalog('06') }}: {{ cp.ruc }}</p>
+			</div>
+			
+			<div id="doc_razon_social">
+				<p class="inconsolata700">{{ cl.rznSocial }}<br>{{ cl.address.direccion }}</p>
+			</div>
+			
+			
+			<div id="doc_condicion_pago">
+				<p class="inconsolata700">{{ params.formapago }}</p>
+			</div>
+			
+			<div id="doc_vendedor">
+				<p class="inconsolata700">{{ params.vendedor }}</p>
+			</div>
+			
+			
+			<!-- FECHA DE EMISION DEL COMPROBANTE *************************************-->
+			<div id="doc_fecha_emision">
+				<p class="inconsolata700">{{ doc.fechaEmision|date('d/m/Y')  }}/</p>
+			</div>
+			
+		
+
+			<!-- NUMERO DEL DOCUMENTO QUE MODIFICAN Y SU FECHA ***********************************-->
+			
+			<div id="doc_num_modificado">
+				<p class="inconsolata700">{{ doc.numDocAfectado }}</p>
+			</div>
+			
+			<div id="doc_fecha_num_modificado">
+				<p class="inconsolata700">{{ doc.fechaDocAfectado|date('d/m/Y') }}</p>
+			</div>			
+	
+			<!-- DATOS DE LOS ITEMS ***************************************************-->
+			<table id="documento_detalle" class="inconsolata700">
+				<tbody>
+				{% for det in doc.details %}
+				<tr>
+					<td class="dg_codigo" style="vertical-align:top;"> {{ det.codProducto }}</td>
+					<td class="dg_cantidad" style="vertical-align:top;">{{ det.cantidad|n_format }}</td>
+					<td class="dg_descripcion" style="vertical-align:top;">{{ det.descripcion }}</td>
+					<td class="dg_punitario" style="vertical-align:top;">{{moneda}} {{ det.mtoValorUnitario|n_format }}</td>
+					<td class="dg_valor_venta" style="vertical-align:top;">{{moneda}} {{ det.mtoValorVenta|n_format }}</td>
+				</tr>
+				{% endfor %}
+				</tbody>
+			</table>
+			
+			
+			<!-- MOTIVO DE EMISION DE LA NOTA DE CREDITO *******************************-->
+			<div id="doc_motivo_emision" class="center-text">
+				<p class="inconsolata700"> {{ doc.desMotivo }}</p>
+			</div>		
+			
+			<!-- OPERACIONES GRAVADAS **************************************************-->
+			<div id="doc_operaciones_gravadas" class="center-text">
+				<p class="inconsolata700">{{ moneda }}  {{ doc.mtoOperGravadas }}</p>
+			</div>			
+			
+			
+			<!--IGV *******************************************************************-->
+			<div id="doc_igv" class="center-text">
+				<p class="inconsolata700">{{ moneda }}  {{ doc.mtoIGV|n_format }}</p>
+			</div>		
+		
+			<!-- TOTAL FACTURA *********************************************************-->
+			<div id="doc_total_factura" class="center-text">
+				<p class="inconsolata700">{{ moneda }}  {{ doc.mtoImpVenta|n_format }}</p>
+			</div>			
+		
+			<!-- RESUMEN ****************************************************************-->
+			<div id="doc_resumen">
+				<p class="inconsolata700">
+				  {{ params.user.seller }}<br>
+           
+          {% if params.user.footer is defined %}
+              {{ params.user.footer|raw }}
+          {% endif %}
+          {% if params.system.hash is defined and params.system.hash%}
+              <strong>Resumen:</strong>   {{ params.system.hash }}<br>
+          {% endif %}
+          <span>Representación Impresa de la {{ name }} ELECTRÓNICA.</span><br>
+               
+
+        </p>
+			</div>   			
+			
+		
+		</div>
+		
+	</body>
+</html>

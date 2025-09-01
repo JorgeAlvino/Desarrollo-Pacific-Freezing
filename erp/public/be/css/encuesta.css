@@ -1,0 +1,33 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #f2f2f2;
+  font-family: "Roboto", Arial;
+  border-top: 30px solid #303F9F;
+}
+
+.container{
+	background: white;
+	width: 100%;
+	height 100%;
+}
+
+.form-check-inline{
+	font-size: 30px;
+}
+
+.error{
+	font-size: 15px;
+}
+
+.bloque_formulario{
+	text-align: center;
+}
+
+.bloque_formulario_localidad .button{
+	text-align: right;
+}

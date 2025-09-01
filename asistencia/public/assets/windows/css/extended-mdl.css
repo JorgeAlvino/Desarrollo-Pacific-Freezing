@@ -1,0 +1,379 @@
+/**
+** css adicionales DVL
+**/
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/*------------------------------------*\
+    $CONTENTS
+\*------------------------------------*/
+/**
+ * STYLE GUIDE VARIABLES------------------Declarations of Sass variables
+ * -----Typography
+ * -----Colors
+ * -----Textfield
+ * -----Switch
+ * -----Spinner
+ * -----Radio
+ * -----Menu
+ * -----List
+ * -----Layout
+ * -----Icon toggles
+ * -----Footer
+ * -----Column
+ * -----Checkbox
+ * -----Card
+ * -----Button
+ * -----Animation
+ * -----Progress
+ * -----Badge
+ * -----Shadows
+ * -----Grid
+ * -----Data table
+ * -----Dialog
+ * -----Snackbar
+ * -----Tooltip
+ * -----Chip
+ *
+ * Even though all variables have the `!default` directive, most of them
+ * should not be changed as they are dependent one another. This can cause
+ * visual distortions (like alignment issues) that are hard to track down
+ * and fix.
+ */
+/* ==========  TYPOGRAPHY  ========== */
+/* We're splitting fonts into "preferred" and "performance" in order to optimize
+   page loading. For important text, such as the body, we want it to load
+   immediately and not wait for the web font load, whereas for other sections,
+   such as headers and titles, we're OK with things taking a bit longer to load.
+   We do have some optional classes and parameters in the mixins, in case you
+   definitely want to make sure you're using the preferred font and don't mind
+   the performance hit.
+   We should be able to improve on this once CSS Font Loading L3 becomes more
+   widely available.
+*/
+/*$preferred_font: 'Roboto', 'Helvetica', 'Arial', sans-serif !default;*/
+/* ==========  COLORS  ========== */
+/**
+*
+* Material design color palettes.
+* @see http://www.google.com/design/spec/style/color.html
+*
+**/
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* ==========  Color Palettes  ========== */
+/* INI Colores Agregados para asistencia*/
+/*color base #2980B9*/
+/*color base #E67E22*/
+/*color base #1ABC9C*/
+/* FIN Colores Agregados para asistencia*/
+/* colors.scss */
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* ==========  IMAGES  ========== */
+/* ==========  Color & Themes  ========== */
+/*INI pallete color primary and secondary DVL*/
+/*FIN pallete color primary and secondary DVL*/
+/* ==========  Typography  ========== */
+/* ==========  Components  ========== */
+/* ==========  Standard Buttons  ========== */
+/* ==========  Icon Toggles  ========== */
+/* ==========  Radio Buttons  ========== */
+/* ==========  Ripple effect  ========== */
+/* ==========  Layout  ========== */
+/* ==========  Content Tabs  ========== */
+/* ==========  Checkboxes  ========== */
+/* ==========  Switches  ========== */
+/* ==========  Spinner  ========== */
+/* ==========  Text fields  ========== */
+/* ==========  Card  ========== */
+/* ==========  Sliders ========== */
+/* ========== Progress ========== */
+/* ==========  List ========== */
+/* ==========  Item ========== */
+/* ==========  Dropdown menu ========== */
+/* ==========  Tooltips  ========== */
+/* ==========  Footer  ========== */
+/* TEXTFIELD */
+/* SWITCH */
+/* SPINNER */
+/* RADIO */
+/* MENU */
+/* LIST */
+/* LAYOUT */
+/*$layout-drawer-narrow: 240px !default;*/
+/*$layout-header-desktop-row-height: 64px !default;*/
+/* ICON TOGGLE */
+/* FOOTER */
+/*mega-footer*/
+/*mini-footer*/
+/* CHECKBOX */
+/* CARD */
+/* Card dimensions */
+/* Cover image */
+/* BUTTON */
+/**
+ *
+ * Dimensions
+ *
+ */
+/* ANIMATION */
+/* PROGRESS */
+/* BADGE */
+/* SHADOWS */
+/* GRID */
+/* DATA TABLE */
+/* DIALOG */
+/* SNACKBAR */
+/* TOOLTIP */
+/* CHIP */
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Typography */
+/* Shadows */
+/* Animations */
+/* Dialog */
+.mdl-content__anchor-_ext {
+  width: 100%; }
+
+.mdl-ext-div-center {
+  margin: auto; }
+
+.mdl-avatar-xs-_ext {
+  overflow: hidden; }
+
+.mdl-avatar-_ext {
+  /*height: $list-avatar-size;
+  width: $list-avatar-size;
+  font-size: $list-avatar-size;*/
+  height: 120px;
+  width: 120px;
+  font-size: 120px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: rgb(117,117,117);
+  color: white; }
+
+.mdl-layout-info--usuario-_ext {
+  padding: 0px;
+  height: inherit; }
+
+#astMainCntRight {
+  border-left: 2px solid rgba(148, 192, 220, 1); }
+
+.mdl-input-assitant-_ext {
+  padding: 10px 20px;
+  font-size: 40px;
+  width: 80%;
+  text-align: center;
+  border-radius: 6px;
+  border: 2px solid rgba(0,0,0, 0.32); }
+  .mdl-input-assitant-_ext:focus {
+    border: 2px solid rgba(0,0,0, 0.32); }
+
+.mdl-input-assistant-readonly-empty-_ext {
+  padding: 8px 8px;
+  font-size: 20px;
+  width: 94%;
+  border-radius: 6px;
+  border: none;
+  background-color: rgba(0,0,0, 0.32);
+  color: #FFF; }
+
+.mdl-input-assistant-readonly-_ext {
+  padding: 8px 8px;
+  font-size: 20px;
+  width: 94%;
+  border-radius: 6px;
+  border: none;
+  background-color: rgba(15, 80, 147, 1);
+  color: #FFF; }
+
+.mdl-input-small-assistant-readonly-empty-_ext {
+  padding: 8px 8px;
+  width: 93%;
+  font-size: 16px;
+  border-radius: 4px;
+  border: none;
+  background-color: rgba(0,0,0, 0.32);
+  color: #FFF; }
+
+.mdl-input-small-assistant-readonly-_ext {
+  padding: 8px 8px;
+  width: 93%;
+  font-size: 16px;
+  border-radius: 6px;
+  border: none;
+  background-color: rgba(15, 80, 147, 1);
+  color: #FFF; }
+
+.mdl-input-assistant-status-_ext {
+  padding: 10px 10px 5px 10px;
+  font-size: 40px;
+  text-align: center;
+  width: 50%;
+  border-radius: 6px;
+  border: none;
+  background-color: rgba(0,0,0, 0.32);
+  color: #FFF; }
+
+.mdl-button-assitant-_ext {
+  padding: 5px 10px;
+  font-size: 20px;
+  width: 80px;
+  text-align: center;
+  color: rgba(213, 78, 12, 1);
+  border-radius: 6px;
+  border: 2px solid rgba(213, 78, 12, 1);
+  background-color: #FFF; }
+
+.mdl-button-assitant-active_ext {
+  color: #FFF;
+  background-color: rgba(213, 78, 12, 1); }
+  .mdl-button-assitant-active_ext small {
+    color: #FFF; }
+
+.mdl-avatar-xlarge-_ext {
+  /*height: 260px;
+  width: 260px;
+  font-size: 260px;*/
+  width: 100%;
+  height: auto;
+  font-size: 20vw;
+  box-sizing: border-box;
+  border-radius: 4%;
+  background-color: rgb(117,117,117);
+  color: white;
+  text-align: center; }
+
+.mdl-avatar-small-_ext {
+  /*height: 260px;
+  width: 260px;
+  font-size: 260px;*/
+  width: 100%;
+  height: auto;
+  font-size: 11vw;
+  box-sizing: border-box;
+  border-radius: 4%;
+  background-color: rgb(117,117,117);
+  color: white;
+  text-align: center; }
+
+.mdl-avatar-img-xlarge-_ext {
+  width: 100%;
+  height: 100%;
+  font-size: 20vw;
+  box-sizing: border-box;
+  border-radius: 4%;
+  text-align: center; }
+
+.mdl-clock-_ext div {
+  display: inline-block; }
+.mdl-clock-_ext .mdl-clock--date-_ext {
+  width: 100%;
+  font-size: 22px;
+  line-height: 22px;
+  font-weight: 400;
+  margin-bottom: 10px; }
+.mdl-clock-_ext .mdl-clock--hour-_ext {
+  font-size: 48px;
+  line-height: 48px;
+  font-weight: bolder; }
+.mdl-clock-_ext .mdl-clock--point-_ext {
+  position: relative;
+  font-size: 48px;
+  line-height: 48px;
+  font-weight: bolder;
+  -moz-animation: mymove 1s ease infinite;
+  -webkit-animation: mymove 1s ease infinite; }
+
+/* Simple Animation */
+@-webkit-keyframes mymove {
+  0% {
+    opacity: 1.0;
+    text-shadow: none; }
+  50% {
+    opacity: 0;
+    text-shadow: none; }
+  100% {
+    opacity: 1.0;
+    text-shadow: none; } }
+@-moz-keyframes mymove {
+  0% {
+    opacity: 1.0;
+    text-shadow: none; }
+  50% {
+    opacity: 0;
+    text-shadow: none; }
+  100% {
+    opacity: 1.0;
+    text-shadow: none; } }
+.mdl-bg-color-activo-_ext {
+  background-color: #4CAF50; }
+
+.mdl-bg-color-baja-_ext {
+  background-color: #FF6E40; }
+
+.mdl-bg-color-inactivo-_ext {
+  background-color: rgba(0,0,0, 0.32); }
+
+.mdl-content-assistant-consulta-resumen {
+  border: 2px solid rgba(213, 78, 12, 1);
+  padding: 8px;
+  border-radius: 6px;
+  height: 180px;
+  overflow-x: hidden;
+  overflow-y: scroll; }
+
+/*# sourceMappingURL=extended-mdl.css.map */

@@ -1,0 +1,500 @@
+<?php
+
+ini_set('memory_limit', '1024M');
+ini_set('max_execution_time', '300');
+
+class Exportaciones_Fe_Svc_ProcesosExportaciones
+{
+    private $table;
+
+    protected function selectTable($table, $datos){
+
+        $listTable = [
+            'ExportacionesNave' => new Exportaciones_Ds_ExportacionesNave(),
+            'ExportacionesAgente' => new Exportaciones_Ds_ExportacionesAgente(),
+            'ExportacionesCNTR' => new Exportaciones_Ds_ExportacionesCNTR(),
+            'ExportacionesST' => new Exportaciones_Ds_ExportacionesST(),
+            'ExportacionesPaquete' => new Exportaciones_Ds_ExportacionesPaquete(),
+            'ExportacionesProgramacionOrdenProduccionVersion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionVersion(),
+            'Programacion' => new Ventas_Ds_VentaProgramacion(),
+            'ProgramacionOrdenProduccion' => new Ventas_Ds_VentaProgramacionOrdenProduccion()
+        ];
+
+        if (array_key_exists($table, $listTable)) {
+            $this->table = $listTable[$table];
+        } else {
+            echo json_encode(['status' => 1, 'error' => 'Table no reconocida: ' . $table]);
+            exit();
+        }
+
+        if($table == 'ProgramacionOrdenProduccion'){
+
+            if (isset($datos->ven_prog_ord_prod_plazo_cancelacion)) {
+
+                $datos->ven_prog_ord_prod_plazo_cancelacion = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_plazo_cancelacion);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_plazo_cancelacion' ]);
+					exit();
+						
+                }
+
+                $datos->ven_prog_ord_prod_plazo_cancelacion =  $datos->ven_prog_ord_prod_plazo_cancelacion->format('Y-m-d');
+
+            }
+
+            if (isset($datos->ven_prog_ord_prod_cargar_desde)) {
+
+                $datos->ven_prog_ord_prod_cargar_desde = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_cargar_desde);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_cargar_desde' ]);
+					exit();
+						
+                }
+
+                $datos->ven_prog_ord_prod_cargar_desde =  $datos->ven_prog_ord_prod_cargar_desde->format('Y-m-d');
+
+            }
+
+            if (isset($datos->ven_prog_ord_prod_cargar_hasta)) {
+
+                $datos->ven_prog_ord_prod_cargar_hasta = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_cargar_hasta);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_cargar_hasta' ]);
+					exit();
+						
+                }
+
+                $datos->ven_prog_ord_prod_cargar_hasta =  $datos->ven_prog_ord_prod_cargar_hasta->format('Y-m-d');
+
+            }
+
+            if (isset($datos->ven_prog_ord_prod_eta_paita)) {
+
+                $datos->ven_prog_ord_prod_eta_paita = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_eta_paita);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_eta_paita' ]);
+					exit();
+						
+                }
+
+                $datos->ven_prog_ord_prod_eta_paita =  $datos->ven_prog_ord_prod_eta_paita->format('Y-m-d');
+
+            }
+
+            if (isset($datos->ven_prog_ord_prod_eta_destino)) {
+
+                $datos->ven_prog_ord_prod_eta_destino = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_eta_destino);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_eta_destino' ]);
+					exit();
+						
+                }
+
+                $datos->ven_prog_ord_prod_eta_destino =  $datos->ven_prog_ord_prod_eta_destino->format('Y-m-d');
+
+            }
+
+        }
+
+        return $datos;
+
+    }
+
+    /*     Funciones generica registro de datos para cualquier tabla que se encuentra en la funcion selectTable()   */
+
+    public function RegistroDatos(){
+
+        header('Content-Type: application/json');
+
+        $datos = json_decode($_POST['datos']);
+
+        $datos = $this->selectTable($_POST['table'], $datos);
+
+        $id = $this->table->getTable()['id'];
+
+        try{
+
+            if(!empty($datos->$id)){
+
+                $this->ValidarActualizarDatos($datos);
+
+				$update = $this->table->update((array)$datos, ['conditions' => $id.' = ?', 'bind' => [$datos->$id]]);
+
+				if(!$update){
+                    
+                    echo json_encode(['status' => 1, 'error' => 'Hubo un error al actualizar los datos.']);
+                    exit();
+
+				}
+
+                $response = $this->ProcesosDatosActualizados($datos->$id);
+
+               echo json_encode(['status' => 2, 'success' => 'Actualización realizado'] + $response );
+               exit();
+			
+			}
+
+            $this->ValidarRegistroDatos($datos);
+
+            unset($datos->$id);
+
+			$register = $this->table->insert((array)$datos);
+
+			if(!$register){
+
+				echo json_encode(['status' => 1, 'error' => 'Hubo un error al registrar los datos.']);
+				exit();
+
+			}
+
+            $response = $this->ProcesosDatosRegistrados($register);
+
+            echo json_encode(['status' => 2, 'success' => 'Registro Realizado'] + $response );
+            exit();
+
+
+        } catch (\Exception $e) {
+			
+			$this->ManejoErrores($e);
+			
+		}
+
+    }
+
+    /*     Funciones generica listado de datos para cualquier tabla que se encuentra en la funcion selectTable()   */
+
+    public function ListadoDatos(){
+		
+		header('Content-Type: application/json');
+			
+		$callback = $_GET['callback'];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
+           $datos = $_POST;
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && !empty($_GET)) {
+           $datos = $_GET;
+        } else {
+            echo json_encode(['status' => 1, 'error' => 'No se recibieron datos o el método no es POST/GET.']);
+            exit();
+        }
+
+        $this->selectTable(($_POST['table']) ? $_POST['table'] : $_GET['table'], '');
+		
+		$rsListado = $this->table->Listado($datos, $_GET['q']);
+
+		if($_GET['q']){
+
+			echo json_encode(['data' => $rsListado['rs'], 'count' => $rsListado['total'] ]);
+			exit();
+
+		}
+			
+		echo $callback . '(' . json_encode(['data' => $rsListado['rs'], 'count' => $rsListado['total'] ]) . ')';
+		
+	}
+
+    /*     Funciones generica seleccionar datos para cualquier tabla que se encuentra en la funcion selectTable()   */
+
+    public function SeleccionarDatos(){
+
+        header('Content-Type: application/json');
+
+        $this->selectTable($_POST['table'], '');
+
+        $rsDatos = $this->table->Listado($_POST);
+
+        if(!$rsDatos){
+            
+            echo json_encode(['status' => 1, 'error' => 'No se encontro el registro.']);
+            exit();
+        }
+
+        echo json_encode(['status' => 2, 'success' => 'Registro encontrado', 'datos' => $rsDatos['rs'][0]]);
+		exit();
+
+    }
+
+    /*     Funciones generica eliminar datos para cualquier tabla que se encuentra en la funcion selectTable()   */
+
+    public function EliminarDatos(){
+
+		header('Content-Type: application/json');
+
+        $this->selectTable($_POST['table'], '');
+
+        $id = $this->table->getTable()['id'];
+        $estado = $this->table->getTable()['estado'];
+
+		$rsDatos = $this->table->getRow([$id => $_POST['id']]);
+
+		if(!$rsDatos){
+
+			echo json_encode(['status' => 1, 'error' => 'No se encontro el registro.']);
+			exit();
+		}
+		
+		$delete = $this->table->update([$estado => 'Eliminado'], ['conditions' => $id.' = ?', 'bind' => [$rsDatos[$id]]]);
+
+		if(!$delete){
+
+			echo json_encode(['status' => 1, 'error' => 'Hubo un error al eliminar el registro']);
+			exit();
+		}
+
+        $response = $this->ProcesosDatosEliminados($rsDatos);
+
+		echo json_encode(['status' => 2, 'success' => 'Eliminación Exitosa'] + $response);
+
+	}
+
+    public function ValidarRegistroDatos($datos){
+
+        switch($this->table->getTable()['name']){
+            default:
+                break;
+        }
+
+        return $datos;
+
+    }
+
+    public function ValidarActualizarDatos($datos){
+
+        switch($this->table->getTable()['name']){
+            default:
+                break;
+        }
+
+        return $datos;
+    }
+
+    /*    Aqui se codifica los procesos por registro realizado en cada tabla   */
+
+    public function ProcesosDatosRegistrados($id){
+
+        switch($this->table->getTable()['name']){
+            default:
+                $response = ['id', $id];
+        }
+
+        return $response;
+
+    }
+
+    /*    Aqui se codifica los procesos por actualizado realizado en cada tabla   */
+
+    public function ProcesosDatosActualizados($id){
+
+        switch($this->table->getTable()['name']){
+            case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION:
+
+                $rsVentaProgramacionOrdenProduccion = $this->table->getRow([$this->table->getTable()['id'] => $id]);
+
+                $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
+                $programacionOrdenProduccion = (new Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);
+
+                $response =  ['id' => $id, 'programacion' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']];
+
+                break;
+            default:
+                $response = ['id' => $id];
+        }
+
+        return $response;
+
+    }
+
+    /*    Aqui se codifica los procesos por eliminado realizado en cada tabla   */
+
+    public function ProcesosDatosEliminados($datos) {
+        switch($this->table->getTable()['name']) {
+            default:
+                $response = [];
+                break;
+        }
+
+        return $response;
+    }
+
+    //--------------------------------- logica nueva de estados Globales(en prueba) -----------------------------------//
+
+    public function ActualizarEstado(){
+
+        header('Content-Type: application/json');
+
+        $this->selectTable($_POST['table'], []);
+
+        $id = $this->table->getTable()['id'];
+
+        $this->ValidarActualizarEstado($_POST);
+
+        $update = $this->table->update([$this->table->getTable()['estado'] => $_POST['estado']], ['conditions' => $id.' = ?', 'bind' => [$_POST['id']]]);
+
+        if(!$update){
+
+            http_response_code(400);
+            echo json_encode(['status' => 1, 'error' => 'Hubo un error al actualizar el estado.']);
+            exit();
+
+        }
+
+        $response = $this->ProcesosDatosActualizados($_POST['id']);
+
+        http_response_code(200);
+        echo json_encode(['status' => 2, 'success' => 'Estado Actualizado'] + $response );
+        exit();
+
+    }
+
+    public function ValidarActualizarEstado($datos){
+
+    }
+
+    public function ProcesosEstadoActualizado($id){
+
+        $response = [];
+
+        switch($this->table->getTable()['name']){
+            case TBL_VENTA_PROGRAMACION:
+                $rsVentaProgramacion = $this->table->getRow([$this->table->getTable()['id'] => $id]);
+
+                $tblVentaProgramacionAccion = new Ventas_Ds_VentaProgramacionAccion();
+                $rsVentaProgramacionAccion = $tblVentaProgramacionAccion->Listado(['programacion' => $id, 'params' => $this->crearParamsKendo([ ['field' => 'ven_prog_acc__ven_prog_ord_prod_id', 'operator' => 'isempty'], ['field' => 'ven_prog_acc__ven_prog_ord_prod_prodc_id', 'operator' => 'isempty'] ]) ], []);
+
+                $dataAccion = [
+                    'ven_prog_acc__ven_prog_id' => $id,
+                    'ven_prog_acc__prs_id' => $_SESSION[FE_USER_SESSION]['__persona']['prs_id'],
+                    'ven_prog_acc__usu_id' => $_SESSION[FE_USER_SESSION]['usu_id'],
+                    'ven_prog_acc__emp_id' => $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'],
+                    'ven_prog_acc__loc_id' => $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'],
+                    'ven_prog_acc__edo_id' => ESTADO_ACTUALIZADO,
+                    'ven_prog_acc_json_data' => json_encode($rsVentaProgramacion)
+                ];
+                if($rsVentaProgramacionAccion['total'] > 0){
+
+                    $dataAccion['ven_prog_acc__ven_prog_acc_id'] = $rsVentaProgramacionAccion['rs'][0]['ven_prog_acc_id'];
+
+                }
+                $tblVentaProgramacionAccion->insert($dataAccion);
+                break;
+            default:
+                
+                break;
+        }
+
+        return $response;
+
+    }
+
+    //-------------------------------------------------------------------------------------------------------------------//
+
+    /* Aqui es la función para mostrar los archivos generados guardados en (DATA_DIR . DS . ventas) */
+
+    public function PointExcelViewer(){
+
+        $file_path = null;
+
+        if (isset($_GET['Programacion'])) {
+            $tblVentaProgramacionVersion = new Ventas_Ds_VentaProgramacionVersion();
+
+            $rsVentaProgramacionVersion = $tblVentaProgramacionVersion->Listado(['programacion' => $_GET['Programacion']])['rs'][0];
+
+            if ($rsVentaProgramacionVersion) {
+                $file_path = DATA_DIR . DS . $rsVentaProgramacionVersion['ven_prog_v_directorio'];
+            }
+        }
+
+        if (isset($_GET['ProgramacionOrdenProduccion'])) {
+            $tblExportacionesProgramacionOrdenProduccionVersion = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionVersion();
+
+            $rsVentaExportacionesProgramacionOrdenProduccionVersion = $tblExportacionesProgramacionOrdenProduccionVersion->Listado(['programacionOrdenProduccion' => $_GET['ProgramacionOrdenProduccion']])['rs'][0];
+
+            if ($rsVentaExportacionesProgramacionOrdenProduccionVersion) {
+                $file_path = DATA_DIR . DS . $rsVentaExportacionesProgramacionOrdenProduccionVersion['exp_prog_ord_prod_v_directorio'];
+            }
+        }
+
+        if ($file_path && file_exists($file_path)) {
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment; filename="' . basename($file_path) . '"');
+            header('Content-Length: ' . filesize($file_path));
+            readfile($file_path);
+            exit();
+        } else {
+            http_response_code(404);
+            echo "Archivo no encontrado.";
+        }
+
+    }
+
+    /* Manejo de errores en cada ejecución a la BD */
+
+    private function ManejoErrores($e){
+		
+		if ($e->getCode() == 23000) { // error de duplicidad
+		
+			if (strpos($e->errorInfo[2], 'Duplicate entry') !== false) { // Extraer la columna del mensaje de error
+			
+				preg_match("/for key '([^']+)'/", $e->errorInfo[2], $matches);
+				
+				if (isset($matches[1])) {
+					
+					echo json_encode(['status' => 1, 'error' => 'Error de Duplicidad', 'field' => $matches[1] ]);
+					exit();
+						
+				}
+			}
+			
+		} else {
+				
+			json_encode(['status' => 1, 'error' => 'Error Desconocido: '.$e->errorInfo[2]]);
+			exit();
+				
+		}
+		
+	}
+
+    /* crear logica de filtros similar a kendo ui */
+
+    function crearParamsKendo(array $filtros, string $logic = 'and', ?int $skip = null, ?int $take = null): string {
+
+        $operadoresSinValor = ['isnull', 'isnotnull', 'isempty', 'isnotempty'];
+    
+        $obj = [
+            'filter' => [
+                'logic' => $logic,
+                'filters' => array_map(function ($filtro) use ($operadoresSinValor) {
+                    return [
+                        'field'    => $filtro['field'],
+                        'operator' => $filtro['operator'],
+                        'value'    => in_array($filtro['operator'], $operadoresSinValor)
+                                        ? ''
+                                        : ($filtro['value'] ?? '')
+                    ];
+                }, $filtros),
+            ]
+        ];
+    
+        // Solo se agregan si fueron especificados
+        if ($skip !== null) {
+            $obj['skip'] = $skip;
+        }
+        if ($take !== null) {
+            $obj['take'] = $take;
+            $obj['pageSize'] = $take;
+        }
+    
+        return json_encode([$obj]);
+    }
+
+}

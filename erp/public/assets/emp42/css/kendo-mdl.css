@@ -1,0 +1,318 @@
+/**
+** css para reformatear el css Kendo DVL
+**/
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/*------------------------------------*\
+    $CONTENTS
+\*------------------------------------*/
+/**
+ * STYLE GUIDE VARIABLES------------------Declarations of Sass variables
+ * -----Typography
+ * -----Colors
+ * -----Textfield
+ * -----Switch
+ * -----Spinner
+ * -----Radio
+ * -----Menu
+ * -----List
+ * -----Layout
+ * -----Icon toggles
+ * -----Footer
+ * -----Column
+ * -----Checkbox
+ * -----Card
+ * -----Button
+ * -----Animation
+ * -----Progress
+ * -----Badge
+ * -----Shadows
+ * -----Grid
+ * -----Data table
+ * -----Dialog
+ * -----Snackbar
+ * -----Tooltip
+ * -----Chip
+ *
+ * Even though all variables have the `!default` directive, most of them
+ * should not be changed as they are dependent one another. This can cause
+ * visual distortions (like alignment issues) that are hard to track down
+ * and fix.
+ */
+/* ==========  TYPOGRAPHY  ========== */
+/* We're splitting fonts into "preferred" and "performance" in order to optimize
+   page loading. For important text, such as the body, we want it to load
+   immediately and not wait for the web font load, whereas for other sections,
+   such as headers and titles, we're OK with things taking a bit longer to load.
+   We do have some optional classes and parameters in the mixins, in case you
+   definitely want to make sure you're using the preferred font and don't mind
+   the performance hit.
+   We should be able to improve on this once CSS Font Loading L3 becomes more
+   widely available.
+*/
+/*$preferred_font: 'Roboto', 'Helvetica', 'Arial', sans-serif !default;*/
+/* ==========  COLORS  ========== */
+/**
+*
+* Material design color palettes.
+* @see http://www.google.com/design/spec/style/color.html
+*
+**/
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* ==========  Color Palettes  ========== */
+/* INI Colores Agregados para web-app*/
+/*color base #2980B9*/
+/*color base #2577B1*/
+/* FIN Colores Agregados para web-app*/
+/* colors.scss */
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* ==========  IMAGES  ========== */
+/* ==========  Color & Themes  ========== */
+/*INI pallete color primary and secondary DVL*/
+/*FIN pallete color primary and secondary DVL*/
+/* ==========  Typography  ========== */
+/* ==========  Components  ========== */
+/* ==========  Standard Buttons  ========== */
+/* ==========  Icon Toggles  ========== */
+/* ==========  Radio Buttons  ========== */
+/* ==========  Ripple effect  ========== */
+/* ==========  Layout  ========== */
+/* ==========  Content Tabs  ========== */
+/* ==========  Checkboxes  ========== */
+/* ==========  Switches  ========== */
+/* ==========  Spinner  ========== */
+/* ==========  Text fields  ========== */
+/* ==========  Card  ========== */
+/* ==========  Sliders ========== */
+/* ========== Progress ========== */
+/* ==========  List ========== */
+/* ==========  Item ========== */
+/* ==========  Dropdown menu ========== */
+/* ==========  Tooltips  ========== */
+/* ==========  Footer  ========== */
+/* TEXTFIELD */
+/* SWITCH */
+/* SPINNER */
+/* RADIO */
+/* MENU */
+/* LIST */
+/* LAYOUT */
+/*$layout-drawer-narrow: 240px !default;*/
+/*$layout-header-desktop-row-height: 64px !default;*/
+/* ICON TOGGLE */
+/* FOOTER */
+/*mega-footer*/
+/*mini-footer*/
+/* CHECKBOX */
+/* CARD */
+/* Card dimensions */
+/* Cover image */
+/* BUTTON */
+/**
+ *
+ * Dimensions
+ *
+ */
+/* ANIMATION */
+/* PROGRESS */
+/* BADGE */
+/* SHADOWS */
+/* GRID */
+/* DATA TABLE */
+/* DIALOG */
+/* SNACKBAR */
+/* TOOLTIP */
+/* CHIP */
+/**
+ * Copyright 2015 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Typography */
+/* Shadows */
+/* Animations */
+/* Dialog */
+.mdl-textfield > .k-autocomplete {
+  padding: 0px;
+  background-color: transparent !important; }
+  .mdl-textfield > .k-autocomplete .k-input {
+    border: none;
+    /*border-bottom: 1px solid $input-text-bottom-border-color;*/
+    display: block;
+    font-size: 16px;
+    font-family: "Helvetica", "Arial", sans-serif;
+    margin: 0;
+    padding: 3px 0;
+    width: 100%;
+    background: none;
+    text-align: left;
+    color: inherit;
+    line-height: 19px;
+    height: inherit;
+    text-indent: 0px; }
+  .mdl-textfield > .k-autocomplete .k-state-header {
+    border-color: transparent; }
+  .mdl-textfield > .k-autocomplete .k-state-default {
+    border-color: transparent; }
+.mdl-textfield .k-autocomplete.k-state-default {
+  border-bottom: 1px solid rgba(0,0,0, 0.32); }
+.mdl-textfield .k-state-hover, .mdl-textfield .k-state-focused, .mdl-textfield .k-state-disabled {
+  /*border: 1px solid #c5c5c5;*/
+  background-color: transparent;
+  background-image: none;
+  -webkit-box-shadow: none;
+  box-shadow: none; }
+
+.mdl-textfield > .k-datepicker {
+  padding: 0px;
+  background-color: transparent !important; }
+  .mdl-textfield > .k-datepicker .k-picker-wrap {
+    border: none; }
+    .mdl-textfield > .k-datepicker .k-picker-wrap .k-input {
+      font-size: 16px;
+      font-family: "Helvetica", "Arial", sans-serif;
+      margin: 0;
+      padding: 4px 0;
+      width: 100%;
+      background: none;
+      text-align: left;
+      color: inherit;
+      line-height: 18px;
+      height: inherit;
+      text-indent: 0px; }
+    .mdl-textfield > .k-datepicker .k-picker-wrap .k-select {
+      line-height: 24px;
+      height: inherit;
+      min-height: 6px; }
+  .mdl-textfield > .k-datepicker .k-state-default {
+    background-color: transparent !important;
+    border: none; }
+  .mdl-textfield > .k-datepicker .k-state-default:before {
+    height: auto; }
+  .mdl-textfield > .k-datepicker .k-state-disabled:before {
+    height: auto; }
+.mdl-textfield > .k-datetimepicker {
+  padding: 0px;
+  background-color: transparent !important; }
+  .mdl-textfield > .k-datetimepicker .k-picker-wrap {
+    border: none; }
+    .mdl-textfield > .k-datetimepicker .k-picker-wrap .k-input {
+      font-size: 16px;
+      font-family: "Helvetica", "Arial", sans-serif;
+      margin: 0;
+      padding: 4px 0;
+      width: 100%;
+      background: none;
+      text-align: left;
+      color: inherit;
+      line-height: 18px;
+      height: inherit;
+      text-indent: 0px; }
+    .mdl-textfield > .k-datetimepicker .k-picker-wrap .k-select {
+      line-height: 24px;
+      height: inherit;
+      min-height: 6px; }
+  .mdl-textfield > .k-datetimepicker .k-state-default {
+    background-color: transparent !important;
+    border: none; }
+  .mdl-textfield > .k-datetimepicker .k-state-default:before {
+    height: auto; }
+  .mdl-textfield > .k-datetimepicker .k-state-disabled:before {
+    height: auto; }
+.mdl-textfield > .k-timepicker {
+  padding: 0px;
+  background-color: transparent !important; }
+  .mdl-textfield > .k-timepicker .k-picker-wrap {
+    border: none; }
+    .mdl-textfield > .k-timepicker .k-picker-wrap .k-input {
+      font-size: 16px;
+      font-family: "Helvetica", "Arial", sans-serif;
+      margin: 0;
+      padding: 4px 0;
+      width: 100%;
+      background: none;
+      text-align: left;
+      color: inherit;
+      line-height: 18px;
+      height: inherit;
+      text-indent: 0px; }
+    .mdl-textfield > .k-timepicker .k-picker-wrap .k-select {
+      line-height: 24px;
+      height: inherit;
+      min-height: 6px; }
+  .mdl-textfield > .k-timepicker .k-state-default {
+    background-color: transparent !important;
+    border: none; }
+  .mdl-textfield > .k-timepicker .k-state-default:before {
+    height: auto; }
+  .mdl-textfield > .k-timepicker .k-state-disabled:before {
+    height: auto; }
+
+.dropdown-header {
+  border-width: 0 0 1px 0;
+  background-color: rgb(70,139,189); }
+
+.dropdown-header > span {
+  display: inline-block;
+  padding: 10px; }
+
+.dropdown-header > span:first-child {
+  width: 130px; }
+
+.k-grid .k-header.k-grid-toolbar {
+  border-color: rgba(0,0,0, 0.18) !important;
+  background-color: #FFF !important;
+  color: inherit !important; }
+
+/*# sourceMappingURL=kendo-mdl.css.map */

@@ -1,0 +1,153 @@
+<?php
+
+class Pedidos_Fe_AtenderPedido
+{
+	public function render()
+  {
+    if(!bmgLogged(FE_USER_SESSION))
+    {
+      bmgRedirect('/main/login');    	
+    }
+
+    $idPedido = bmgPrm(2);
+
+    $tblPedido = new Pedidos_Ds_Pedido();
+
+    $volt= new Volt();
+
+    $volt->test_the_if = true;
+
+    if($tblPedido->validarAcceso($idPedido))
+    {
+      $tblEmpresa = new Empresas_Ds_Empresa();
+      $tblEmpresaOrganizacion = new Empresas_Ds_EmpresaOrganizacion();
+      $tblUsuario = new Usuarios_Ds_Usuario();
+      $tblPedidoDetalle = new Pedidos_Ds_PedidoDetalle();
+      $tblColaborador = new Personas_Ds_Persona();
+
+      $rsPedido = $tblPedido->getRow(array('ped_id' => $idPedido));
+
+      if($rsPedido !== FALSE)
+      {
+        switch ($rsPedido['ped_tipo']) {
+          case 1:
+            $tipoPedido = 'Normal';
+            $classTipoPedido = 'mdl-color-normal-_ext';
+            break;
+          case 2:
+            $tipoPedido = 'Urgencia';
+            $classTipoPedido = 'mdl-color-urgencia-_ext';
+            break;
+          case 3:
+            $tipoPedido = 'Emergencia';
+            $classTipoPedido = 'mdl-color-emergencia-_ext';
+            break;
+          default:
+            $tipoPedido = '---';
+            $classTipoPedido = '';
+            break;
+        }
+
+        switch ($rsPedido['ped_estado']) {
+          case 0:
+            $estadoPedido = 'Registrado';
+            break;
+          case 1:
+            $estadoPedido = 'En aprobación';
+            break;
+          case 2:
+            $estadoPedido = 'Aprobado';
+            break;
+          case 3:
+            $estadoPedido = 'En atención';
+            break;
+          case 4:
+            $estadoPedido = 'Atendido';
+            break;
+        }
+
+        $rsUsuarioPersona = $tblUsuario->getUsuarioPersona($rsPedido['ped_usu_id']);
+        //var_dump($rsUsuarioPersona);
+        $rsPedido['ped_tipo_format'] = $tipoPedido;
+        $rsPedido['ped_tipo_class'] = $classTipoPedido;
+        $rsPedido['ped_estado_format'] = $estadoPedido;
+        
+        $fechaRegistro = new DateTime($rsPedido['ped_fecha_registro'] . ' ' . $rsPedido['ped_hora_registro']);
+
+        $rsPedido['ped_fecha_registro_format'] = $fechaRegistro->format('d/m/Y');
+        $rsPedido['ped_hora_registro_format'] = $fechaRegistro->format('G:i A');
+
+        $rsEmpresaOrigen = $tblEmpresa->getRow(array('emp_id' =>$rsPedido['ped_emp_id_origen']));
+        $rsEmpresaOrganizacionOrigen = $tblEmpresaOrganizacion->getRow(array('emo_id' => $rsPedido['ped_emo_id_origen']));
+
+        $rsEmpresaDestino = $tblEmpresa->getRow(array('emp_id' =>$rsPedido['ped_emp_id_destino']));
+        $rsEmpresaOrganizacionDestino = $tblEmpresaOrganizacion->getRow(array('emo_id' => $rsPedido['ped_emo_id_destino']));
+
+        $rsPedidoDetalle = $tblPedidoDetalle->getPedidoProductos($rsPedido['ped_id']);
+
+        $rsPedidoDetalleTmp = array();
+        $rsPedidoDetalleAgrupado = array();
+
+        if($rsPedidoDetalle !== FALSE)
+        {
+          foreach($rsPedidoDetalle as $itemDetalle)
+          {
+            $rsPedidoDetalleTmp[$itemDetalle['det_persona_id']]['pedidos'][] = $itemDetalle;
+            $rsPedidoDetalleTmp[$itemDetalle['det_persona_id']]['det_emo_id_origen'] = $itemDetalle['det_emo_id_origen'];
+          }
+        }
+
+        foreach($rsPedidoDetalleTmp as $kDetalle => $vDetalle)
+        {
+          if($kDetalle == 0)
+          {
+            $nombreColaborador = '';
+            
+
+            $rsEmpresaOrganizacion = $tblEmpresaOrganizacion->getRow(array('emo_id' => $vDetalle['det_emo_id_origen']));
+
+            if($rsEmpresaOrganizacion !== FALSE)
+            {
+              $nombreColaborador =ucwords(mb_strtolower($rsEmpresaOrganizacion['emo_organizacion']));
+            }
+          }
+          else
+          {         
+            $rsColaborador = $tblColaborador->getPersonaById($kDetalle);
+            
+            if($rsColaborador !== FALSE)
+            {
+              $nombreColaborador = $rsColaborador['prs_nombres'] . ' ' . $rsColaborador['prs_apellido_paterno'] . ' ' .  $rsColaborador['prs_apellido_materno'];
+            }
+          }
+
+          $rsPedidoDetalleAgrupado[$kDetalle]['colaborador'] = $nombreColaborador;        
+          $rsPedidoDetalleAgrupado[$kDetalle]['pedidos'] = $vDetalle['pedidos'];        
+        }
+
+        //var_dump($rsPedidoDetalleTmp);
+      }
+
+      $volt->rsPedido = $rsPedido;
+      $volt->rsUsuarioPersona = $rsUsuarioPersona;
+
+      $volt->rsEmpresaOrigen = $rsEmpresaOrigen;
+      $volt->rsEmpresaOrganizacionOrigen = $rsEmpresaOrganizacionOrigen;
+
+      $volt->rsEmpresaDestino = $rsEmpresaDestino;
+      $volt->rsEmpresaOrganizacionDestino = $rsEmpresaOrganizacionDestino;
+
+      $volt->rsPedidoDetalle = $rsPedidoDetalle;
+      $volt->rsPedidoDetalleAgrupado = $rsPedidoDetalleAgrupado;
+
+      sendJson ($volt->render(PEDIDOS_FE_DIR . DS . 'tpl' . DS . 'atender_pedido.tpl'));
+    }
+    else
+    {
+      sendJson ($volt->render(MAIN_FE_DIR . DS . 'tpl' . DS . 'error.tpl'));
+    }
+
+    
+
+  }
+}
