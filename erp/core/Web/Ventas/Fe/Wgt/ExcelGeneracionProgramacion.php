@@ -1,10 +1,5 @@
 <?php
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Style\Font;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-
 class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 {
 	 
@@ -45,51 +40,9 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
         $sheet = $objPHPExcel->getActiveSheet();
         $sheet->setTitle('PROG'); 
 
-        $sheet->getColumnDimensionByColumn(1)->setWidth(25);
-
-        $totalcaracteres = 25;
-
-        $contenido = 'Ménsaje con Tíldes para Prúebas de Téstéo . - , "" @ ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-        $caracteres = mb_strlen($contenido, 'UTF-8');
-
-        $sheet->setCellValue('B9',$contenido);
-
-        if($caracteres > $totalcaracteres){
-
-            $d = $caracteres / $totalcaracteres;
-
-            $x = ceil($d);
-
-            $sheet->getRowDimension(9)->setRowHeight(15 + (10 * $x));
-            $sheet->getStyle('B9')->getAlignment()->setWrapText(true);
-            $sheet->getStyle('B9')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-
-        }
-
-        //$sheet->getColumnDimension('A')->setWidth(50);
-        //$sheet->setCellValue('A2','Mensaje de la empresa. Mensaje de la empresa. Mensaje de la empresa.  Mensaje de la empresa. mas texto en el mensaje de la empresa para tener una prueba mas larga del texto.');
-        //$sheet->getColumnDimensionByColumn(0)->setWidth(50);
-        //$sheet->getRowDimension(1)->setRowHeight(-1);
-        //$sheet->getStyle('A2')->getAlignment()->setWrapText(true);
-        //$sheet->getStyle('A2')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-
-        
-
-        
-        // $sheet->getStyle('A2')->getAlignment()->setWrapText(true);
-
-        // $anchoColumna = $sheet->getColumnDimension('A')->getWidth();
-        // $altoFila = $sheet->getRowDimension(2)->getRowHeight();
-
-        // $sheet->setCellValue('B9','Mensaje de la empresa. Mensaje de la empresa. Mensaje de la empresa.  Mensaje de la empresa. mas texto en el mensaje de la empresa para tener una prueba mas larga del texto.');
-        // $sheet->getStyle('B9')->getAlignment()->setWrapText(true);
-        // $sheet->getRowDimension(9)->setRowHeight(-1);
-        // $sheet->getStyle('B9')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-
        $sheet->mergeCells('A3:B3');
         
-        $sheet->setCellValue('A3', 'PROGRAMACIÓN '.$rsVentaProgramacion['emp_abreviatura']);
+        $sheet->setCellValue('A3', 'PROGRAMACION '.$rsVentaProgramacion['emp_abreviatura']);
         $sheet->getStyle('A3')->getFont()->setBold(true);
         //$sheet->getStyle('A3')->getFont()->getColor()->setARGB(PHPExcel_Style_Color::COLOR_RED);
         $sheet->mergeCells('A4:B4');
@@ -110,38 +63,44 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
         $sheet->mergeCells('B7:C7');
         $sheet->setCellValue('B7', mb_strtoupper($meses[$fechaSemanaFinal->format('F')]). ' '. $fechaSemanaFinal->format('Y'));
 
-        $cabecera = ['OP', 'CLIENTE / CONSIGNAT', ' DESTINO ', ' FCL ', 'PRODUCTO', 'CÓDIGO CONTABLE', 'PESO NETO (KG)', ' BULTOS ', 'PESO BRUTO (TM)', 'LOCALIDAD EMBARQUE' , ' NAVE ', '  BOOKING  ', ' ST ', 'PLAZO DE CANCE / ROLEA', 'CARGAR DESDE', 'CARGAR HASTA', 'ETA PAITA', 'ETA DESTINO', ' T.T ', '  AGENTE  ', 'RETIRO DE CNTR', 'INGRESO DE CNTR LLENO', '  PAQUETE  ', 'OBSERVACIONES     VENTAS', 'OBSERVACIONES EXPORTACIONES', 'OBSERVACIONES CALIDAD']; // Se agrega espacios en algunas columnas para que se adecue bien en el excel
+        $cabecera = ['OP', 'CLIENTE / CONSIGNAT', 'DESTINO', 'FCL', 'PRODUCTO', 'CODIGO CONTABLE', 'PESO NETO (KG)', ' BULTOS ', 'PESO BRUTO (TM)', 'LOCALIDAD EMBARQUE' , 'NAVE', 'BOOKING', 'ST', 'PLAZO DE CANCE / ROLEA', 'CARGAR DESDE', 'CARGAR HASTA', 'ETA PAITA', 'ETA DESTINO', 'T.T', 'AGENTE', 'RETIRO DE CNTR', 'INGRESO DE CNTR LLENO', 'PAQUETE', 'OBSERVACIONES VENTAS', 'OBSERVACIONES EXPORTACIONES', 'OBSERVACIONES CALIDAD']; // Se agrega espacios en algunas columnas para que se adecue bien en el excel
 
-        $sheet->fromArray( $cabecera, NULL, 'A11' );
-
-        //$sheet->getColumnDimension('K')->setWidth(50);
-        //$sheet->getColumnDimension('X')->setWidth(100);
+        $sheet->fromArray( $cabecera, NULL, 'A9' );
             
         foreach($cabecera as $key => $item){
-            
-            //$sheet->getColumnDimensionByColumn(1)->setAutoSize(true);
+
+            switch($key){
+                case 0:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(15);
+                    break;
+                case 1: 
+                case 4:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(50);
+                    break;
+                case 3:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(10);
+                    break;
+                case 23:
+                case 24:
+                case 25:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(30);
+                    break;
+                default:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(20);
+            }
             
         }
-        
-        //$sheet->getColumnDimensionByColumn(1)->setAutoSize(true);
-        //$sheet->getColumnDimension('B')->setWidth(50);
-        //$sheet->setCellValue('B9','Mensaje de la empresa. Mensaje de la empresa. Mensaje de la empresa.  Mensaje de la empresa. mas texto en el mensaje de la empresa para tener una prueba mas larga del texto.');
-        //$sheet->getStyle('B9')->getAlignment()->setWrapText(true);
-        //$sheet->getRowDimension(9)->setRowHeight(-1);
-        //$sheet->getStyle('B9')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-        //$this->ajustarAlturaFilasPreciso($sheet, ['A', 'B', 'C', 'D']);
 
-        //$sheet->calculateColumnWidths();
+        $sheet->getStyle('A9:Z9')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+        $sheet->getStyle('A9:Z9')->getFill()->getStartColor()->setRGB('FFF2CC');
+        $sheet->getStyle('A9:Z9')->getFont()->setBold(true);
+        $sheet->getStyle('A9:Z9')->getFont()->setSize(9);
+        $sheet->getStyle('A9:Z9')->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
+        $sheet->getStyle('A9:Z9')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('A9:Z9')->getAlignment()->setWrapText(true);
+        $sheet->getRowDimension(9)->setRowHeight(30);
 
-        $sheet->getStyle('A11:Z11')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-        $sheet->getStyle('A11:Z11')->getFill()->getStartColor()->setRGB('FFF2CC');
-        $sheet->getStyle('A11:Z11')->getFont()->setBold(true);
-        $sheet->getStyle('A11:Z11')->getFont()->setSize(9);
-        $sheet->getStyle('A11:Z11')->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
-        $sheet->getStyle('A11:Z11')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-
-        //$sheet->getRowDimension(11)->setRowHeight(30);
-        $sheet->getStyle('A11:Z11')->getAlignment()->setWrapText(true);
+        // Ordenes de Producción
 
         $tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
         $rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->Listado([
@@ -162,26 +121,54 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                 'exportaciones_cntr_r' => true,
                 'exportaciones_cntr_i' => true,
                 'exportaciones_paquete' => true
-                ]
-            ]);
+            ]
+        ]);
 
         if($rsVentaProgramacionOrdenProduccion['total'] > 0){
 
-            $row = 12;
+            $row = 10;
             $totalContenedor = 0;
 
             foreach($rsVentaProgramacionOrdenProduccion['rs'] as $ordenProduccion){
 
                 $totalContenedor += $ordenProduccion['ven_prog_ord_prod_contenedor'];
-                
-                $sheet->setCellValue('A'.$row, $ordenProduccion['ven_arc_numero'] .'-'. $ordenProduccion['ven_prog_ord_prod_contenedor']);
-                $sheet->setCellValue('B'.$row, $ordenProduccion['ven_ord_prod_cliente'] ?? $ordenProduccion['ven_arc_comprador_nombre'] ?? $ordenProduccion['ven_emp_nombre_c'] ?? str_repeat('-', 10));
+
+                $sheet->getRowDimension($row)->setRowHeight(30);
+
+                $sheet->setCellValue('A'.$row, $ordenProduccion['ven_arc_numero'] .'-'. $ordenProduccion['ven_arc_contenedor']);
+
+                // Ajuste de altura de fila según la cantidad de caracteres en el nombre del cliente / consignatario
+
+                $cliente = $ordenProduccion['ven_ord_prod_cliente'] ?? $ordenProduccion['ven_arc_comprador_nombre'] ?? $ordenProduccion['ven_emp_nombre_c'] ?? str_repeat('-', 10);
+
+                $cliente = iconv('UTF-8', 'ASCII//TRANSLIT', $cliente); // Convierte a ASCII para evitar problemas con caracteres especiales
+
+                $caracteres = mb_strlen($cliente, 'UTF-8');
+
+                if($caracteres > 45){
+
+                    $rowHeight = 15 + (10 * ceil($caracteres / 45));
+                    $actualHeight = $sheet->getRowDimension($row)->getRowHeight();
+
+                    if($actualHeight < $rowHeight){
+                        $sheet->getRowDimension($row)->setRowHeight($rowHeight);
+                    }
+
+                }
+
+                $sheet->setCellValue('B'.$row, $cliente);
                 $sheet->getStyle('B'.$row)->getFont()->setBold(true);
                 $sheet->getStyle('B'.$row)->getFont()->getColor()->setRGB('0070C0');
 
+                //---------------------------------------------------------------------------------------
+
                 $sheet->setCellValue('C'.$row, ( empty($ordenProduccion['ven_prt_id_od']) ? $ordenProduccion['ven_prt_nombre_d'] : $ordenProduccion['ven_prt_nombre_od'] ));
                 $sheet->getStyle('C'.$row)->getFont()->setBold(true);
+
                 $sheet->setCellValue('D'.$row, $ordenProduccion['ven_prog_ord_prod_contenedor']);
+                $sheet->getStyle('D'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+                $sheet->getStyle('D'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
+                $sheet->getStyle('D'.$row)->getFont()->setBold(true);
 
                 if(empty($ordenProduccion['ven_prog_ord_prod_peso_bruto'])){
 
@@ -196,19 +183,23 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                 }
 
-                $sheet->setCellValue('I'.$row, (empty($ordenProduccion['ven_prog_ord_prod_peso_bruto']) ? 'Payload' : $ordenProduccion['ven_prog_ord_prod_peso_bruto']));
-
                 $sheet->setCellValue('J'.$row, $ordenProduccion['loc_nombre']);
 
                 $sheet->setCellValue('K'.$row, (($ordenProduccion['exp_nav_empresa']) ? $ordenProduccion['exp_nav_empresa'] : '').(($ordenProduccion['exp_nav_barco']) ? ' / '.$ordenProduccion['exp_nav_barco'] : '').(($ordenProduccion['exp_nav_numero']) ? ' '.$ordenProduccion['exp_nav_numero'] : ''));
 
                 $sheet->setCellValue('L'.$row, $ordenProduccion['ven_prog_ord_prod_booking']);
+                $sheet->getStyle('L'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+                $sheet->getStyle('L'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
                 $sheet->setCellValue('M'.$row, $ordenProduccion['exp_st_descripcion']);
+                $sheet->getStyle('M'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+                $sheet->getStyle('M'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
                 $sheet->setCellValue('N'.$row, ($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion']))->format('d-m-Y') : '');
 
                 $sheet->setCellValue('O'.$row, ($ordenProduccion['ven_prog_ord_prod_cargar_desde']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_cargar_desde']))->format('d-m-Y') : '');
+                $sheet->getStyle('O'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+                $sheet->getStyle('O'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
                 $sheet->setCellValue('P'.$row, ($ordenProduccion['ven_prog_ord_prod_cargar_hasta']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_cargar_hasta']))->format('d-m-Y') : '');
 
@@ -235,50 +226,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                 $sheet->setCellValue('W'.$row, $ordenProduccion['exp_pqt_descripcion']);
 
-                if(!empty($ordenProduccion['ven_prog_ord_prod_observacion_venta'])){
-
-                    $saltos = 0;
-                    $text = $ordenProduccion['ven_prog_ord_prod_observacion_venta'];
-
-                    $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-                    $text = preg_replace_callback(
-                        '/<br\s*\/?>/i', 
-                        function($matches) use ($saltos) {
-                            $saltos++;
-                            return "\r\n";
-                        }, 
-                        $text
-                    );
-
-                    $text = preg_replace_callback(
-                        '/<\/p>/i', 
-                        function($matches) use ($saltos) {
-                            $saltos += 2;
-                            return "\r\n\r\n";
-                        }, 
-                        $text
-                    );
-
-                    $text = strip_tags($text);
-                    
-                    $text = trim($text);
-
-                    $sheet->setCellValue('X'.$row, $text);
-
-                    $sheet->getStyle('X'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-                    $sheet->getStyle('X'.$row)->getFill()->getStartColor()->setRGB('FFFF00');
-                    $sheet->getStyle('X'.$row)->getFont()->setBold(true);
-
-                }
-
-
-                $sheet->setCellValue('Y'.$row, $ordenProduccion['ven_prog_ord_prod_observacion_exportaciones']);
-
-                $sheet->setCellValue('Z'.$row, $ordenProduccion['ven_prog_ord_prod_observaciones_calidad']);
-
-                $sheet->getStyle('D'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-                $sheet->getStyle('D'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
+                // Productos de la Orden de Producción
 
                 $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
 
@@ -295,47 +243,56 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                         ]
                     ]);
 
-                if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
 
-                    $rowInicial = $row;
+                $rowInicial = $row;
+
+                if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
 
                     foreach($rsVentaProgramacionOrdenProduccionProducto['rs'] as $ordenProduccionProducto){
 
-                        $sheet->setCellValue('E'.$row, $ordenProduccionProducto['ven_ord_prod_prodc_codigo'] ?? $ordenProduccionProducto['ven_prod_codigo_op']);
+                        $actualHeight = $sheet->getRowDimension($row)->getRowHeight();
+
+                        if($actualHeight < 30){
+                            $sheet->getRowDimension($row)->setRowHeight(30);
+                        }
+
+                        // Ajuste de altura de fila según la cantidad de caracteres en el nombre del producto
+
+                        $producto = $ordenProduccionProducto['ven_ord_prod_prodc_codigo'] ?? $ordenProduccionProducto['ven_prod_codigo_op'];
+
+                        $producto = iconv('UTF-8', 'ASCII//TRANSLIT', $producto); // Convierte a ASCII para evitar problemas con caracteres especiales
+
+                        $caracteres = mb_strlen($producto, 'UTF-8');
+
+                        if($caracteres > 45){
+
+                            $rowHeight = 15 + (10 * ceil($caracteres / 45));
+                            $actualHeight = $sheet->getRowDimension($row)->getRowHeight();
+
+                            if($actualHeight < $rowHeight){
+                                $sheet->getRowDimension($row)->setRowHeight($rowHeight);
+                            }
+
+                        }
+
+                        $sheet->setCellValue('E'.$row, $producto);
                         $sheet->getStyle('E'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('E'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
-                        
+                        $sheet->getStyle('E'.$row)->getFont()->setBold(true);
+
+                        //---------------------------------------------------------------------------------------
+
                         $sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['art_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
                         $sheet->getStyle('F'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('F'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
-                        
+
                         $sheet->setCellValue('G'.$row, $this->formatearNumero($ordenProduccionProducto['ven_prog_ord_prod_prodc_cantidad']));
                         $sheet->getStyle('G'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('G'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
                         $sheet->getStyle('G'.$row)->getFont()->setBold(true);
-                        
+
                         $sheet->setCellValue('H'.$row, $this->formatearNumero($ordenProduccionProducto['ven_prog_ord_prod_prodc_bulto']));
                         $sheet->getStyle('H'.$row)->getFont()->setBold(true);
-                        
-                        //$sheet->setCellValue('C'.$row, $ordenProduccion['ven_ord_prod_destino'] ?? $ordenProduccion['ven_prt_nombre_d'].', '.$ordenProduccion['ven_prt_pais_d']);
-                        //$sheet->setCellValue('D'.$row, $ordenProduccion['ven_prog_ord_prod_contenedor']);
-
-                        $sheet->getStyle('D'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-                        $sheet->getStyle('D'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
-
-                        $sheet->getRowDimension($row)->setRowHeight(30);
-
-                        $sheet->getStyle('A12:Z'.$row)->getAlignment()->setWrapText(true);
-                        //$sheet->getStyle('A12:Z'.$row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-                        
-                        $sheet->getStyle('L'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-                        $sheet->getStyle('L'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
-
-                        $sheet->getStyle('M'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-                        $sheet->getStyle('M'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
-
-                        $sheet->getStyle('O'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
-                        $sheet->getStyle('O'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
                         $sheet->getStyle('A'.$row.':Z'.$row)->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
 
@@ -343,65 +300,112 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                     }
 
-                    $row--;
+                }
 
-                    $sheet->mergeCells('D'.$rowInicial.':D'.$row);
-                    $sheet->mergeCells('I'.$rowInicial.':I'.$row);
-                    //$sheet->setCellValue('I'.$rowInicial, ($ordenProduccion['ven_prog_ord_prod_prodc_peso_bruto']) ? $ordenProduccion['ven_prog_ord_prod_prodc_peso_bruto'] : '');
-                    $sheet->mergeCells('J'.$rowInicial.':J'.$row);
-                    $sheet->mergeCells('K'.$rowInicial.':K'.$row);
-                    //$sheet->getStyle('K'.$row)->getAlignment()->setWrapText(true);
-                    $sheet->getColumnDimension('K')->setAutoSize(true);
-                    $sheet->mergeCells('L'.$rowInicial.':L'.$row);
-                    $sheet->mergeCells('M'.$rowInicial.':M'.$row);
-                    $sheet->mergeCells('N'.$rowInicial.':N'.$row);
-                    $sheet->mergeCells('O'.$rowInicial.':O'.$row);
-                    $sheet->mergeCells('P'.$rowInicial.':P'.$row);
-                    $sheet->mergeCells('Q'.$rowInicial.':Q'.$row);
-                    $sheet->mergeCells('R'.$rowInicial.':R'.$row);
-                    $sheet->mergeCells('S'.$rowInicial.':S'.$row);
-                    $sheet->mergeCells('T'.$rowInicial.':T'.$row);
-                    $sheet->mergeCells('U'.$rowInicial.':U'.$row);
-                    $sheet->mergeCells('V'.$rowInicial.':V'.$row);
-                    $sheet->mergeCells('W'.$rowInicial.':W'.$row);
+                $row--;
 
-                    // $celdas = ($row - $rowInicial) + 1;
-                    // $tamañoceldas = $celdas * 30;
-                    // $tamañosaltos = $saltos * 15;
+                if(!empty($ordenProduccion['ven_prog_ord_prod_observacion_venta'])){
 
-                    // if($tamañoceldas < $t)
+                    $saltos = 0;
+                    $observacionVenta = $ordenProduccion['ven_prog_ord_prod_observacion_venta'];
 
-                    // $t = ($saltos * 15) - $dif;
-                    // $d = $t / $dif;
+                    $observacionVenta = html_entity_decode($observacionVenta, ENT_QUOTES | ENT_HTML5, 'UTF-8'); // Decodifica entidades HTML
 
-                    // for($x = 0; $x < $dif; $x++){
+                    $observacionVenta = preg_replace_callback(
+                        '/<br\s*\/?>/i', 
+                        function($matches) use (&$saltos) {
+                            $saltos++;
+                            return "\r\n";
+                        }, 
+                        $observacionVenta
+                    );
 
+                    $observacionVenta = preg_replace_callback(
+                        '/<\/p>/i', 
+                        function($matches) use (&$saltos) {
+                            $saltos += 1.5;
+                            return "\r\n\r\n";
+                        }, 
+                        $observacionVenta
+                    );
 
+                    $observacionVenta = strip_tags($observacionVenta); // Remueve todas las etiquetas HTML
+                    
+                    $observacionVenta = trim($observacionVenta); // Elimina espacios en blanco al inicio y al final
 
-                    // }
+                    $observacionVenta = iconv('UTF-8', 'ASCII//TRANSLIT', $observacionVenta); // Convierte a ASCII para evitar problemas con caracteres especiales
 
+                    $limiteWidth = 25; // Define el límite de caracteres por línea
+                    $maxHeight = 15; // Altura base de la fila
+                    
+                    $cantidadCaracteres = mb_strlen($observacionVenta, 'UTF-8'); // Cuenta la cantidad de caracteres en UTF-8
 
-                    //$sheet->getRowDimension($row)->setRowHeight($d);
-                    $sheet->getStyle('X'.$rowInicial.':X'.$row)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
-                    $sheet->mergeCells('X'.$rowInicial.':X'.$row);
-                    $sheet->mergeCells('Y'.$rowInicial.':Y'.$row);
-                    $sheet->mergeCells('Z'.$rowInicial.':Z'.$row);
+                    if($cantidadCaracteres > $limiteWidth){
+
+                        $maxHeight += (10 * ceil($cantidadCaracteres / $limiteWidth)) + ($saltos * 10);  // 10 es el alto extra por cada linea adicional
+
+                    }
+
+                    if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
+
+                        $maxHeight = $maxHeight / $rsVentaProgramacionOrdenProduccionProducto['total']; // Distribuye la altura entre las filas de productos
+
+                    }
+
+                    $mergeHeight = 0;
+
+                    for($x = $rowInicial; $x <= $row; $x++){
+
+                        $rowHeight = $sheet->getRowDimension($x)->getRowHeight();
+
+                        if($rowHeight < $maxHeight){
+
+                            $sheet->getRowDimension($x)->setRowHeight($maxHeight);
+
+                        }
+
+                    }
+
+                    $sheet->setCellValue('X'.$rowInicial, $observacionVenta);
+
+                    $sheet->getStyle('X'.$rowInicial)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+                    $sheet->getStyle('X'.$rowInicial)->getFill()->getStartColor()->setRGB('FFFF00');
+                    $sheet->getStyle('X'.$rowInicial)->getFont()->setBold(true);
+                    $sheet->getStyle('X'.$rowInicial)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
                 }
 
-                $sheet->getStyle('A'.$row.':Z'.$row)->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
-                $sheet->getStyle('A12:W'.$row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-                
-                
+                $sheet->mergeCells('D'.$rowInicial.':D'.$row);
+                $sheet->mergeCells('I'.$rowInicial.':I'.$row);
+                $sheet->mergeCells('J'.$rowInicial.':J'.$row);
+                $sheet->mergeCells('K'.$rowInicial.':K'.$row);
+                $sheet->mergeCells('L'.$rowInicial.':L'.$row);
+                $sheet->mergeCells('M'.$rowInicial.':M'.$row);
+                $sheet->mergeCells('N'.$rowInicial.':N'.$row);
+                $sheet->mergeCells('O'.$rowInicial.':O'.$row);
+                $sheet->mergeCells('P'.$rowInicial.':P'.$row);
+                $sheet->mergeCells('Q'.$rowInicial.':Q'.$row);
+                $sheet->mergeCells('R'.$rowInicial.':R'.$row);
+                $sheet->mergeCells('S'.$rowInicial.':S'.$row);
+                $sheet->mergeCells('T'.$rowInicial.':T'.$row);
+                $sheet->mergeCells('U'.$rowInicial.':U'.$row);
+                $sheet->mergeCells('V'.$rowInicial.':V'.$row);
+                $sheet->mergeCells('W'.$rowInicial.':W'.$row);
+                $sheet->mergeCells('X'.$rowInicial.':X'.$row);
+                $sheet->mergeCells('Y'.$rowInicial.':Y'.$row);
+                $sheet->mergeCells('Z'.$rowInicial.':Z'.$row);
+                $sheet->getStyle('A'.$rowInicial.':Z'.$row)->getAlignment()->setWrapText(true);
+                $sheet->getStyle('A'.$rowInicial.':W'.$row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+
                 $row++;
+
             }
 
             $sheet->setCellValue('D'.$row, $totalContenedor);
             $sheet->getStyle('D'.$row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+            $sheet->getStyle('D'.$row)->getFont()->setBold(true);
 
         }
-
-        $sheet->getStyle('X'.$row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
 
         $sheet->setSelectedCell('A3');
 
@@ -415,9 +419,6 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                 $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
                 $objWriter->save(DATA_DIR . DS . $rsVentaProgramacionVersion['rs'][0]['ven_prog_v_directorio']);
-
-                //$writer = new Xlsx($spreadsheet);
-                //$writer->save(DATA_DIR . DS . $rsVentaProgramacionVersion['rs'][0]['ven_prog_v_directorio']);
     
                 return;
     
@@ -466,8 +467,6 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
             exit();
             
         }
-
-        
 
     }
 
@@ -524,116 +523,4 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
         return number_format($num, 0, '.', ',');
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-    function htmlToRichText($html) {
-        $richText = new PHPExcel_RichText();
-    
-        // Cargamos el HTML
-        $dom = new DOMDocument();
-        @$dom->loadHTML(mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8'));
-    
-        $body = $dom->getElementsByTagName('body')->item(0);
-    
-        $this->parseNode($body, $richText);
-    
-        return $richText;
-    }
-    
-    function parseNode($node, &$richText, $styles = []) {
-        foreach ($node->childNodes as $child) {
-            if ($child->nodeType === XML_TEXT_NODE) {
-                // Crear fragmento de texto
-                $textRun = $richText->createTextRun($child->textContent);
-    
-                // Aplicar estilos acumulados
-                if (!empty($styles['bold'])) {
-                    $textRun->getFont()->setBold(true);
-                }
-                if (!empty($styles['italic'])) {
-                    $textRun->getFont()->setItalic(true);
-                }
-                if (!empty($styles['underline'])) {
-                    $textRun->getFont()->setUnderline(true);
-                }
-                if (!empty($styles['color'])) {
-                    $textRun->getFont()->getColor()->setRGB($styles['color']);
-                }
-            } elseif ($child->nodeName === 'br') {
-                $richText->createText("\n");
-            } else {
-                // Heredamos estilos y aplicamos según la etiqueta
-                $newStyles = $styles;
-    
-                if ($child->nodeName === 'strong' || $child->nodeName === 'b') {
-                    $newStyles['bold'] = true;
-                }
-                if ($child->nodeName === 'i' || $child->nodeName === 'em') {
-                    $newStyles['italic'] = true;
-                }
-                if ($child->nodeName === 'u') {
-                    $newStyles['underline'] = true;
-                }
-                if ($child->nodeName === 'span' && $child->hasAttributes()) {
-                    foreach ($child->attributes as $attr) {
-                        if ($attr->name === 'style') {
-                            if (preg_match('/color\s*:\s*#?([0-9a-fA-F]{6})/', $attr->value, $m)) {
-                                $newStyles['color'] = strtoupper($m[1]);
-                            }
-                        }
-                    }
-                }
-    
-                // Procesar recursivamente
-                $this->parseNode($child, $richText, $newStyles);
-            }
-        }
-    }
-
-
-
-
-    function ajustarAlturaFilasPreciso($sheet, $columnas) {
-        $font = $sheet->getStyle('A1')->getFont();
-        $fontName = $font->getName();
-        $fontSize = $font->getSize();
-        
-        foreach ($sheet->getRowIterator() as $row) {
-            $rowIndex = $row->getRowIndex();
-            $maxHeight = 15; // Altura mínima
-            
-            foreach ($columnas as $col) {
-                $cell = $sheet->getCell($col . $rowIndex);
-                $value = $cell->getValue();
-                
-                if ($value) {
-                    // Calcular ancho aproximado del texto
-                    $anchoCelda = $sheet->getColumnDimension($col)->getWidth();
-                    $alturaNecesaria = $this->calcularAlturaTexto($value, $anchoCelda, $fontName, $fontSize);
-                    $maxHeight = max($maxHeight, $alturaNecesaria);
-                }
-            }
-            
-            $sheet->getRowDimension($rowIndex)->setRowHeight($maxHeight);
-        }
-    }
-    
-    function calcularAlturaTexto($texto, $anchoCelda, $fontName, $fontSize) {
-        // Factor aproximado - puedes ajustar este valor según necesites
-        $caracteresPorLinea = $anchoCelda * 4; // Aproximación
-        $lineas = ceil(strlen($texto) / $caracteresPorLinea);
-        return $lineas * $fontSize * 1.2;
-    }
-    
 }

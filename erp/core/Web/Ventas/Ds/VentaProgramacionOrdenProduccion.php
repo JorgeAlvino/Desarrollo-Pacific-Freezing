@@ -112,7 +112,7 @@
 			($datos['ordenProduccion']) ? $sql->where('_vpop.ven_prog_ord_prod__ven_ord_prod_id = :ordenProduccion', ['ordenProduccion' => $datos['ordenProduccion']], true) : '';
 			($datos['ordenProducciones']) ? $sql->where('_vpop.ven_prog_ord_prod__ven_ord_prod_id in ('.$datos['ordenProducciones'].')', [], false) : '';
 
-			return $this->paramsNuevo('_vpop.ven_prog_ord_prod_id desc', $sql , json_decode($datos['params']) , $listaCampos);
+			return $this->paramsNuevo('_vpop.ven_prog_ord_prod_id asc', $sql , json_decode($datos['params']) , $listaCampos);
 
 		}
 	}

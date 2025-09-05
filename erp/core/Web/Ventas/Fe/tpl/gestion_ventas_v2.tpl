@@ -6589,23 +6589,43 @@
                                 ]
                             },
 							{
-								type: 'textarea',
-								id: 'textareaDescripcionOP',
+								type: 'editor',
+								id: 'editorDescripcionOP',
+								label: 'Producto - Descripción',
 								name: 'ven_prod_descripcion_op',
-								textarea: {
-									placeholder: 'Texto aqui',
-									rows: 5,
-									fillMode: 'outline',
-									label: {
-										content: 'Producto - Descripción'
-									}
+								editor: {
+									tools: [
+										[ "undo", "redo", "bold", "italic", "underline", "strikethrough"],
+										[ "createLink", "unlink" ],
+										[ "foreColor"],
+										[ "backColor"]
+									],
+									placeholder: 'Producto - Descripción'
 								},
 								validation: {
 									rules: [
 										{ type: 'empty' }
 									]
 								}
-							}
+							},
+							// {
+							// 	type: 'textarea',
+							// 	id: 'textareaDescripcionOP',
+							// 	name: 'ven_prod_descripcion_op',
+							// 	textarea: {
+							// 		placeholder: 'Texto aqui',
+							// 		rows: 5,
+							// 		fillMode: 'outline',
+							// 		label: {
+							// 			content: 'Producto - Descripción'
+							// 		}
+							// 	},
+							// 	validation: {
+							// 		rules: [
+							// 			{ type: 'empty' }
+							// 		]
+							// 	}
+							// }
                         ],
                         formValidation:{
                             closeModal: true,

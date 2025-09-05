@@ -145,6 +145,14 @@ class Ventas_Fe_Svc_ProcesosVenta
             $datos->ven_emp_sell_img_directorio = str_replace('/', '-', $directorio).'-'.$name;
 
         }
+        
+        if($table == 'Producto'){
+
+            if (isset($datos->ven_prod_descripcion_op)) {
+                $datos->ven_prod_descripcion_op = preg_replace('/<[^\/>][^>]*>\s*<\/[^>]+>/', '', html_entity_decode($datos->ven_prod_descripcion_op ));
+            }
+
+        }
 
         if ($table === 'Archivo') {
             
@@ -1030,10 +1038,9 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $rsVentaOrdenProduccionProducto = $tblVentaOrdenProduccionProducto->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'ven_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
-                        [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']]
+                        [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_ord_prod_id']]
                     ])
                 ]);
-
 
                 if($rsVentaOrdenProduccionProducto['total'] > 0){
 

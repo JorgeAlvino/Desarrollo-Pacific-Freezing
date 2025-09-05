@@ -388,6 +388,12 @@
 													{
 														field: "ven_arc_numero", title: 'Número', width: 200, attributes:{ style: "text-align: center;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Número</div>',
+														template: function(dataItem){
+
+															let numero = dataItem.ven_arc_numero + '-' + dataItem.ven_arc_contenedor;
+
+															return numero;
+														},
 														hidden: false, sortable: false, filterable: true, columnMenu: true
 													},
 													{
@@ -837,7 +843,12 @@
 
 											uiModal.find("#expansionOrdenProduccion").data('kendoExpansionPanel').enable(true);
 											
-											uiModal.find("#gridProgramacionOrdenProduccion").data('kendoGrid').dataSource.filter( { field: "programacion", operator: "eq", value: jsn.id });
+											uiModal.find("#gridProgramacionOrdenProduccion").data('kendoGrid').dataSource.filter(
+												[
+													{ field: "ven_prog_ord_prod__ven_prog_id", operator: "eq", value: jsn.id},
+													{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
+												]
+											);
 											
 											fetch("/ventas/wsg/procesos-venta/point-excel-viewer?Programacion=" + jsn.id)  // Asegúrate de que devuelve el archivo correctamente
 											.then(response => response.blob())  // Convierte la respuesta en un Blob
@@ -994,8 +1005,8 @@
 										},
 										serverFiltering: true,
 										filter: [
-											{ field: "programacion", operator: "eq", value: id},
-											{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value:{{ constant("ESTADO_ELIMINADO") }} }
+											{ field: "ven_prog_ord_prod__ven_prog_id", operator: "eq", value: id},
+											{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 										],
 										schema: {
 											model: {
@@ -1153,6 +1164,12 @@
 													{
 														field: "ven_arc_numero", title: 'Número', width: 200, attributes:{ style: "text-align: center;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Número</div>',
+														template: function(dataItem){
+
+															let numero = dataItem.ven_arc_numero + '-' + dataItem.ven_arc_contenedor;
+
+															return numero;
+														},
 														hidden: false, sortable: false, filterable: true, columnMenu: true
 													},
 													{
@@ -1487,26 +1504,7 @@
 									optional: true,
 									rules: []
 								}
-							},
-							// {
-							// 	type: 'textarea',
-							// 	id: 'textareaObservacionVentas',
-							// 	name: 'ven_prog_ord_prod_observacion_venta',
-							// 	textarea: {
-							// 		placeholder: 'Texto aqui',
-							// 		rows: 5,
-							// 		fillMode: 'outline',
-							// 		label: {
-							// 			content: 'Observación - Ventas'
-							// 		}
-							// 	},
-							// 	validation: {
-							// 		optional: true,
-							// 		rules: [
-							// 			{ type: 'maxLength[450]'}
-							// 		]
-							// 	}
-							// }
+							}
                         ],
                         formValidation:{
                             closeModal: true,
