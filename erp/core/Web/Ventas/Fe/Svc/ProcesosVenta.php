@@ -1028,7 +1028,7 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $accion->ven_prog_acc__edo_id = ESTADO_REGISTRADO;
                 $accion->ven_prog_acc_json_data = json_encode([
                     'Contenedor' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_contenedor'],
-                    'LocalidadLlenado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_llenado__loc_id']
+                    'Localidad Llenado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_llenado__loc_id']
                 ]);
 
                 $this->table->insert((array)$accion);
@@ -1368,9 +1368,9 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $accion->ven_prog_acc__edo_id = ESTADO_ACTUALIZADO;
                 $accion->ven_prog_acc_json_data = json_encode([
                     'Contenedor' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_contenedor'],
-                    'LocalidadLlenado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_llenado__loc_id'],
-                    'PesoBruto' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_peso_bruto'],
-                    'ObservacionVenta' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_observacion_venta']
+                    'Localidad Llenado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_llenado__loc_id'],
+                    'Peso Bruto' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_peso_bruto'],
+                    'Observacion Venta' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_observacion_venta']
                 ]);
 
                 $this->table->insert((array)$accion);
@@ -1758,14 +1758,14 @@ class Ventas_Fe_Svc_ProcesosVenta
                     case ESTADO_INGRESADO:
                         $tblArchivoVersion = new Ventas_Ds_VentaArchivoVersion();
 
-                        $update = $tblArchivoVersion->update(['ven_arc_v__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_v__ven_arc_id = ? ORDER BY ven_arc_v_id DESC LIMIT 1', 'bind' => [$rsArchivo['ven_arc_id']]]);
+                        $tblArchivoVersion->update(['ven_arc_v__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_v__ven_arc_id = ? ORDER BY ven_arc_v_id DESC LIMIT 1', 'bind' => [$rsArchivo['ven_arc_id']]]);
 
                         break;
                     case ESTADO_ANULADO:
                     case ESTADO_FINALIZADO:
                         $tblArchivoVersion = new Ventas_Ds_VentaArchivoVersion();
 
-                        $update = $tblArchivoVersion->update(['ven_arc_v__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_v__ven_arc_id = ? ORDER BY ven_arc_v_id DESC LIMIT 1', 'bind' => [$rsArchivo['ven_arc_id']]]);
+                        $tblArchivoVersion->update(['ven_arc_v__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_v__ven_arc_id = ? ORDER BY ven_arc_v_id DESC LIMIT 1', 'bind' => [$rsArchivo['ven_arc_id']]]);
 
                         if($rsArchivo['ven_ord_prod_id']){
 
@@ -1775,12 +1775,28 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                             $tblOrdenProduccionVersion = new Ventas_Ds_VentaOrdenProduccionVersion();
 
-                            $update = $tblOrdenProduccionVersion->update(['ven_ord_prod_v__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_ord_prod_v__ven_ord_prod_id = ? ORDER BY ven_ord_prod_v_id DESC LIMIT 1', 'bind' => [$rsArchivo['ven_ord_prod_id']]]);
+                            $tblOrdenProduccionVersion->update(['ven_ord_prod_v__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_ord_prod_v__ven_ord_prod_id = ? ORDER BY ven_ord_prod_v_id DESC LIMIT 1', 'bind' => [$rsArchivo['ven_ord_prod_id']]]);
         
                         }
 
                         break;
                 }
+
+                $tblArchivoProducto = new Ventas_Ds_VentaArchivoProducto();
+
+                $tblArchivoProducto->update(['ven_arc_prod__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_prod__ven_arc_id = ? AND ven_arc_prod__edo_id != ?', 'bind' => [$rsArchivo['ven_arc_id'], ESTADO_ELIMINADO]]);
+
+                $tblArchivoDocumento = new Ventas_Ds_VentaArchivoDocumento();
+
+                $tblArchivoDocumento->update(['ven_arc_doc__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_doc__ven_arc_id = ? AND ven_arc_doc__edo_id != ?', 'bind' => [$rsArchivo['ven_arc_id'], ESTADO_ELIMINADO]]);
+
+                $tblArchivoCondicionAdicional = new Ventas_Ds_VentaArchivoCondicionAdicional();
+
+                $tblArchivoCondicionAdicional->update(['ven_arc_cond_adc__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_cond_adc__ven_arc_id = ? AND ven_arc_cond_adc__edo_id != ?', 'bind' => [$rsArchivo['ven_arc_id'], ESTADO_ELIMINADO]]);
+
+                $tblArchivoCondicionEspecial = new Ventas_Ds_VentaArchivoCondicionEspecial();
+
+                $tblArchivoCondicionEspecial->update(['ven_arc_cond_esp__edo_id' => $rsArchivo['ven_arc__edo_id']], ['conditions' => 'ven_arc_cond_esp__ven_arc_id = ? AND ven_arc_cond_esp__edo_id != ?', 'bind' => [$rsArchivo['ven_arc_id'], ESTADO_ELIMINADO]]);
 
                 break;
             case TBL_VENTA_ARCHIVO_PRODUCTO:
@@ -1879,11 +1895,27 @@ class Ventas_Fe_Svc_ProcesosVenta
                     case ESTADO_FINALIZADO:
                         $tblOrdenProduccionVersion = new Ventas_Ds_VentaOrdenProduccionVersion();
 
-                        $update = $tblOrdenProduccionVersion->update(['ven_ord_prod_v__edo_id' => $rsOrdenProduccion['ven_ord_prod__edo_id']], ['conditions' => 'ven_ord_prod_v__ven_ord_prod_id = ? ORDER BY ven_ord_prod_v_id DESC LIMIT 1', 'bind' => [$rsOrdenProduccion['ven_ord_prod_id']]]);
+                        $tblOrdenProduccionVersion->update(['ven_ord_prod_v__edo_id' => $rsOrdenProduccion['ven_ord_prod__edo_id']], ['conditions' => 'ven_ord_prod_v__ven_ord_prod_id = ? ORDER BY ven_ord_prod_v_id DESC LIMIT 1', 'bind' => [$rsOrdenProduccion['ven_ord_prod_id']]]);
 
                         break;
                 }
-                
+
+                $tblOrdenProduccionResponsable = new Ventas_Ds_VentaOrdenProduccionResponsable();
+
+                $tblOrdenProduccionResponsable->update(['ven_ord_prod_resp__edo_id' => $rsOrdenProduccion['ven_ord_prod__edo_id']], ['conditions' => 'ven_ord_prod_resp__ven_ord_prod_id = ? AND ven_ord_prod_resp__edo_id != ?', 'bind' => [$rsOrdenProduccion['ven_ord_prod_id'], ESTADO_ELIMINADO]]);
+
+                $tblOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
+
+                $tblOrdenProduccionProducto->update(['ven_ord_prod_prodc__edo_id' => $rsOrdenProduccion['ven_ord_prod__edo_id']], ['conditions' => 'ven_ord_prod_prodc__ven_ord_prod_id = ? AND ven_ord_prod_prodc__edo_id != ?', 'bind' => [$rsOrdenProduccion['ven_ord_prod_id'], ESTADO_ELIMINADO]]);
+
+                $tblOrdenProduccionIndicacion = new Ventas_Ds_VentaOrdenProduccionIndicacion();
+
+                $tblOrdenProduccionIndicacion->update(['ven_ord_prod_ind__edo_id' => $rsOrdenProduccion['ven_ord_prod__edo_id']], ['conditions' => 'ven_ord_prod_ind__ven_ord_prod_id = ? AND ven_ord_prod_ind__edo_id != ?', 'bind' => [$rsOrdenProduccion['ven_ord_prod_id'], ESTADO_ELIMINADO]]);
+
+                $tblOrdenProduccionComentario = new Ventas_Ds_VentaOrdenProduccionComentario();
+
+                $tblOrdenProduccionComentario->update(['ven_ord_prod_com__edo_id' => $rsOrdenProduccion['ven_ord_prod__edo_id']], ['conditions' => 'ven_ord_prod_com__ven_ord_prod_id = ? AND ven_ord_prod_com__edo_id != ?', 'bind' => [$rsOrdenProduccion['ven_ord_prod_id'], ESTADO_ELIMINADO]]);
+
                 break;
             case TBL_VENTA_ORDEN_PRODUCCION_RESPONSABLE:
                 
@@ -1971,6 +2003,20 @@ class Ventas_Fe_Svc_ProcesosVenta
                         break;
                 }
 
+                $tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
+
+                $rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->getAllNuevo(['ven_prog_ord_prod__ven_prog_id =' => $rsVentaProgramacion['ven_prog_id'], 'ven_prog_ord_prod__edo_id !=' => ESTADO_ELIMINADO]);
+
+                $tblVentaProgramacionOrdenProduccion->update(['ven_prog_ord_prod__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_ord_prod__ven_prog_id = ? AND ven_prog_ord_prod__edo_id != ?', 'bind' => [$rsVentaProgramacion['ven_prog_id'], ESTADO_ELIMINADO]]);
+
+                $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+
+                foreach($rsVentaProgramacionOrdenProduccion as $ordenProduccion){
+
+                    $tblVentaProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id = ? AND ven_prog_ord_prod_prodc__edo_id != ?', 'bind' => [$ordenProduccion['ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
+
+                }
+
                 break;
             case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION:
 
@@ -2000,6 +2046,9 @@ class Ventas_Fe_Svc_ProcesosVenta
                         break;
                 }
 
+                $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+
+                $tblVentaProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id = ? AND ven_prog_ord_prod_prodc__edo_id != ?', 'bind' => [$rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
 

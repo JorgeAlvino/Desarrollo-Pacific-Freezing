@@ -69,8 +69,8 @@
 								toolbar: [
 									{
 										template: '<a class="ui looping pulsating transition teal icon label" onclick="modalProgramacion();"><i class="plus icon"></i> Nueva Programación</a>'+
-												  '<a class="ui looping pulsating transition green icon label" onclick="ExcelKendoGrid('+ "'"+tabPath +"'" + ');"><i class="file excel icon"></i> Excel Listado</a>'+
-												  '<a class="ui looping pulsating transition blue icon label" onclick="modalAccionesProgramacion();"><i class="eye icon"></i> Movimientos</a>',
+												  '<a class="ui looping pulsating transition green icon label" onclick="ExcelKendoGrid('+ "'"+tabPath +"'" + ');"><i class="file excel icon"></i> Excel Listado</a>'
+												  //'<a class="ui looping pulsating transition blue icon label" onclick="modalAccionesProgramacion();"><i class="eye icon"></i> Movimientos</a>',
 									}
 								],
 								columns: [
@@ -111,6 +111,7 @@
 																	options = {};
 																	options.params = params;
 																	options.table = 'FlujoAccion';
+																	options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																	
 																	return options;
 																}
@@ -118,7 +119,7 @@
 															serverFiltering: true,
 															filter: [
 																{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog__edo_id},
-																{ field: "modulo", operator: "eq", value: {{ constant("MOD_VENTAS") }} }
+																{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS_PROGRAMACION") }} }
 															],
 															schema: {
 																data: 'data', // Datos del ListView
@@ -154,6 +155,7 @@
 																				
 																				modalActualizarEstado({
 																					data: { id: dataItem.ven_prog_id, table: 'Programacion', estado: element.flu_acc_sig__edo_id},
+																					estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																					kendogrid: $("#ListadoProgramacion").data('kendoGrid')
 																					}) 
 																				} 
@@ -246,7 +248,7 @@
 										serverFiltering: true,
 										filter: [
 											{ field: "ven_prog_ord_prod__ven_prog_id", operator: "eq", value: e.data.ven_prog_id},
-											{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
+											{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 										],
 										fields: {
 											id: 'ven_prog_ord_prod_id',
@@ -295,6 +297,7 @@
 																			options = {};
 																			options.params = params;
 																			options.table = 'FlujoAccion';
+																			options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																			
 																			return options;
 																		}
@@ -302,6 +305,7 @@
 																	serverFiltering: true,
 																	filter: [
 																		{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog_ord_prod__edo_id},
+																		{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS_PROGRAMACION") }} },
 																		{
 																			logic: 'or',
 																			filters: [
@@ -344,7 +348,23 @@
 																						
 																						modalActualizarEstado({
 																							data: { id: dataItem.ven_prog_ord_prod_id, table: 'ProgramacionOrdenProduccion', estado: element.flu_acc_sig__edo_id},
-																							kendogrid: $("#gridProgramacionOrdenProduccion").data('kendoGrid')
+																							estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
+																							success: function(jsn){
+
+																								let listado = $("#ListadoProgramacion").data('kendoGrid');
+
+																								let dataItem = listado.dataSource.get(jsn.programacion);
+
+																								let grid = listado.tbody.find("tr[data-uid='" + dataItem.uid + "']");
+
+																								let detailRow = grid.next("tr.k-detail-row");
+																								let detailGrid = detailRow.find(".k-grid").data("kendoGrid");
+																								
+																								if (detailGrid) {
+																									detailGrid.dataSource.read();
+																								}
+																								
+																							}
 																							}) 
 																						} 
 																					});
@@ -402,7 +422,7 @@
 														hidden: false, sortable: false, filterable: false, columnMenu: false
 													},
 													{
-														field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center;" },
+														field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Cliente</div>',
 														template: function(dataItem){
 
@@ -457,188 +477,6 @@
 												]
 											}
 										],
-										// detailInit: function(e){
-
-										// 	detailInitTableKendo(e, 
-										// 	{
-										// 		template: '<a class="ui looping pulsating transition teal icon label" onclick="modalProgramacionOrdenProduccionProducto(null,'+e.data.ven_prog_ord_prod_id+');" ><i class="plus icon"></i> Nueva Orden Producción Producto</a>',
-										// 		url: '/ventas/wsg/procesos-venta/listado-datos',
-										// 		parameterMap: function(options){
-													
-										// 			let params = JSON.stringify($.makeArray(options));
-													
-										// 			options = {};
-										// 			options.params = params;
-										// 			options.table = 'ProgramacionOrdenProduccionProducto';
-										// 			options.joins =  JSON.stringify({ orden_produccion_producto: true, archivo_producto: true, producto: true, articulo: true });
-										// 			options.programacionOrdenProduccion = e.data.ven_prog_ord_prod_id;
-													
-										// 			return options;
-										// 		},
-										// 		fields: {
-										// 			id: 'ven_prog_ord_prod_id',
-										// 			fields: {
-										// 				ven_ord_prod_prodc_titulo: { type: 'string', editable: false },
-										// 				art_codigo: { type: 'string', editable: false },
-										// 				ven_prog_ord_prod_prodc_cantidad: { type: 'number', editable: false }
-										// 			}
-										// 		},
-										// 		columns: [
-										// 			{
-										// 				title: "",
-										// 				headerTemplate: '<div class="ui fluid grey top attached label" style="height: 100%;"></div>',
-										// 				headerAttributes: { style: "text-align: center;"},
-										// 				sticky: true, stickable: true,
-										// 				columns: [
-										// 					{
-										// 						field: "", title: "", width: 50, attributes:{ style: "text-align: center; position: relative; padding: unset;"}, headerAttributes: { style: "text-align: center;" },
-										// 						headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;"><i class="cogs icon"></i></div>',
-										// 						hidden: false, sortable: false, filterable: false, columnMenu: false,
-										// 						command: [{
-										// 							name: 'details',
-										// 							template: '<a class="ui icon large label k-grid-details"><i class="cog icon"></i></a>',
-										// 							click: function(e) {
-										// 								e.preventDefault();
-
-										// 								let target = $(e.currentTarget);
-																		
-										// 								target.removeClass('k-grid-details');
-										// 								target.find('i').addClass('loading');
-
-										// 								const row = target.closest("tr");
-										// 								const dataItem = this.dataItem(row);
-
-										// 								let acciones = new kendo.data.DataSource({
-										// 									transport: {
-										// 										read: {
-										// 											url: '/ventas/wsg/procesos-venta/listado-datos', // URL para obtener los datos
-										// 											dataType: "jsonp", // Tipo de datos esperado
-										// 											type: 'post' // Método HTTP para la solicitud
-										// 										},
-										// 										parameterMap: function(options){
-										// 											let params = JSON.stringify($.makeArray(options));
-																							
-										// 											options = {};
-										// 											options.params = params;
-										// 											options.table = 'FlujoAccion';
-																					
-										// 											return options;
-										// 										}
-										// 									},
-										// 									serverFiltering: true,
-										// 									filter: [
-										// 										{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog_ord_prod_prodc__edo_id},
-										// 										{
-										// 											logic: 'or',
-										// 											filters: [
-										// 												{ field: "accion", operator: "contains", value: 2},
-										// 												{ field: "accion", operator: "contains", value: 3},
-
-										// 											]
-
-										// 										}
-										// 									],
-										// 									schema: {
-										// 										data: 'data', // Datos del ListView
-										// 										total: 'count', // Total de registros
-										// 									}
-										// 								});
-
-										// 								acciones.fetch( async function(){
-
-										// 									let items = this.data();
-
-										// 									let actions = [];
-
-										// 									await new Promise( resolve => {
-
-										// 										if(items.length === 0){
-
-										// 											resolve();
-
-										// 										}
-
-										// 										$.each(items, function(index, element){
-
-										// 											switch(element.flu_acc__acc_id){
-										// 												case '1':
-										// 												case '2':
-										// 													actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){ modalProgramacionOrdenProduccionProducto(dataItem.ven_prog_ord_prod_prodc_id) } });
-										// 													break;
-										// 												default:
-										// 													actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){
-																								
-										// 														modalActualizarEstado({
-										// 															data: { id: dataItem.ven_prog_ord_prod_prodc_id, table: 'ProgramacionOrdenProduccionProducto', estado: element.flu_acc_sig__edo_id},
-										// 															kendogrid: $("#gridProgramacionOrdenProduccion").data('kendoGrid')
-										// 															}) 
-										// 														} 
-										// 													});
-										// 													break;
-
-										// 											}
-
-										// 										});			
-
-										// 										resolve();
-
-										// 									});
-
-										// 									target.find('i').removeClass('loading');
-
-										// 									kendoFloatingActionButton({
-										// 										input: target.addClass('green'),
-										// 										floatingActionButton: {
-										// 											alignOffset: {
-										// 												y: 'calc(50% - 16px)'
-										// 											},
-										// 											size: 'small',
-										// 											positionMode: 'absolute',
-										// 											align: 'top center',
-										// 											items: actions
-										// 										}
-										// 									});
-
-										// 								});
-
-										// 							}
-										// 						}]
-										// 					}
-										// 				]
-										// 			},
-										// 			{
-										// 				title: "",
-										// 				headerTemplate: '<div class="ui fluid violet top attached label" style="height: 100%;">Productos Orden Produccion: '+e.data.ven_arc_numero+'</div>',
-										// 				headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-										// 				columns: [
-										// 					{
-										// 						field: "ven_ord_prod_prodc_titulo", title: 'Producto', width: 150, attributes:{ style: "text-align: center;" },
-										// 						headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid violet basic top attached label" style="height: 100%;">Producto</div>',
-										// 						template: function(dataItem){
-
-										// 							let producto = dataItem.ven_ord_prod_prodc_titulo || dataItem.ven_arc_prod_titulo || dataItem.ven_prod_titulo || '-----';
-
-										// 							return producto;
-										// 						},
-										// 						hidden: false, sortable: false, filterable: true
-										// 					},
-										// 					{
-										// 						field: "art_codigo", title: 'Codigo', width: 150, attributes:{ style: "text-align: center;" },
-										// 						headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid violet basic top attached label" style="height: 100%;">Código</div>',
-										// 						hidden: false, sortable: false, filterable: true
-										// 					},
-										// 					{
-										// 						field: "ven_prog_ord_prod_prodc_cantidad", title: 'Cantidad', width: 150, attributes:{ style: "text-align: center;" },
-										// 						headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid violet basic top attached label" style="height: 100%;">Cantidad</div>',
-										// 						hidden: false, sortable: false, filterable: false, columnMenu: false
-										// 					},
-										// 				]
-														
-										// 			}
-										// 		]
-										// 	});
-
-										// },
 										dataBound: function (e) {
 											UpdateMDL();
 
@@ -908,7 +746,7 @@
 														return options;
 													}
 												},
-												filter: { field: "ven_ord_prod__edo_id", operator: "eq", value: 2 },
+												filter: { field: "ven_ord_prod__edo_id", operator: "eq", value: {{ constant("ESTADO_INGRESADO")}} },
 												schema: {
 													model: {
 														id: 'ven_ord_prod_id',
@@ -919,8 +757,8 @@
 													}
 												}
 											},
-											template: "<b>#= ven_arc_tipo#</b> - #= ven_arc_numero #",
-											valueTemplate: "<b>#= ven_arc_tipo#</b> - #= ven_arc_numero #",
+											template: "<b>#= ven_arc_tipo#</b> | #= ven_arc_numero #-#= ven_arc_contenedor #",
+											valueTemplate: "<b>#= ven_arc_tipo#</b> | #= ven_arc_numero #-#= ven_arc_contenedor #",
 											filter: 'contains',
 											fillMode: 'flat',
 											rounded: 'large',
@@ -957,6 +795,19 @@
 
 														return false;
 
+													}
+
+													let listado = $("#ListadoProgramacion").data('kendoGrid');
+
+													let dataItem = listado.dataSource.get(id);
+
+													let grid = listado.tbody.find("tr[data-uid='" + dataItem.uid + "']");
+
+													let detailRow = grid.next("tr.k-detail-row");
+													let detailGrid = detailRow.find(".k-grid").data("kendoGrid");
+													
+													if (detailGrid) {
+														detailGrid.dataSource.read();
 													}
 
 													fetch("/ventas/wsg/procesos-venta/point-excel-viewer?Programacion=" + jsn.programacion)  // Asegúrate de que devuelve el archivo correctamente
@@ -1058,6 +909,7 @@
 																		options = {};
 																		options.params = params;
 																		options.table = 'FlujoAccion';
+																		options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																		
 																		return options;
 																	}
@@ -1065,6 +917,7 @@
 																serverFiltering: true,
 																filter: [
 																	{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog_ord_prod__edo_id},
+																	{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS_PROGRAMACION") }} },
 																	{
 																		logic: 'or',
 																		filters: [
@@ -1107,6 +960,7 @@
 																					
 																					modalActualizarEstado({
 																						data: { id: dataItem.ven_prog_ord_prod_id, table: 'ProgramacionOrdenProduccion', estado: element.flu_acc_sig__edo_id},
+																						estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color },
 																						kendogrid: $("#gridProgramacionOrdenProduccion").data('kendoGrid'),
 																						success: function(jsn){
 
@@ -1178,7 +1032,7 @@
 														hidden: false, sortable: false, filterable: false, columnMenu: false
 													},
 													{
-														field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center;" },
+														field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Cliente</div>',
 														template: function(dataItem){
 
@@ -1385,7 +1239,6 @@
 				class: 'fullscreen',
 				classContent: 'scrolling',
 				allowMultiple: true,
-				context: $("#ContenedorPrincipalVentasProgramacion").parent().parent(),
                 content: [
                     {
                         type: 'form',
@@ -1492,7 +1345,7 @@
 							{
 								type: 'editor',
 								id: 'editorObservacionVenta',
-								label: 'Producto - Descripción',
+								label: 'Observación - Ventas',
 								name: 'ven_prog_ord_prod_observacion_venta',
 								editor: {
 									tools: [
@@ -1639,6 +1492,7 @@
 																		options = {};
 																		options.params = params;
 																		options.table = 'FlujoAccion';
+																		options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																		
 																		return options;
 																	}
@@ -1646,6 +1500,7 @@
 																serverFiltering: true,
 																filter: [
 																	{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog_ord_prod_prodc__edo_id},
+																	{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS_PROGRAMACION") }} },
 																	{
 																		logic: 'or',
 																		filters: [
@@ -1688,6 +1543,7 @@
 																					
 																					modalActualizarEstado({
 																						data: { id: dataItem.ven_prog_ord_prod_prodc_id, table: 'ProgramacionOrdenProduccionProducto', estado: element.flu_acc_sig__edo_id},
+																						estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color },
 																						kendogrid: $("#gridProgramacionOrdenProduccionProducto").data('kendoGrid'),
 																						success: function(jsn){
 
@@ -1857,7 +1713,6 @@
 				closable: true,
 				classContent: 'scrolling',
 				allowMultiple: true,
-				context: $("#ContenedorPrincipalVentasProgramacion").parent().parent(),
                 content: [
                     {
                         type: 'form',
@@ -1913,7 +1768,7 @@
 											}
 										},
 										serverFiltering: true,
-										filter: { field: "ven_prod__edo_id", operator: "neq", value: 7},
+										filter: { field: "ven_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 										pageSize: 20,
 										schema: {
 											model: {
@@ -1926,9 +1781,7 @@
 											}
 										}
 									},
-									//template: "<b>#= art_codigo#</b> - #= ven_prod_titulo #",
 									template: '<strong>#= art_codigo #</strong>: <span>#= ven_prod_titulo # # if(ven_prod_talla){ # - #= ven_prod_talla # # } #</span>',
-									//valueTemplate: "<b>#= art_codigo#</b> - #= ven_prod_titulo #",
 									valueTemplate: '<strong>#= art_codigo #</strong>: <span>#= ven_prod_titulo # # if(ven_prod_talla){ # - #= ven_prod_talla # # } #</span>',
 									filter: 'contains',
 									fillMode: 'flat',
@@ -2008,29 +1861,6 @@
                                 url:'/ventas/wsg/procesos-venta/registro-datos',
                                 data: { table: 'ProgramacionOrdenProduccionProducto' },
 								success: function(jsn){
-
-									// let listado = $("#ListadoProgramacion").data('kendoGrid');
-
-									// let dataItem = listado.dataSource.get(jsn.programacion);
-
-									// let grid = listado.tbody.find("tr[data-uid='" + dataItem.uid + "']");
-
-									// let detailRow = grid.next("tr.k-detail-row");
-									// let detailGrid = detailRow.find(".k-grid").data("kendoGrid");
-									
-									// if (detailGrid) {
-
-									// 	dataItem = detailGrid.dataSource.get(jsn.programacionOrdenProduccion);
-
-									// 	grid = detailGrid.tbody.find("tr[data-uid='" + dataItem.uid + "']");
-
-									// 	detailRow = grid.next("tr.k-detail-row");
-									// 	detailGrid = detailRow.find(".k-grid").data("kendoGrid");
-
-									// 	if (detailGrid) {
-									// 		detailGrid.dataSource.read();
-									// 	}
-									// }
 
 									$("#gridProgramacionOrdenProduccionProducto").data("kendoGrid").dataSource.read();
 
@@ -2125,18 +1955,18 @@
 	function modalBitacora(id){
 
 		$.flyout({
-			debug: true,
+			debug: false,
 			verbose: true,
 			autoShow: true,
 			title: 'Bitacora',
 			class: 'wide',
 			closeIcon: true,
 			classContent: 'scrolling',
-			content: '<div id="Timeline"></div>',
+			content: '<div id="TimelineExportaciones"></div>',
 			onShow: function(){
 
 				kendoTimelineNuevo({
-					input: $(this).find("#Timeline"),
+					input: $(this).find("#TimelineExportaciones"),
 					timeline: {
 						dataSource: {
 							transport: {
@@ -2181,7 +2011,8 @@
 
 							if(dataItem.ven_prog_acc__ven_prog_ord_prod_id){
 								title = 'Orden Producción';
-								campos = ['Contenedor', 'LocalidadLlenado', 'PesoBruto', 'ObservacionVenta', 'Estado'];
+								campos = ['Contenedor', 'Localidad Llenado', 'Peso Bruto', 'Observacion Venta', 'Estado', // Ventas
+										  'Nave', 'Booking', 'Numero Viaje', 'ST', 'Plazo Cancelacion', 'Cargar Desde', 'Cargar Hasta', 'ETA Paita', 'ETA Destino', 'Agente', 'Retiro CNTR', 'Ingreso CNTR', 'Paquete', 'Observacion Exportacion', 'Instrucción Embarque', 'Descripción', 'Peso Neto', 'Congelado', 'Consumo Humano']; // Exportaciones
 							}
 
 							if(dataItem.ven_prog_acc__ven_prog_ord_prod_prodc_id){
@@ -2203,10 +2034,10 @@
 
 									if(!dataItem.ven_prog_acc_json_data_out  || value != dataItem.ven_prog_acc_json_data_out[key]){
 
-										body += ' <li value="*">'+ key +' : <span class="ui green text">'+ value +'</span></li>';
+										body += ' <li value="*">'+ key +' : <span class="ui green text">'+ (value || '----') +'</span></li>';
 									}else{
 
-										body += ' <li value="*">'+ key +' : '+ value +'</li>';
+										body += ' <li value="*">'+ key +' : '+ (value || '----') +'</li>';
 
 									}
 
@@ -2235,7 +2066,7 @@
 			},
 			onHide: function(){
 
-				$(this).find("#Timeline").data('kendoTimeline').destroy();
+				$(this).find("#TimelineExportaciones").data('kendoTimeline').destroy();
 
 			},
 			onHidden: function(){
@@ -4043,7 +3874,7 @@
 			blurring: true,
 			inverted: true,
 			allowMultiple: true,
-			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui text">'+ 'Estado' +'</span> </cite></div></div</h1>',
+			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
 			class: 'basic',
 			classTitle: 'center aligned',
 			classActions: 'center aligned',

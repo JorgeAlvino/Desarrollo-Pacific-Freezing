@@ -96,6 +96,7 @@ define('TBL_EXPORTACIONES_ST', 'ws_exportaciones__st');
 define('TBL_EXPORTACIONES_CNTR', 'ws_exportaciones__cntr');
 define('TBL_EXPORTACIONES_PAQUETE', 'ws_exportaciones__paquete');
 define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_VERSION', 'ws_exportaciones__programacion_orden_produccion_version');
+define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_ACCION', 'ws_exportaciones__programacion_orden_produccion_accion');
 
 /* ------------------------------------------------------------------ */
 

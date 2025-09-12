@@ -58,7 +58,15 @@
 									},
 									serverFiltering: true,
 									filter: [ 
-										{ field: "ven_prog__edo_id", operator: "neq", value: 7}
+										{
+											logic: 'and',
+											filters: [
+												{ field: "ven_prog__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}},
+												{ field: "ven_prog__edo_id", operator: "neq", value: {{ constant("ESTADO_REGISTRADO") }}},
+
+											]
+
+										}
 									],
 									schema: {
 										model: {

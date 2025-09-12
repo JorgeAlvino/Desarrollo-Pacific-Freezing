@@ -1,4 +1,8 @@
-<div style="width: 100%; background: white; height: 100% !important" id="ContenedorPrincipalExportacionesProgramacion">
+<link rel="stylesheet" href="https://kendo.cdn.telerik.com/2025.2.718/styles/kendo.common.min.css" />
+<link rel="stylesheet" href="https://kendo.cdn.telerik.com/2025.2.718/styles/kendo.default.min.css" />
+<link rel="stylesheet" href="https://kendo.cdn.telerik.com/2025.2.718/styles/kendo.default.mobile.min.css" />
+
+<div style="width: 100%; background: white; height: 100%" id="ContenedorPrincipalExportacionesProgramacion">
 
 	<div class="ui stackable segment basic raised menu grid computer only" id="menuGeneralProgramacion"  style="margin: 0;">
 		<div class="item header active"><i class="laptop icon"></i> Exportaciones Modulo Programación V2 | Administrador</div>
@@ -86,7 +90,7 @@
 				switch(tabPath){
 					case 'Programacion':
 
-					kendoGridNuevo({
+						kendoGridNuevo({
 							input: $("#Listado" + tabPath),
 							grid: {
 								height: "calc(100%)",
@@ -108,7 +112,15 @@
 									},
 									serverFiltering: true,
 									filter: [ 
-										{ field: "ven_prog__edo_id", operator: "neq", value: 7}
+										{
+											logic: 'and',
+											filters: [
+												{ field: "ven_prog__edo_id", operator: "neq", value: {{ constant("ESTADO_REGISTRADO") }} },
+												{ field: "ven_prog__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
+
+											]
+
+										}
 									],
 									schema: {
 										model: {
@@ -167,12 +179,16 @@
 																	options = {};
 																	options.params = params;
 																	options.table = 'FlujoAccion';
+																	options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																	
 																	return options;
 																}
 															},
 															serverFiltering: true,
-															filter: { field: "estado_actual", operator: "eq", value: dataItem.ven_prog__edo_id},
+															filter: [
+																{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog__edo_id},
+																{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} }
+															],
 															schema: {
 																data: 'data', // Datos del ListView
 																total: 'count', // Total de registros
@@ -184,7 +200,7 @@
 															let items = this.data();
 
 															let actions = [
-																//{ template: '<span class="k-fab-item-text">Bitacora</span> <a class="ui grey icon label"><i class="list icon"></i></a>', click: function(){ modalBitacora(dataItem.ven_prog_id) } }
+																{ template: '<span class="k-fab-item-text">Bitacora</span> <a class="ui grey icon label"><i class="list icon"></i></a>', click: function(){ modalBitacora(dataItem.ven_prog_id) } }
 															];
 
 															await new Promise( resolve => {
@@ -207,6 +223,7 @@
 																				
 																				modalActualizarEstado({
 																					data: { id: dataItem.ven_prog_id, table: 'Programacion', estado: element.flu_acc_sig__edo_id},
+																					estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																					kendogrid: $("#ListadoProgramacion").data('kendoGrid')
 																					}) 
 																				} 
@@ -297,7 +314,10 @@
 											return options;
 										},
 										serverFiltering: true,
-										filter: { field: "programacion", operator: "eq", value: e.data.ven_prog_id},
+										filter: [
+											{ field: "ven_prog_ord_prod__ven_prog_id", operator: "eq", value: e.data.ven_prog_id},
+											{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
+										],
 										fields: {
 											id: 'ven_prog_ord_prod_id',
 											fields: {
@@ -345,6 +365,7 @@
 																			options = {};
 																			options.params = params;
 																			options.table = 'FlujoAccion';
+																			options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																			
 																			return options;
 																		}
@@ -352,15 +373,7 @@
 																	serverFiltering: true,
 																	filter: [
 																		{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog_ord_prod__edo_id},
-																		{
-																			logic: 'or',
-																			filters: [
-																				{ field: "accion", operator: "contains", value: 2},
-																				{ field: "accion", operator: "contains", value: 3},
-
-																			]
-
-																		}
+																		{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} }
 																	],
 																	schema: {
 																		data: 'data', // Datos del ListView
@@ -372,7 +385,9 @@
 
 																	let items = this.data();
 
-																	let actions = [];
+																	let actions = [
+																		{ template: '<span class="k-fab-item-text">Instrucción de Embarque</span> <a class="ui olive icon label"><i class="file excel icon"></i></a>', click: function(){ modalRegistroInstruccionEmbarque(dataItem.ven_prog_ord_prod_id); } }
+																	];
 
 																	await new Promise( resolve => {
 
@@ -394,6 +409,7 @@
 																						
 																						modalActualizarEstado({
 																							data: { id: dataItem.ven_prog_ord_prod_id, table: 'ProgramacionOrdenProduccion', estado: element.flu_acc_sig__edo_id},
+																							estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																							kendogrid: $("#gridProgramacionOrdenProduccion").data('kendoGrid')
 																							}) 
 																						} 
@@ -438,7 +454,7 @@
 													{
 														field: "ven_arc_tipo", title: 'Tipo', width: 200, attributes:{ style: "text-align: center;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Tipo</div>',
-														hidden: false, sortable: false, filterable: {
+														hidden: true, sortable: false, filterable: {
 															ui: function(element){
 																element.kendoDropDownList({
 																	dataSource: [{ value: "Contrato", text: "Contrato" }, { value: "Proforma", text: "Proforma" }, { value: "Harina", text: "Contrato de Harina" }],
@@ -453,12 +469,31 @@
 													{
 														field: "ven_arc_numero", title: 'Número', width: 200, attributes:{ style: "text-align: center;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Número</div>',
+														template: function(dataItem){
+
+															let numero = dataItem.ven_arc_numero + '-' + dataItem.ven_arc_contenedor;
+
+															return numero;
+
+														},
 														hidden: false, sortable: false, filterable: true, columnMenu: true
 													},
 													{
 														field: "ven_prog_ord_prod_contenedor", title: 'Contenedor Programado', width: 200, attributes:{ style: "text-align: center;" },
 														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Contenedor Programado</div>',
 														hidden: false, sortable: false, filterable: false, columnMenu: false
+													},
+													{
+														field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
+														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Cliente</div>',
+														template: function(dataItem){
+
+															let cliente = dataItem.ven_ord_prod_cliente || dataItem.ven_arc_comprador_nombre || dataItem.ven_emp_nombre_c || '---------';
+
+															return cliente;
+
+														},
+														hidden: false, sortable: false, filterable: true
 													},
 													{
 														field: "loc_nombre", title: 'Localidad Llenado', width: 200, attributes:{ style: "text-align: center;" },
@@ -504,66 +539,6 @@
 												]
 											}
 										],
-										detailInit: function(e){
-
-											detailInitTableKendo(e, 
-											{
-												template: '<a class="ui looping pulsating transition teal icon label" onclick="modalProgramacionOrdenProduccionProducto(null,'+e.data.ven_prog_ord_prod_id+');" ><i class="plus icon"></i> Nueva Orden Producción Producto</a>',
-												url: '/ventas/wsg/procesos-venta/listado-datos',
-												parameterMap: function(options){
-													
-													let params = JSON.stringify($.makeArray(options));
-													
-													options = {};
-													options.params = params;
-													options.table = 'ProgramacionOrdenProduccionProducto';
-													options.joins =  JSON.stringify({ orden_produccion_producto: true, archivo_producto: true, producto: true, articulo: true });
-													options.programacionOrdenProduccion = e.data.ven_prog_ord_prod_id;
-													
-													return options;
-												},
-												fields: {
-													id: 'ven_prog_ord_prod_id',
-													fields: {
-														ven_ord_prod_prodc_titulo: { type: 'string', editable: false },
-														art_codigo: { type: 'string', editable: false },
-														ven_prog_ord_prod_prodc_cantidad: { type: 'number', editable: false }
-													}
-												},
-												columns: [
-													{
-														title: "",
-														headerTemplate: '<div class="ui fluid violet top attached label" style="height: 100%;">Productos Orden Produccion: '+e.data.ven_arc_numero+'</div>',
-														headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-														columns: [
-															{
-																field: "ven_ord_prod_prodc_titulo", title: 'Producto', width: 150, attributes:{ style: "text-align: center;" },
-																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid violet basic top attached label" style="height: 100%;">Producto</div>',
-																template: function(dataItem){
-
-																	let producto = dataItem.ven_ord_prod_prodc_titulo || dataItem.ven_arc_prod_titulo || dataItem.ven_prod_titulo || '-----';
-
-																	return producto;
-																},
-																hidden: false, sortable: false, filterable: true
-															},
-															{
-																field: "art_codigo", title: 'Codigo', width: 150, attributes:{ style: "text-align: center;" },
-																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid violet basic top attached label" style="height: 100%;">Código</div>',
-																hidden: false, sortable: false, filterable: true
-															},
-															{
-																field: "ven_prog_ord_prod_prodc_cantidad", title: 'Cantidad', width: 150, attributes:{ style: "text-align: center;" },
-																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid violet basic top attached label" style="height: 100%;">Cantidad</div>',
-																hidden: false, sortable: false, filterable: false, columnMenu: false
-															},
-														]
-														
-													}
-												]
-											});
-
-										},
 										dataBound: function (e) {
 											UpdateMDL();
 
@@ -603,7 +578,6 @@
 							}
 						});
 
-						
 						break;
                     case 'Registro':
 
@@ -650,7 +624,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "exp_nav__edo_id", operator: "neq", value: 7},
+													filter: { field: "exp_nav__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													schema: {
 														model: {
 															id: 'exp_nav_id',
@@ -706,6 +680,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -713,6 +688,7 @@
 																			serverFiltering: true,
 																			filter:[
 																				{ field: "estado_actual", operator: "eq", value: dataItem.exp_nav__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -755,6 +731,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.exp_nav_id, table: 'ExportacionesNave', estado: element.flu_acc_sig__edo_id},
+																									estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoNave").data('kendoGrid')
 																									}) 
 																								} 
@@ -868,7 +845,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "exp_st__edo_id", operator: "neq", value: 7},
+													filter: { field: "exp_st__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													schema: {
 														model: {
 															id: 'exp_st_id',
@@ -922,6 +899,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -929,6 +907,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.exp_st__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -971,6 +950,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.exp_st_id, table: 'ExportacionesST', estado: element.flu_acc_sig__edo_id},
+																									estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoST").data('kendoGrid')
 																									}) 
 																								} 
@@ -1074,7 +1054,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "exp_agn__edo_id", operator: "neq", value: 7},
+													filter: { field: "exp_agn__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													schema: {
 														model: {
 															id: 'exp_agn_id',
@@ -1129,6 +1109,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -1136,6 +1117,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.exp_agn__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -1178,6 +1160,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.exp_agn_id, table: 'ExportacionesAgente', estado: element.flu_acc_sig__edo_id},
+																									estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoAgente").data('kendoGrid')
 																									}) 
 																								} 
@@ -1340,6 +1323,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -1347,6 +1331,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.exp_cntr__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -1389,6 +1374,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.exp_cntr_id, table: 'ExportacionesCNTR', estado: element.flu_acc_sig__edo_id},
+																									estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoCNTR").data('kendoGrid')
 																									}) 
 																								} 
@@ -1492,7 +1478,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "exp_pqt__edo_id", operator: "neq", value: 7},
+													filter: { field: "exp_pqt__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													schema: {
 														model: {
 															id: 'exp_pqt_id',
@@ -1546,6 +1532,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -1595,6 +1582,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.exp_pqt_id, table: 'ExportacionesPaquete', estado: element.flu_acc_sig__edo_id},
+																									estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoPaquete").data('kendoGrid')
 																									}) 
 																								} 
@@ -1740,7 +1728,10 @@
                     content: 'Registro Programación'
                 },
 				blurring: true,
-				closable: true,
+				closable: false,
+				detachable: false,
+				closeIcon: true,
+				context: $("#ContenedorPrincipalExportacionesProgramacion").parent().parent(),
 				class: 'fullscreen',
 				classContent: 'scrolling',
 				allowMultiple: true,
@@ -1784,7 +1775,10 @@
 											}
 										},
 										serverFiltering: true,
-										filter: { field: "programacion", operator: "eq", value: id},
+										filter: [
+											{ field: "ven_prog_ord_prod__ven_prog_id", operator: "eq", value: id},
+											{ field: "ven_prog_ord_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
+										],
 										schema: {
 											model: {
 												id: 'ven_prog_ord_prod_id',
@@ -1839,15 +1833,7 @@
 																serverFiltering: true,
 																filter: [
 																	{ field: "estado_actual", operator: "eq", value: dataItem.ven_prog_ord_prod__edo_id},
-																	{
-																		logic: 'or',
-																		filters: [
-																			{ field: "accion", operator: "contains", value: 2},
-																			{ field: "accion", operator: "contains", value: 3},
-
-																		]
-
-																	}
+																	{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_EXPORTACIONES_PROGRAMACION") }} }
 																],
 																schema: {
 																	data: 'data', // Datos del ListView
@@ -1927,12 +1913,18 @@
 												{
 													field: "ven_arc_tipo", title: 'Tipo', width: 200, attributes:{ style: "text-align: center;" },
 													headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Tipo</div>',
-													hidden: false, sortable: false, filterable: false, columnMenu: false
+													hidden: true, sortable: false, filterable: false, columnMenu: false
 												},
 												{
 													field: "ven_arc_numero", title: 'Número', width: 200, attributes:{ style: "text-align: center;" },
 													headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Número</div>',
-													hidden: false, sortable: false, filterable: false, columnMenu: false
+													template: function(dataItem){
+														
+														let numero = dataItem.ven_arc_numero + '-' + dataItem.ven_arc_contenedor;
+
+														return numero;
+													},
+													hidden: false, sortable: false, filterable: true, columnMenu: true
 												},
 												{
 													field: "ven_prog_ord_prod_contenedor", title: 'Contenedor Programado', width: 200, attributes:{ style: "text-align: center;" },
@@ -1940,15 +1932,81 @@
 													hidden: false, sortable: false, filterable: false, columnMenu: false
 												},
 												{
+													field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
+													headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Cliente</div>',
+													template: function(dataItem){
+
+														let cliente = dataItem.ven_ord_prod_cliente || dataItem.ven_arc_comprador_nombre || dataItem.ven_emp_nombre_c || '---------';
+
+														return cliente;
+
+													},
+													hidden: false, sortable: false, filterable: true
+												},
+												{
 													field: "loc_nombre", title: 'Localidad Llenado', width: 200, attributes:{ style: "text-align: center;" },
 													headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Localidad Llenado</div>',
-													hidden: false, sortable: false, filterable: false, columnMenu: false
+													hidden: false, sortable: false, filterable: {
+															ui: function(element){
+																element.kendoDropDownList({
+																	dataSource: {
+																		transport: {
+																			read: {
+																				dataType: "jsonp",
+																				url: "/ventas/wsg/procesos-venta/listado-datos"
+																			},
+																			parameterMap: function(options){
+																				let params = JSON.stringify($.makeArray(options));
+																				
+																				options = {};
+																				options.params = params;
+																				options.table = 'Localidad';
+																				
+																				return options;
+																			}
+																		},
+																		schema: {
+																			data: 'data',
+																			total: 'count',
+																			model: {
+																				id: 'loc_id',
+																				fields: {
+																					loc_nombre: { type: 'string', editable: false }
+																				}
+																			}
+																		}
+																	},
+																	optionLabel: "-- Seleccione --",
+																	optionLabelTemplate: "-- Seleccione --",
+																	dataTextField: "loc_nombre",
+																	dataValueField: "loc_id"
+																});
+															}
+														}
 												}
 											]
 										}
 									],
 									scrollable: {
 										endless :true
+									},
+									columnMenu: {
+										autoSize: true,
+										componentType: 'modern',
+										adaptiveMode: 'auto',
+										filterable: true
+									},
+									pageable: {
+										refresh: true,
+										previousNext: false,
+										numeric: false,
+										messages: {
+											display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
+											empty: '<div class="ui basic red label">No se encontraron registros</div>'	
+										}
+									},
+									sortable: {
+										mode: 'multiple'
 									}
 								}
 							}
@@ -1965,7 +2023,37 @@
 								spreadsheet: {
 									sheetsbar: false,
 									toolbar: {
-										home: ['exportAs'],
+										home: [
+											'exportAs', 
+											{
+												type: "button",
+												showText: "both",
+												icon: "list-unordered-square",
+												click: function() {
+
+													modalBitacora(id);
+
+												}
+											},
+											{
+												type: "button",
+												icon: "arrow-rotate-cw",
+												click: function(){
+
+													let uiModal = $("#ModalProgramacion");
+
+													fetch("/ventas/wsg/procesos-venta/point-excel-viewer?Programacion=" + id)  // Asegúrate de que devuelve el archivo correctamente
+													.then(response => response.blob())  // Convierte la respuesta en un Blob
+													.then(blob => {
+														let spreadsheet = uiModal.find("#spreadsheetProgramacion").data("kendoSpreadsheet");
+															spreadsheet.fromFile(blob);
+															//modalProgramacion.find('.segment').dimmer('hide');
+														})
+													.catch(error => console.error("Error al cargar el archivo:", error));
+
+												}
+											}
+										],
 										insert: false,
 										data: false
 									}
@@ -2044,6 +2132,7 @@
                 },
 				blurring: true,
 				closable: true,
+				class: 'large',
 				classContent: 'scrolling',
 				allowMultiple: true,
                 content: [
@@ -2142,24 +2231,6 @@
 								fields: [
 									{
 										type: 'textbox',
-										name: 'ven_prog_ord_prod_nave',
-										textbox: {
-											fillMode: 'outline',
-											label: {
-												content: 'Nave'
-											},
-											placeholder: 'Nave',
-										},
-										validation: {
-											rules: [
-												{ type: 'empty' },
-												{ type: 'maxLength[200]' }
-											]
-										}
-
-									},
-									{
-										type: 'textbox',
 										name: 'ven_prog_ord_prod_numero_viaje',
 										textbox: {
 											fillMode: 'outline',
@@ -2175,13 +2246,7 @@
 											]
 										}
 
-									}
-								]
-							},
-							{
-								type: 'fields',
-								count: 'two',
-								fields: [
+									},
 									{
 										type: 'select',
 										id: 'selectST',
@@ -2227,7 +2292,13 @@
 												{ type: 'empty' }
 											]
 										}
-									},
+									}
+								]
+							},
+							{
+								type: 'fields',
+								count: 'three',
+								fields: [
 									{
 										type: 'date',
 										name: 'ven_prog_ord_prod_plazo_cancelacion',
@@ -2254,13 +2325,6 @@
 											]
 										}
 									},
-								]
-
-							},
-							{
-								type: 'fields',
-								count: 'two',
-								fields: [
 									{
 										type: 'date',
 										name: 'ven_prog_ord_prod_cargar_desde',
@@ -2318,7 +2382,7 @@
 							},
 							{
 								type: 'fields',
-								count: 'two',
+								count: 'three',
 								fields: [
 									{
 										type: 'date',
@@ -2371,14 +2435,7 @@
 												}
 											]
 										}
-									}
-								]
-
-							},
-							{
-								type: 'fields',
-								count: 'two',
-								fields: [
+									},
 									{
 										type: 'select',
 										id: 'selectAgente',
@@ -2424,7 +2481,14 @@
 												{ type: 'empty' }
 											]
 										}
-									},
+									}
+								]
+
+							},
+							{
+								type: 'fields',
+								count: 'three',
+								fields: [
 									{
 										type: 'select',
 										id: 'selectRetiroCNTR',
@@ -2470,14 +2534,7 @@
 												{ type: 'empty' }
 											]
 										}
-									}
-								]
-
-							},
-							{
-								type: 'fields',
-								count: 'two',
-								fields: [
+									},
 									{
 										type: 'select',
 										id: 'selectIngresoCNTR',
@@ -2574,22 +2631,19 @@
 
 							},
 							{
-								type: 'textarea',
-								id: 'textareaObservacionExportacion',
-								name: 'ven_prog_ord_prod_observacion_exportaciones',
-								textarea: {
-									placeholder: 'Texto aqui',
-									rows: 5,
-									fillMode: 'outline',
-									label: {
-										content: 'Observación - Exportación'
-									}
+								type: 'editor',
+								id: 'editorObservacionExportacion',
+								label: 'Observación - Exportación',
+								name: 'ven_prog_ord_prod_observacion_exportacion',
+								editor: {
+									tools: [
+										[ "undo", "redo"],
+									],
+									placeholder: 'Observación - Exportación'
 								},
 								validation: {
 									optional: true,
-									rules: [
-										{ type: 'maxLength[450]' }
-									]
+									rules: []
 								}
 							}
                         ],
@@ -2601,19 +2655,6 @@
                                 data: { table: 'ProgramacionOrdenProduccion' },
 								success: function(jsn){
 
-									let listado = $("#ListadoProgramacion").data('kendoGrid');
-
-									let dataItem = listado.dataSource.get(jsn.programacion);
-
-									let grid = listado.tbody.find("tr[data-uid='" + dataItem.uid + "']");
-
-									let detailRow = grid.next("tr.k-detail-row");
-									let detailGrid = detailRow.find(".k-grid").data("kendoGrid");
-									
-									if (detailGrid) {
-										detailGrid.dataSource.read();
-									}
-
 									let spreadsheet = $("#spreadsheetProgramacion").data("kendoSpreadsheet");
 
 									if(!spreadsheet){
@@ -2624,10 +2665,7 @@
 
 									fetch("/ventas/wsg/procesos-venta/point-excel-viewer?Programacion=" + jsn.programacion)  // Asegúrate de que devuelve el archivo correctamente
 									.then(response => response.blob())  // Convierte la respuesta en un Blob
-									.then(blob => {
-										let spreadsheet = $("#spreadsheetProgramacion").data("kendoSpreadsheet");
-											spreadsheet.fromFile(blob);
-										})
+									.then(blob => { spreadsheet.fromFile(blob); })
 									.catch(error => console.error("Error al cargar el archivo:", error));
 
 								}
@@ -2708,7 +2746,10 @@
                     content: 'Registro Instrucción Embarque'
                 },
 				blurring: true,
-				closable: true,
+				closable: false,
+				// detachable: false,
+				// closeIcon: true,
+				// context: $("#ContenedorPrincipalExportacionesProgramacion").parent().parent(),
 				class: 'fullscreen',
 				classContent: 'scrolling',
 				allowMultiple: true,
@@ -2871,7 +2912,47 @@
 											activeSheet: 'A2',
 											sheetsbar: false,
 											toolbar: {
-												home: ['exportAs'],
+												home: [
+													'exportAs', 
+													{
+														type: "button",
+														icon: "arrow-rotate-cw",
+														click: function(){
+
+															let uiModal = $("#modalInstruccionEmbarque");
+
+															fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccion=" + id)  // Asegúrate de que devuelve el archivo correctamente
+															.then(response => {
+
+																if(response.status == 404){
+																	return false;
+																}
+
+																return response.blob()
+															})  // Convierte la respuesta en un Blob
+															.then(blob => {
+
+																let spreadsheet = $(this).find("#spreadsheetInstruccionEmbarque").data("kendoSpreadsheet");
+																	spreadsheet.fromFile(blob);
+																})
+															.catch(error => console.error("Error al cargar el archivo:", error));
+
+														}
+													},
+													{
+														type: "separator"
+													},
+													// {
+													// 	type: "button",
+													// 	showText: "both",
+													// 	icon: "list-unordered-square",
+													// 	click: function() {
+
+													// 		modalBitacora(id);
+
+													// 	}
+													// }
+												],
 												insert: false,
 												data: false
 											}
@@ -3169,6 +3250,131 @@
 
 			}
 		}).modal('show');
+
+	}
+
+	function modalBitacora(id){
+
+		$.flyout({
+			debug: false,
+			verbose: true,
+			autoShow: true,
+			title: 'Bitacora',
+			class: 'wide',
+			closeIcon: true,
+			classContent: 'scrolling',
+			content: '<div id="TimelineExportaciones"></div>',
+			onShow: function(){
+
+				kendoTimelineNuevo({
+					input: $(this).find("#TimelineExportaciones"),
+					timeline: {
+						dataSource: {
+							transport: {
+								read: {
+									url: '/ventas/wsg/procesos-venta/listado-datos'
+								},
+								parameterMap: function(options){
+									let params = JSON.stringify($.makeArray(options));
+									
+									options = {};
+									options.table = 'ProgramacionAccion';
+									options.joins =  JSON.stringify({ persona: true, programacion_accion: true});
+									options.programacion = id;
+									
+									return options;
+								}
+							},
+							schema: {
+								model: {
+									id: 'ven_prog_acc_id',
+									fields: {
+										ven_prog_acc_fecha_created_: { type: "date" }
+									}
+								}
+							}
+						},
+						dataTitleField: "ven_prog_acc_id",
+						dataDateField: "ven_prog_acc_fecha_created_",
+						eventTemplate: function(e){
+
+							let dataItem = e.data;
+
+							let title = '';
+							let campos = [];
+
+							if(dataItem.ven_prog_acc__ven_prog_id){
+								
+								title = 'Programación'; 
+								campos = ['Fecha', 'Semana','Fecha Inicio', 'Fecha Final', 'Estado'];
+
+							}
+
+							if(dataItem.ven_prog_acc__ven_prog_ord_prod_id){
+								title = 'Orden Producción';
+								campos = ['Contenedor', 'Localidad Llenado', 'Peso Bruto', 'Observacion Venta', 'Estado', // Ventas
+										  'Nave', 'Booking', 'Numero Viaje', 'ST', 'Plazo Cancelacion', 'Cargar Desde', 'Cargar Hasta', 'ETA Paita', 'ETA Destino', 'Agente', 'Retiro CNTR', 'Ingreso CNTR', 'Paquete', 'Observacion Exportacion', 'Instrucción Embarque', 'Descripción', 'Peso Neto', 'Congelado', 'Consumo Humano']; // Exportaciones
+							}
+
+							if(dataItem.ven_prog_acc__ven_prog_ord_prod_prodc_id){
+								title = 'Orden Producción Producto';
+								campos = ['Cantidad', 'Divider', 'Bulto', 'Estado'];
+							}
+
+							let header = '<div class="ui small circular steps k-card-header" style="margin: 0;"><div class="link step" style="width: 100%; text-align: center;"><div class="content"><div class="title">';
+							
+							header += title + '<span class="ui '+ dataItem.edo_color+' text"> '+ dataItem.edo_nombre+'</span>';
+
+							header += '</div><div class="description">Realizado por: '+ dataItem.prs_nombres+' '+ dataItem.prs_apellido_paterno+'</div></div></div></div>';
+
+							let body = '<div class="k-card-body"><ol class="ui list">';
+
+							$.each(dataItem.ven_prog_acc_json_data, function(key, value){
+
+								if (campos.includes(key)) {
+
+									if(!dataItem.ven_prog_acc_json_data_out  || value != dataItem.ven_prog_acc_json_data_out[key]){
+
+										body += ' <li value="*">'+ key +' : <span class="ui green text">'+ (value || '----') +'</span></li>';
+									}else{
+
+										body += ' <li value="*">'+ key +' : '+ (value || '----') +'</li>';
+
+									}
+
+								}
+
+							});
+
+							body += '</div></div>';
+	
+							return header + body;
+						},
+						orientation: "vertical",
+						groupDateFormat: "MMMM yyyy",
+						dateFormat: "dd/MMMM H:mm:ss",
+						collapsibleEvents: true,
+						eventWidth: '100%',
+						dataBound: function(e){
+						
+							e.sender._eventsList.find('li').first().find('span').text('Movimientos');
+							
+						}
+
+					}
+				})
+
+			},
+			onHide: function(){
+
+				$(this).find("#TimelineExportaciones").data('kendoTimeline').destroy();
+
+			},
+			onHidden: function(){
+				
+				$(this).remove();
+			}
+		});
 
 	}
 	
@@ -3915,6 +4121,7 @@
 	function detailInitTableKendo(e, data){
 
 		$("<div/>").appendTo(e.detailCell).kendoGrid({
+			toolbar: (data.template) ? [{ template: data.template }] : '',
 			dataSource: new kendo.data.DataSource({
 				transport: {
 					read: {
@@ -3929,6 +4136,7 @@
 				serverPaging: true,
 				serverFiltering: true,
 				serverSorting: true,
+				filter: data.filter,
 				schema: {
 					data: 'data',
 					total: 'count',
@@ -3937,6 +4145,7 @@
 				}
 			}),
 			//detailInit: (data.detailInit) ? function(e){ detailInitTableKendo(e, data.detailInit)} : '',
+			filterable: true,
 			detailInit: (data.detailInit) ? data.detailInit : '',
 			scrollable: {
 				endless: true
@@ -4267,6 +4476,7 @@
 			autofocus: modal.autofocus ?? false,
 			blurring: modal.blurring ?? false,
 			allowMultiple: modal.allowMultiple ?? false,
+			context: modal.context ?? 'body',
 			class: modal.class ?? '',
 			classContent: modal.classContent ?? '',
 			classActions: modal.classActions ?? '',
@@ -4837,7 +5047,7 @@
 			blurring: true,
 			inverted: true,
 			allowMultiple: true,
-			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui text">'+ 'Estado' +'</span> </cite></div></div</h1>',
+			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
 			class: 'basic',
 			classTitle: 'center aligned',
 			classActions: 'center aligned',
@@ -4858,21 +5068,24 @@
 
 					$.ajax({
 						method: 'post',
-						url:  '/exportaciones/wsg/procesos-exportaciones/actualizar-estado',
+						url: '/exportaciones/wsg/procesos-exportaciones/actualizar-estado',
 						data: objeto.data,
 						success: function(response, textStatus, xhr) {
 							
-							//console.log('Éxito:', response);
 							dimmerEstado.dimmer('hide');
 							$.toast({ class: 'success', message: response.success, position: 'bottom right', showIcon: true });
 							modalEstado.modal('hide');
 
 							objeto.kendogrid?.dataSource.read();
+
+							(objeto.success) ? objeto.success(response) : '';
 						},
 						error: function(xhr, textStatus, errorThrown) {
 							
 							dimmerEstado.dimmer('hide');
 							$.toast({ class: 'error', message: xhr.responseJSON.error, position: 'bottom right', showIcon: true });
+
+							(objeto.error) ? objeto.error(xhr) : '';
 
 						}
 					});
@@ -6471,6 +6684,85 @@
 		//objeto.input.find('.k-spreadsheet').css('width', '100%');
 
 		return spreadsheet;
+
+	} // Kendo Ui - Jquery
+
+	function kendoDrawerNuevo(objeto){
+		
+		if (objeto.input.data("kendoDrawer")) {
+			console.log('Ya existe el kendoDrawer '+ objeto.input.attr('id'));
+			return false;
+		}
+
+		console.log(objeto);
+
+		let drawer = objeto.input.kendoDrawer({
+			 expanded: true,
+			mode: "overlay",
+			template: 'Mensaje de prueba',
+			position: 'left',
+			width: 100
+		}).data("kendoDrawer");
+
+		console.log(drawer);
+	}
+
+	function kendoTimelineNuevo(objeto){
+
+		if (objeto.input.data("kendoTimeline")) {
+			console.log('Ya existe el kendoTimeline '+ objeto.input.attr('id'));
+			return false;
+		}
+
+		let timeline = objeto.input.kendoTimeline({
+			autoBind: objeto.timeline.autoBind ?? true, // Activar carga automática
+			alternatingMode: objeto.timeline.alternatingMode ?? false, // Modo alternado
+			orientation: objeto.timeline.orientation ?? 'vertical', // Orientación del timeline
+			collapsibleEvents: objeto.timeline.collapsibleEvents ?? false, // Permitir colapsar eventos
+			dataActionsField: objeto.timeline.dataActionsField ?? 'actions', // Campo de acciones
+			dataDescriptionField: objeto.timeline.dataDescriptionField ?? 'description', // Campo de descripción
+			dataDateField: objeto.timeline.dataDateField ?? 'date', // Campo de fecha
+			dataImagesAltField: objeto.timeline.dataImagesAltField ?? 'altField', // Campo alternativo de imágenes
+			dataImagesAltFields: objeto.timeline.dataImagesAltFields ?? 'altField', // Campo alternativo de imágenes (plural)
+			dataSubtitleField: objeto.timeline.dataSubtitleField ?? 'subtitle', // Campo de subtítulo
+			dataTitleField: objeto.timeline.dataTitleField ?? 'title', // Campo de título
+			dataSource: new kendo.data.DataSource({
+				transport: {
+					read: {
+						url: objeto.timeline.dataSource?.transport?.read.url ?? '', // URL para leer los datos
+						dataType: objeto.timeline.dataSource?.transport?.read.dataType ?? "jsonp", // Tipo de datos de respuesta
+						type: objeto.timeline.dataSource?.transport?.read.type ?? 'post' // Método HTTP para la solicitud
+					},
+					parameterMap: objeto.timeline.dataSource?.transport?.parameterMap, // Mapeo de parámetros para la solicitud
+					requestEnd: objeto.timeline.dataSource?.transport?.requestEnd // Evento al finalizar una solicitud en el dataSource
+				},
+				pageSize: objeto.timeline.dataSource?.pageSize ?? 50, // Tamaño de página
+				serverPaging: objeto.timeline.dataSource?.serverPaging ?? true, // Paginación en el servidor
+				serverFiltering: objeto.timeline.dataSource?.serverFiltering ?? true, // Filtrado en el servidor
+				serverSorting: objeto.timeline.dataSource?.serverSorting ?? true, // Ordenamiento en el servidor
+				sort: objeto.timeline.dataSource?.sort, // Ordenamiento inicial
+				filter: objeto.timeline.dataSource?.filter, // Filtros iniciales
+				schema: {
+					data: objeto.timeline.dataSource?.schema?.data ?? 'data', // Datos del timeline
+					total: objeto.timeline.dataSource?.schema?.total ?? 'count', // Total de registros
+					model: objeto.timeline.dataSource?.schema?.model // Modelo de datos
+				},
+			}),
+			eventTemplate: objeto.timeline.eventTemplate, // Plantilla para eventos
+			dateFormat: objeto.timeline.dateFormat ?? 'MMM d, yyyy', // Formato de fecha
+			eventHeight: objeto.timeline.eventHeight ?? 600, // Altura de los eventos
+			eventWidth: objeto.timeline.eventWidth ?? 400, // Ancho de los eventos
+			navigatable: objeto.timeline.navigatable ?? false, // Habilitar navegación
+			showDateLabels: objeto.timeline.showDateLabels ?? true, // Mostrar etiquetas de fecha
+			change: objeto.timeline.change, // Evento de cambio
+			dataBound: objeto.timeline.dataBound, // Evento al enlazar datos
+			expand: objeto.timeline.expand, // Evento al expandir
+			collapse: objeto.timeline.collapse, // Evento al colapsar
+			actionClick: objeto.timeline.actionClick, // Evento al hacer clic en una acción
+			navigate: objeto.timeline.navigate // Evento de navegación
+		}).data("kendoTimeline");
+
+		return timeline;
 
 	} // Kendo Ui - Jquery
 

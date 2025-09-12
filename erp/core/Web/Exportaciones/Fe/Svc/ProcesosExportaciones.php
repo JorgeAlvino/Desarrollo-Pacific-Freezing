@@ -16,8 +16,10 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
             'ExportacionesST' => new Exportaciones_Ds_ExportacionesST(),
             'ExportacionesPaquete' => new Exportaciones_Ds_ExportacionesPaquete(),
             'ExportacionesProgramacionOrdenProduccionVersion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionVersion(),
+            'ExportacionesProgramacionOrdenProduccionAccion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionAccion(),
             'Programacion' => new Ventas_Ds_VentaProgramacion(),
-            'ProgramacionOrdenProduccion' => new Ventas_Ds_VentaProgramacionOrdenProduccion()
+            'ProgramacionOrdenProduccion' => new Ventas_Ds_VentaProgramacionOrdenProduccion(),
+            'ProgramacionAccion' => new Ventas_Ds_VentaProgramacionAccion(),
         ];
 
         if (array_key_exists($table, $listTable)) {
@@ -103,6 +105,28 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
                 $datos->ven_prog_ord_prod_eta_destino =  $datos->ven_prog_ord_prod_eta_destino->format('Y-m-d');
 
             }
+
+            if (isset($datos->ven_prog_ord_prod_observacion_exportacion)) {
+                $datos->ven_prog_ord_prod_observacion_exportacion = preg_replace('/<[^\/>][^>]*>\s*<\/[^>]+>/', '', html_entity_decode($datos->ven_prog_ord_prod_observacion_exportacion ));
+            }
+
+        }
+
+        if($table == 'ProgramacionAccion'){
+
+            $datos->ven_prog_acc__prs_id = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
+            $datos->ven_prog_acc__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->ven_prog_acc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->ven_prog_acc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+
+        }
+
+        if($table == 'ExportacionesProgramacionOrdenProduccionAccion'){
+
+            $datos->exp_prog_ord_prod_acc__prs_id = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
+            $datos->exp_prog_ord_prod_acc__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->exp_prog_ord_prod_acc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->exp_prog_ord_prod_acc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
 
         }
 
@@ -298,7 +322,53 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
         switch($this->table->getTable()['name']){
             case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION:
 
-                $rsVentaProgramacionOrdenProduccion = $this->table->getRow([$this->table->getTable()['id'] => $id]);
+                $rsVentaProgramacionOrdenProduccion = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'ven_prog_ord_prod__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                        [ 'field' => 'ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $id]
+                    ]),
+                    'joins' => [
+                        'orden_produccion' => true,
+                        'archivo' => true,
+                        'exportaciones_nave' => true,
+                        'exportaciones_st' => true,
+                        'exportaciones_agente' => true,
+                        'exportaciones_cntr_r' => true,
+                        'exportaciones_cntr_i' => true,
+                        'exportaciones_paquete' => true
+                    ]
+                ])['rs'][0];
+
+                $accion = new stdClass();
+
+                $this->selectTable('ProgramacionAccion', $accion);
+                
+                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ven_prog_acc__ven_prog_ord_prod_id = $id;
+                $accion->ven_prog_acc__edo_id = ESTADO_ACTUALIZADO;
+                $accion->ven_prog_acc_json_data = json_encode([
+                    'Nave' => $rsVentaProgramacionOrdenProduccion['exp_nav_empresa']. ' / ' .$rsVentaProgramacionOrdenProduccion['exp_nav_barco']. ' '. $rsVentaProgramacionOrdenProduccion['exp_nav_numero'],
+                    'Booking' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_booking'],
+                    'Numero Viaje' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_numero_viaje'],
+                    'ST' => $rsVentaProgramacionOrdenProduccion['exp_st_descripcion'],
+                    'Plazo Cancelacion' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_plazo_cancelacion'],
+                    'Cargar Desde' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_cargar_desde'],
+                    'Cargar Hasta' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_cargar_hasta'],
+                    'ETA Paita' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_eta_paita'],
+                    'ETA Destino' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_eta_destino'],
+                    'Agente' => $rsVentaProgramacionOrdenProduccion['exp_agn_descripcion'],
+                    'Retiro CNTR' => $rsVentaProgramacionOrdenProduccion['exp_cntr_descripcion_r'],
+                    'Ingreso CNTR' => $rsVentaProgramacionOrdenProduccion['exp_cntr_descripcion_i'],
+                    'Paquete' => $rsVentaProgramacionOrdenProduccion['exp_pqt_descripcion'],
+                    'Observacion Exportacion' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_observacion_exportacion'],
+                    'Instrucción Embarque' => 'Modificado => '. $rsVentaProgramacionOrdenProduccion['ven_arc_numero']. '-'. $rsVentaProgramacionOrdenProduccion['ven_arc_contenedor'],
+                    'Descripción' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_informacion'],
+                    'Peso Neto' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_peso_neto'],
+                    'Congelado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_congelado'],
+                    'Consumo Humano' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_consumo_humano'],
+                ]);
+
+                $this->table->insert((array)$accion);
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
                 $programacionOrdenProduccion = (new Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);

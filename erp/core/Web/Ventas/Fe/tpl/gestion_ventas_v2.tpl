@@ -439,7 +439,7 @@
 									serverFiltering: true,
 									filter: [ 
 										{ field: "ven_arc_tipo", operator: "eq", value: 'Contrato'},
-										{ field: "ven_arc__edo_id", operator: "neq", value: 7}
+										{ field: "ven_arc__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} }
 									],
 									schema: {
 										model: {
@@ -499,6 +499,7 @@
 																	options = {};
 																	options.params = params;
 																	options.table = 'FlujoAccion';
+																	options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																	
 																	return options;
 																}
@@ -506,7 +507,7 @@
 															serverFiltering: true,
 															filter: [
 																{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc__edo_id},
-																{ field: "modulo", operator: "eq", value: {{ constant('MOD_VENTAS') }} }
+																{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} }
 															],
 															schema: {
 																data: 'data', // Datos del ListView
@@ -546,6 +547,7 @@
 																				
 																				modalActualizarEstado({
 																					data: { id: dataItem.ven_arc_id, table: 'Archivo', estado: element.flu_acc_sig__edo_id},
+																					estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																					kendogrid: $("#ListadoContrato").data('kendoGrid'),
 																					success: function(){
 
@@ -803,7 +805,7 @@
 									serverFiltering: true,
 									filter: [ 
 										{ field: "ven_arc_tipo", operator: "eq", value: 'Proforma'},
-										{ field: "ven_arc__edo_id", operator: "neq", value: 7}
+										{ field: "ven_arc__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} }
 									],
 									schema: {
 										model: {
@@ -862,6 +864,7 @@
 																	options = {};
 																	options.params = params;
 																	options.table = 'FlujoAccion';
+																	options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																	
 																	return options;
 																}
@@ -869,7 +872,7 @@
 															serverFiltering: true,
 															filter: [
 																{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc__edo_id},
-																{ field: "modulo", operator: "eq", value: {{ constant('MOD_VENTAS') }} }
+																{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} }
 															],
 															schema: {
 																data: 'data', // Datos del ListView
@@ -903,6 +906,7 @@
 																				
 																				modalActualizarEstado({
 																					data: { id: dataItem.ven_arc_id, table: 'Archivo', estado: element.flu_acc_sig__edo_id},
+																					estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																					kendogrid: $("#ListadoProforma").data('kendoGrid'),
 																					success: function(){
 
@@ -1159,7 +1163,7 @@
 									serverFiltering: true,
 									filter: [ 
 										{ field: "ven_arc_tipo", operator: "eq", value: 'Harina'},
-										{ field: "ven_arc__edo_id", operator: "neq", value: 7}
+										{ field: "ven_arc__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} }
 									],
 									schema: {
 										model: {
@@ -1218,6 +1222,7 @@
 																	options = {};
 																	options.params = params;
 																	options.table = 'FlujoAccion';
+																	options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																	
 																	return options;
 																}
@@ -1225,7 +1230,7 @@
 															serverFiltering: true,
 															filter: [
 																{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc__edo_id},
-																{ field: "modulo", operator: "eq", value: {{ constant('MOD_VENTAS') }} }
+																{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} }
 															],
 															schema: {
 																data: 'data', // Datos del ListView
@@ -1259,6 +1264,7 @@
 																				
 																				modalActualizarEstado({
 																					data: { id: dataItem.ven_arc_id, table: 'Archivo', estado: element.flu_acc_sig__edo_id},
+																					estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																					kendogrid: $("#ListadoHarina").data('kendoGrid'),
 																					success: function(){
 
@@ -1521,7 +1527,7 @@
 									},
 									serverFiltering: true,
 									filter: [ 
-										{ field: "ven_ord_prod__edo_id", operator: "neq", value: 7}
+										{ field: "ven_ord_prod__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} }
 									],
 									schema: {
 										model: {
@@ -1584,6 +1590,7 @@
 																	options = {};
 																	options.params = params;
 																	options.table = 'FlujoAccion';
+																	options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																	
 																	return options;
 																}
@@ -1591,7 +1598,7 @@
 															serverFiltering: true,
 															filter: [
 																{ field: "estado_actual", operator: "eq", value: dataItem.ven_ord_prod__edo_id},
-																{ field: "modulo", operator: "eq", value: {{ constant('MOD_VENTAS') }} }
+																{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} }
 															],
 															schema: {
 																data: 'data', // Datos del ListView
@@ -1625,6 +1632,7 @@
 																				
 																				modalActualizarEstado({
 																					data: { id: dataItem.ven_ord_prod_id, table: 'OrdenProduccion', estado: element.flu_acc_sig__edo_id},
+																					estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																					kendogrid: $("#ListadoOrdenProduccion").data('kendoGrid')
 																					}) 
 																				} 
@@ -1700,7 +1708,7 @@
 												hidden: false, sortable: false, filterable: true, format: "{0:dd 'de' MMMM 'del' yyyy}"
 											},
 											{
-												field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center;" },
+												field: "ven_ord_prod_cliente", title: 'Cliente', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
 												headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Cliente</div>',
 												template: function(dataItem){
 
@@ -1881,7 +1889,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_cuent__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_cuent__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_cuent_id',
@@ -1938,6 +1946,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -1945,6 +1954,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_cuent__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -1988,6 +1998,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_cuent_id, table: 'Cuenta', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoCuenta").data('kendoGrid')
 																									}) 
 																								} 
@@ -2112,7 +2123,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_emp__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_emp__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													sort: { field: "ven_emp_nombre", dir: "asc" },
 													schema: {
 														model: {
@@ -2169,6 +2180,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -2176,6 +2188,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_emp__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -2219,6 +2232,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_emp_id, table: 'Empresa', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoEmpresa").data('kendoGrid')
 																									}) 
 																								} 
@@ -2343,7 +2357,7 @@
 														{ field: "ven_prod_talla", dir: "asc" }
 													],
 													serverFiltering: true,
-													filter: { field: "ven_prod__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_prod__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_prod_id',
@@ -2401,6 +2415,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -2408,6 +2423,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_prod__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -2451,6 +2467,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_prod_id, table: 'Producto', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoProducto").data('kendoGrid')
 																									}) 
 																								} 
@@ -2580,7 +2597,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_prt__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_prt__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_prt_id',
@@ -2635,6 +2652,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -2642,6 +2660,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_prt__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -2685,6 +2704,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_prt_id, table: 'Puerto', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoPuerto").data('kendoGrid')
 																									}) 
 																								} 
@@ -2799,7 +2819,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_uni__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_uni__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_uni_id',
@@ -2853,6 +2873,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -2860,6 +2881,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_uni__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -2903,6 +2925,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_uni_id, table: 'Unidad', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoUnidad").data('kendoGrid')
 																									}) 
 																								} 
@@ -3012,7 +3035,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_ide__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_ide__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_ide_id',
@@ -3066,6 +3089,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -3073,6 +3097,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_ide__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -3116,6 +3141,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_ide_id, table: 'Identificacion', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoIdentificacion").data('kendoGrid')
 																									}) 
 																								} 
@@ -3225,7 +3251,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_inc__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_inc__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_inc_id',
@@ -3279,6 +3305,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -3286,6 +3313,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_inc__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -3329,6 +3357,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_inc_id, table: 'Incotermino', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoIncotermino").data('kendoGrid')
 																									}) 
 																								} 
@@ -3438,7 +3467,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_cond_adc_id',
@@ -3492,6 +3521,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -3499,6 +3529,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_cond_adc__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -3542,6 +3573,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_cond_adc_id, table: 'CondicionAdicional', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoCondicionAdicional").data('kendoGrid')
 																									}) 
 																								} 
@@ -3651,7 +3683,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_cond_esp__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_cond_esp__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_cond_esp_id',
@@ -3705,6 +3737,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -3712,6 +3745,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_cond_esp__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -3755,6 +3789,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_cond_esp_id, table: 'CondicionEspecial', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoCondicionEspecial").data('kendoGrid')
 																									}) 
 																								} 
@@ -3864,7 +3899,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_doc__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_doc__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_doc_id',
@@ -3918,6 +3953,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -3925,6 +3961,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_doc__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -3968,6 +4005,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_doc_id, table: 'Documento', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoDocumento").data('kendoGrid')
 																									}) 
 																								} 
@@ -4077,7 +4115,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_det__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_det__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_det_id',
@@ -4131,13 +4169,15 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
-																					
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
+
 																					return options;
 																				}
 																			},
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_det__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -4181,6 +4221,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_det_id, table: 'Detalle', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoDetalle").data('kendoGrid')
 																									}) 
 																								} 
@@ -4290,7 +4331,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_dir__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_dir__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_dir_id',
@@ -4344,6 +4385,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -4351,6 +4393,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_dir__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -4394,6 +4437,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_dir_id, table: 'Direccion', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoDireccion").data('kendoGrid')
 																									}) 
 																								} 
@@ -4503,7 +4547,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_epq__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_epq__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_epq_id',
@@ -4557,6 +4601,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -4564,6 +4609,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_epq__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -4607,6 +4653,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_epq_id, table: 'Empaque', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoEmpaque").data('kendoGrid')
 																									}) 
 																								} 
@@ -4716,7 +4763,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_resp__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_resp__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_resp_id',
@@ -4771,6 +4818,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -4778,6 +4826,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_resp__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -4821,6 +4870,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_resp_id, table: 'Responsable', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoResponsable").data('kendoGrid')
 																									}) 
 																								} 
@@ -4935,7 +4985,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_ind__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_ind__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_ind_id',
@@ -4989,6 +5039,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -4996,6 +5047,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_ind__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -5039,6 +5091,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_ind_id, table: 'Indicacion', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoIndicacion").data('kendoGrid')
 																									}) 
 																								} 
@@ -5148,7 +5201,7 @@
 														}
 													},
 													serverFiltering: true,
-													filter: { field: "ven_com__edo_id", operator: "neq", value: 7},
+													filter: { field: "ven_com__edo_id", operator: "neq", value: {{ constant('ESTADO_ELIMINADO') }} },
 													schema: {
 														model: {
 															id: 'ven_com_id',
@@ -5202,6 +5255,7 @@
 																					options = {};
 																					options.params = params;
 																					options.table = 'FlujoAccion';
+																					options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																					
 																					return options;
 																				}
@@ -5209,6 +5263,7 @@
 																			serverFiltering: true,
 																			filter: [
 																				{ field: "estado_actual", operator: "eq", value: dataItem.ven_com__edo_id},
+																				{ field: "modulo", operator: "eq", value: {{ constant('MOD_SUB_VENTAS') }} },
 																				{
 																					logic: 'or',
 																					filters: [
@@ -5252,6 +5307,7 @@
 																								
 																								modalActualizarEstado({
 																									data: { id: dataItem.ven_com_id, table: 'Comentario', estado: element.flu_acc_sig__edo_id},
+																									estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																									kendogrid: $("#ListadoComentario").data('kendoGrid')
 																									}) 
 																								} 
@@ -5367,7 +5423,7 @@
 						options = {};
 						//options.params = params;
 						options.table = 'EstadoModulo';
-						options.modulo = 70; // Modulo Ventas ws_modulo
+						options.modulo = {{ constant("MOD_SUB_VENTAS") }}; // Modulo Ventas ws_modulo
 						
 						return options;
 					}
@@ -8352,7 +8408,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: 7},
+																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -8403,7 +8459,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: 7},
+																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -8485,7 +8541,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_inc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_inc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -8498,10 +8554,7 @@
 															},
 															filter: 'contains',
 															fillMode: 'flat',
-															rounded: 'large',
-															dataBound: function(e) {
-																console.log('dataBound');
-															}
+															rounded: 'large'
 														},
 														validation: {
 															optional: true,
@@ -8540,22 +8593,22 @@
 
 													uiModal.find("#gridProductos").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
+														{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													];
 
 													uiModal.find("#gridDocumentos").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
+														{ field: "ven_arc_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													];
 
 													uiModal.find("#gridCondicionAdicional").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
+														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 													];
 
 													uiModal.find("#gridCondicionEspecial").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_cond_esp__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_cond_esp__edo_id", operator: "neq", value: 7},
+														{ field: "ven_arc_cond_esp__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													];
 
 													uiModal.find('.segment').removeClass('disabled');
@@ -8612,7 +8665,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: 7},
+																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}},
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -8661,7 +8714,7 @@
 																	onclick: function(e){
 
 																		modalRegistroArchivoVendedor(id);
-																		console.log('edit Vendedor');
+
 																	}
 																}
 															}
@@ -8676,8 +8729,10 @@
 														name: 'ven_arc_vendedor_ignore',
 														checkboxgroup: {
 															inputName: 'ven_arc_vendedor_ignore',
+															layout: "horizontal",
 															items: [
-																{ value: 1, label: 'Ocultar Vendedor' }
+																{ value: 1, label: 'Ocultar Vendedor' },
+																{ value: 2, label: 'Limpiar Campos Vendedor' }
 															],
 															change: function(e){
 
@@ -8685,17 +8740,52 @@
 
 																uiModal.dimmer('show');
 
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
-																}).done(function(jsn){
+																if(e.target[0].defaultValue == 1){
 
-																	uiModal.dimmer('hide');
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+																	}).done(function(jsn){
 
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+																		uiModal.dimmer('hide');
 
-																});
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
+
+																if(e.target[0].defaultValue == 2){
+
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ 
+																			ven_arc_id: id, 
+																			ven_arc_vendedor_nombre: null, 
+																			ven_arc_vendedor_tipo_identificacion: null,
+																			ven_arc_vendedor_numero_identificacion: null,
+																			ven_arc_vendedor_direccion: null,
+																			ven_arc_vendedor_telefono: null,
+																			ven_arc_vendedor_contacto: null,
+																			ven_arc_vendedor_correo: null,
+																			ven_arc_vendedor_segundo_contacto: null,
+																			ven_arc_vendedor_segundo_correo: null,
+																			ven_arc_vendedor_po_uc: null,
+																			ven_arc_vendedor_codigo_postal: null
+																		})}
+																	}).done(function(jsn){
+
+																		e.target[0].checked = false;
+
+																		uiModal.dimmer('hide');
+
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
 
 															}
 														}
@@ -8751,7 +8841,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: 7},
+																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}},
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -8800,7 +8890,7 @@
 																	onclick: function(e){
 
 																		modalRegistroArchivoComprador(id);
-																		console.log('editar Comprador');
+																		
 																	}
 
 																}
@@ -8817,9 +8907,10 @@
 														name: 'ven_arc_comprador_ignore',
 														checkboxgroup: {
 															inputName: 'ven_arc_comprador_ignore',
-															enabled: false,
+															layout: "horizontal",
 															items: [
-																{ value: 1, label: 'Ocultar Comprador' }
+																{ value: 1, label: 'Ocultar Comprador', enabled: false},
+																{ value: 2, label: 'Limpiar Campos Comprador' }
 															],
 															change: function(e){
 
@@ -8827,17 +8918,52 @@
 
 																uiModal.dimmer('show');
 
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_comprador_ignore: e.target[0].checked })}
-																}).done(function(jsn){
+																if(e.target[0].defaultValue == 1){
 
-																	uiModal.dimmer('hide');
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+																	}).done(function(jsn){
 
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+																		uiModal.dimmer('hide');
 
-																});
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
+
+																if(e.target[0].defaultValue == 2){
+
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ 
+																			ven_arc_id: id, 
+																			ven_arc_comprador_nombre: null, 
+																			ven_arc_comprador_tipo_identificacion: null,
+																			ven_arc_comprador_numero_identificacion: null,
+																			ven_arc_comprador_direccion: null,
+																			ven_arc_comprador_telefono: null,
+																			ven_arc_comprador_contacto: null,
+																			ven_arc_comprador_correo: null,
+																			ven_arc_comprador_segundo_contacto: null,
+																			ven_arc_comprador_segundo_correo: null,
+																			ven_arc_comprador_po_uc: null,
+																			ven_arc_comprador_codigo_postal: null
+																		})}
+																	}).done(function(jsn){
+
+																		e.target[0].checked = false;
+
+																		uiModal.dimmer('hide');
+
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
 
 															}
 														}
@@ -8886,7 +9012,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prod__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -8995,7 +9121,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
+															{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 														],
 														schema: {
 															model: {
@@ -9044,6 +9170,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -9051,6 +9178,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_prod__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{
 																						logic: 'or',
 																						filters: [
@@ -9097,6 +9225,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_prod_id, table: 'ArchivoProducto', estado: element.flu_acc_sig__edo_id},
+																										estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridProductos").data('kendoGrid'),
 																										success: function(response){
 
@@ -9269,7 +9398,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_det__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_det__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -9367,7 +9496,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -9468,7 +9597,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_doc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -9539,7 +9668,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_arc_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 														],
 														pageSize: 50,
 														schema: {
@@ -9587,6 +9716,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -9594,6 +9724,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_doc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -9624,6 +9755,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_doc_id, table: 'ArchivoDocumento', estado: element.flu_acc_sig__edo_id},
+																										estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridDocumentos").data('kendoGrid'),
 																										success: function(response){
 
@@ -9897,7 +10029,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 														],
 														pageSize: 50,
 														schema: {
@@ -9945,6 +10077,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -9952,6 +10085,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_cond_adc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -9982,6 +10116,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_cond_adc_id, table: 'ArchivoCondicionAdicional', estado: element.flu_acc_sig__edo_id},
+																										estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridCondicionAdicional").data('kendoGrid'),
 																										success: function(response){
 
@@ -10091,7 +10226,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_cond_esp__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_cond_esp__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -10194,7 +10329,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_cond_esp__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_cond_esp__edo_id", operator: "neq", value: 7},
+															{ field: "ven_arc_cond_esp__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 														],
 														pageSize: 50,
 														schema: {
@@ -10242,6 +10377,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -10249,6 +10385,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_cond_esp__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -10279,6 +10416,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_cond_esp_id, table: 'ArchivoCondicionEspecial', estado: element.flu_acc_sig__edo_id},
+																										estado: {nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridCondicionEspecial").data('kendoGrid'),
 																										success: function(response){
 
@@ -10681,7 +10819,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: 7},
+																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -10732,7 +10870,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: 7},
+																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -10814,7 +10952,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_inc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_inc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -10827,10 +10965,7 @@
 															},
 															filter: 'contains',
 															fillMode: 'flat',
-															rounded: 'large',
-															dataBound: function(e) {
-																console.log('dataBound');
-															}
+															rounded: 'large'
 														},
 														validation: {
 															optional: true,
@@ -10865,17 +11000,17 @@
 
 													uiModal.find("#gridProductos").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
+														{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													];
 
 													uiModal.find("#gridDocumentos").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
+														{ field: "ven_arc_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 													];
 
 													uiModal.find("#gridCondicionAdicional").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
+														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 													];
 													uiModal.find('.segment').removeClass('disabled');
 
@@ -10931,7 +11066,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: 7},
+																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -10980,7 +11115,6 @@
 																	onclick: function(e){
 
 																		modalRegistroArchivoVendedor(id);
-																		console.log('edit Vendedor');
 																	}
 																}
 															}
@@ -10995,8 +11129,10 @@
 														name: 'ven_arc_vendedor_ignore',
 														checkboxgroup: {
 															inputName: 'ven_arc_vendedor_ignore',
+															layout: "horizontal",
 															items: [
-																{ value: 1, label: 'Ocultar Vendedor' }
+																{ value: 1, label: 'Ocultar Vendedor' },
+																{ value: 2, label: 'Limpiar Campos Vendedor' }
 															],
 															change: function(e){
 
@@ -11004,17 +11140,52 @@
 
 																uiModal.dimmer('show');
 
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
-																}).done(function(jsn){
+																if(e.target[0].defaultValue == 1){
 
-																	uiModal.dimmer('hide');
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+																	}).done(function(jsn){
 
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+																		uiModal.dimmer('hide');
 
-																});
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
+
+																if(e.target[0].defaultValue == 2){
+
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ 
+																			ven_arc_id: id, 
+																			ven_arc_vendedor_nombre: null, 
+																			ven_arc_vendedor_tipo_identificacion: null,
+																			ven_arc_vendedor_numero_identificacion: null,
+																			ven_arc_vendedor_direccion: null,
+																			ven_arc_vendedor_telefono: null,
+																			ven_arc_vendedor_contacto: null,
+																			ven_arc_vendedor_correo: null,
+																			ven_arc_vendedor_segundo_contacto: null,
+																			ven_arc_vendedor_segundo_correo: null,
+																			ven_arc_vendedor_po_uc: null,
+																			ven_arc_vendedor_codigo_postal: null
+																		})}
+																	}).done(function(jsn){
+
+																		e.target[0].checked = false;
+
+																		uiModal.dimmer('hide');
+
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
 
 															}
 														}
@@ -11070,7 +11241,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: 7},
+																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -11119,7 +11290,7 @@
 																	onclick: function(e){
 
 																		modalRegistroArchivoComprador(id);
-																		console.log('editar Comprador');
+																		
 																	}
 
 																}
@@ -11136,9 +11307,10 @@
 														name: 'ven_arc_comprador_ignore',
 														checkboxgroup: {
 															inputName: 'ven_arc_comprador_ignore',
-															enabled: false,
+															layout: "horizontal",
 															items: [
-																{ value: 1, label: 'Ocultar Comprador' }
+																{ value: 1, label: 'Ocultar Comprador', enabled: false},
+																{ value: 2, label: 'Limpiar Campos Comprador' }
 															],
 															change: function(e){
 
@@ -11146,17 +11318,52 @@
 
 																uiModal.dimmer('show');
 
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_comprador_ignore: e.target[0].checked })}
-																}).done(function(jsn){
+																if(e.target[0].defaultValue == 1){
 
-																	uiModal.dimmer('hide');
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+																	}).done(function(jsn){
 
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+																		uiModal.dimmer('hide');
 
-																});
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
+
+																if(e.target[0].defaultValue == 2){
+
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ 
+																			ven_arc_id: id, 
+																			ven_arc_comprador_nombre: null, 
+																			ven_arc_comprador_tipo_identificacion: null,
+																			ven_arc_comprador_numero_identificacion: null,
+																			ven_arc_comprador_direccion: null,
+																			ven_arc_comprador_telefono: null,
+																			ven_arc_comprador_contacto: null,
+																			ven_arc_comprador_correo: null,
+																			ven_arc_comprador_segundo_contacto: null,
+																			ven_arc_comprador_segundo_correo: null,
+																			ven_arc_comprador_po_uc: null,
+																			ven_arc_comprador_codigo_postal: null
+																		})}
+																	}).done(function(jsn){
+
+																		e.target[0].checked = false;
+
+																		uiModal.dimmer('hide');
+
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
 
 															}
 														}
@@ -11205,7 +11412,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prod__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -11314,7 +11521,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
+															{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 														],
 														schema: {
 															model: {
@@ -11363,6 +11570,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -11370,6 +11578,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_prod__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{
 																						logic: 'or',
 																						filters: [
@@ -11416,6 +11625,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_prod_id, table: 'ArchivoProducto', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color },
 																										kendogrid: $("#gridProductos").data('kendoGrid'),
 																										success: function(response){
 
@@ -11588,7 +11798,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_det__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_det__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -11686,7 +11896,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -11787,7 +11997,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_doc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -11858,7 +12068,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_arc_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 														],
 														pageSize: 50,
 														schema: {
@@ -11906,6 +12116,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -11913,6 +12124,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_doc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -11943,6 +12155,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_doc_id, table: 'ArchivoDocumento', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color },
 																										kendogrid: $("#gridDocumentos").data('kendoGrid'),
 																										success: function(response){
 
@@ -12052,7 +12265,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: {{	constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -12122,7 +12335,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 														],
 														pageSize: 50,
 														schema: {
@@ -12170,6 +12383,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -12177,6 +12391,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_cond_adc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -12207,6 +12422,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_cond_adc_id, table: 'ArchivoCondicionAdicional', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color },
 																										kendogrid: $("#gridCondicionAdicional").data('kendoGrid'),
 																										success: function(response){
 
@@ -12604,7 +12820,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: 7},
+																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -12655,7 +12871,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: 7},
+																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -12737,7 +12953,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_inc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_inc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -12750,10 +12966,7 @@
 															},
 															filter: 'contains',
 															fillMode: 'flat',
-															rounded: 'large',
-															dataBound: function(e) {
-																console.log('dataBound');
-															}
+															rounded: 'large'
 														},
 														validation: {
 															optional: true,
@@ -12800,17 +13013,17 @@
 
 													uiModal.find("#gridProductos").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
+														{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 													];
 
 													uiModal.find("#gridDocumentos").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
+														{ field: "ven_arc_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 													];
 
 													uiModal.find("#gridCondicionAdicional").data('kendoGrid').dataSource._filter.filters = [
 														{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
+														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 													];
 
 													uiModal.find('.segment').removeClass('disabled');
@@ -12962,7 +13175,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: 7},
+																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -13011,7 +13224,7 @@
 																	onclick: function(e){
 
 																		modalRegistroArchivoVendedor(id);
-																		console.log('edit Vendedor');
+																		
 																	}
 																}
 															}
@@ -13026,8 +13239,10 @@
 														name: 'ven_arc_vendedor_ignore',
 														checkboxgroup: {
 															inputName: 'ven_arc_vendedor_ignore',
+															layout: "horizontal",
 															items: [
-																{ value: 1, label: 'Ocultar Vendedor' }
+																{ value: 1, label: 'Ocultar Vendedor' },
+																{ value: 2, label: 'Limpiar Campos Vendedor' }
 															],
 															change: function(e){
 
@@ -13035,17 +13250,52 @@
 
 																uiModal.dimmer('show');
 
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
-																}).done(function(jsn){
+																if(e.target[0].defaultValue == 1){
 
-																	uiModal.dimmer('hide');
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+																	}).done(function(jsn){
 
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+																		uiModal.dimmer('hide');
 
-																});
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
+
+																if(e.target[0].defaultValue == 2){
+
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ 
+																			ven_arc_id: id, 
+																			ven_arc_vendedor_nombre: null, 
+																			ven_arc_vendedor_tipo_identificacion: null,
+																			ven_arc_vendedor_numero_identificacion: null,
+																			ven_arc_vendedor_direccion: null,
+																			ven_arc_vendedor_telefono: null,
+																			ven_arc_vendedor_contacto: null,
+																			ven_arc_vendedor_correo: null,
+																			ven_arc_vendedor_segundo_contacto: null,
+																			ven_arc_vendedor_segundo_correo: null,
+																			ven_arc_vendedor_po_uc: null,
+																			ven_arc_vendedor_codigo_postal: null
+																		})}
+																	}).done(function(jsn){
+
+																		e.target[0].checked = false;
+
+																		uiModal.dimmer('hide');
+
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
 
 															}
 														}
@@ -13101,7 +13351,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: 7},
+																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -13150,7 +13400,7 @@
 																	onclick: function(e){
 
 																		modalRegistroArchivoComprador(id);
-																		console.log('editar Comprador');
+																		
 																	}
 
 																}
@@ -13167,9 +13417,10 @@
 														name: 'ven_arc_comprador_ignore',
 														checkboxgroup: {
 															inputName: 'ven_arc_comprador_ignore',
-															enabled: false,
+															layout: "horizontal",
 															items: [
-																{ value: 1, label: 'Ocultar Comprador' }
+																{ value: 1, label: 'Ocultar Comprador', enabled: false},
+																{ value: 2, label: 'Limpiar Campos Comprador' }
 															],
 															change: function(e){
 
@@ -13177,17 +13428,52 @@
 
 																uiModal.dimmer('show');
 
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_comprador_ignore: e.target[0].checked })}
-																}).done(function(jsn){
+																if(e.target[0].defaultValue == 1){
 
-																	uiModal.dimmer('hide');
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+																	}).done(function(jsn){
 
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+																		uiModal.dimmer('hide');
 
-																});
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
+
+																if(e.target[0].defaultValue == 2){
+
+																	$.ajax({
+																		method: 'post',
+																		url: '/ventas/wsg/procesos-venta/registro-datos',
+																		data: { table: 'Archivo', datos: JSON.stringify({ 
+																			ven_arc_id: id, 
+																			ven_arc_comprador_nombre: null, 
+																			ven_arc_comprador_tipo_identificacion: null,
+																			ven_arc_comprador_numero_identificacion: null,
+																			ven_arc_comprador_direccion: null,
+																			ven_arc_comprador_telefono: null,
+																			ven_arc_comprador_contacto: null,
+																			ven_arc_comprador_correo: null,
+																			ven_arc_comprador_segundo_contacto: null,
+																			ven_arc_comprador_segundo_correo: null,
+																			ven_arc_comprador_po_uc: null,
+																			ven_arc_comprador_codigo_postal: null
+																		})}
+																	}).done(function(jsn){
+
+																		e.target[0].checked = false;
+
+																		uiModal.dimmer('hide');
+
+																		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+																	});
+
+																}
 
 															}
 														}
@@ -13236,7 +13522,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_prod__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -13345,7 +13631,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
+															{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 														],
 														schema: {
 															model: {
@@ -13394,6 +13680,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -13401,6 +13688,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_prod__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{
 																						logic: 'or',
 																						filters: [
@@ -13447,6 +13735,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_prod_id, table: 'ArchivoProducto', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridProductos").data('kendoGrid'),
 																										success: function(response){
 
@@ -13617,7 +13906,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_dir__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_dir__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -13757,7 +14046,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_epq__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_epq__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -13994,7 +14283,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_det__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_det__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -14092,7 +14381,7 @@
 																			}
 																		},
 																		serverFiltering: true,
-																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: 7},
+																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																		pageSize: 20,
 																		schema: {
 																			model: {
@@ -14281,7 +14570,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_doc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -14352,7 +14641,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_arc_doc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 														],
 														pageSize: 50,
 														schema: {
@@ -14400,6 +14689,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -14407,6 +14697,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_doc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS")}} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -14437,6 +14728,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_doc_id, table: 'ArchivoDocumento', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridDocumentos").data('kendoGrid'),
 																										success: function(response){
 
@@ -14641,7 +14933,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -14711,7 +15003,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 														],
 														pageSize: 50,
 														schema: {
@@ -14759,6 +15051,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -14766,6 +15059,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_cond_adc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS")}} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -14796,6 +15090,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_arc_cond_adc_id, table: 'ArchivoCondicionAdicional', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridCondicionAdicional").data('kendoGrid'),
 																										success: function(response){
 
@@ -15006,3063 +15301,6 @@
 
 	}
 	
-	function modalRegistroArchivoNuevo(tipo, id){
-
-		let modalArchivo = modalRegistro({
-            modal: {
-				id: 'ModalArchivo',
-                title: {
-                    icon: 'file pdf',
-                    content: 'Registro Archivo'
-                },
-				blurring: true,
-				closable: true,
-				class: 'fullscreen',
-				classContent: 'scrolling',
-				allowMultiple: true,
-				styles: function(modal){
-
-					modal.css('height', '90%');
-					modal.find('.content').css('height', 'calc(100% - 75px)');
-					modal.find('.content').css('max-height', '100%');
-
-				},
-                content: [
-					{
-						type: 'segments',
-						class: 'horizontal equal width fitted basic',
-						id: 'segmentContentModal',
-						style: 'height: 100%; margin: unset;',
-						content: [
-							{
-								type: 'segment',
-								class: 'vertically fitted basic scrolling',
-								style: 'height: 100%; min-height: 100%;',
-								content: [
-									{
-										type: 'form',
-										id: 'formRegistroPrincipal',
-										class: 'ui segment',
-										fields: [
-											{
-												type: 'hidden',
-												name: 'ven_arc_id',
-												validation: {
-													optional: true,
-													rules: [
-														{ type: 'integer' }
-													]
-												}
-											},
-											{
-												type: 'radiogroup',
-												id: 'radioGroupTipoArchivo',
-												name: 'ven_arc_tipo',
-												label: 'Tipo Archivo',
-												radiogroup: {
-													items: [{ label: 'Contrato', value: 'Contrato' }, { label: 'Proforma', value: 'Proforma'}, { label: 'Contrato de Harina', value: 'Harina' }],
-													inputName: 'ven_arc_tipo',
-													layout: 'horizontal',
-													value: tipo,
-													enabled: (id) ? false: true,
-													change: function(e){
-
-														let uiModal = $("#ModalArchivo");
-
-														if(id){
-
-															uiModal.find('#formRegistroPrincipal').submit();
-
-															return;
-
-														}
-
-														let IdiomaArchivo = uiModal.find("#radioGroupIdioma").getKendoRadioGroup().value();
-
-														if(IdiomaArchivo){
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?tipo="+e.newValue+"&idioma=" + IdiomaArchivo);
-														}
-														
-													}
-												},
-												validation: {
-													rules: [
-														{ type: 'empty' }
-													]
-												}
-											},
-											{
-												type: 'fields',
-												count: 'two',
-												fields: [
-													{
-														type: 'date',
-														name: 'ven_arc_fecha_archivo',
-														id: 'dateFechaArchivo',
-														label: 'Fecha Archivo',
-														date: {
-															label: {
-																content: 'Fecha Archivo'
-															},
-															componentType: 'modern',
-															fillMode: 'outline',
-															format: 'dd/MM/yyyy',
-															dateInput: true,
-															autoFill: true,
-															value: new Date()
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' },
-																{
-																	type: 'regExp',
-																	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-																	prompt: 'Formato inválido (DD/MM/YYYY)'
-																}
-															]
-														}
-													},
-													{
-														type: 'radiogroup',
-														id: 'radioGroupIdioma',
-														name: 'ven_arc_idioma',
-														label: 'Idioma Archivo',
-														radiogroup: {
-															items: [{ label: "Español (ES)", value: 'Español' }, { label: "Ingles (EN)", value: 'Ingles'}],
-															inputName: 'ven_arc_idioma',
-															layout: 'horizontal',
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																if(id){
-
-																	uiModal.find('#formRegistroPrincipal').submit();
-
-																	return;
-
-																}
-
-																let TipoArchivo = uiModal.find("#radioGroupTipoArchivo").getKendoRadioGroup().value();
-
-																if(TipoArchivo){
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?tipo="+TipoArchivo+"&idioma=" + e.newValue);
-																}
-																
-															}
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-												]
-											},
-											{
-												type: 'divider',
-												class: 'horizontal mini',
-												title: 'Detalles'
-											},
-											{
-												type: 'fields',
-												count: 'two',
-												fields: [
-													{
-														type: 'textbox',
-														name: 'ven_arc_numero',
-														textbox: {
-															fillMode: 'outline',
-															label: {
-																content: 'Número de Archivo'
-															},
-															placeholder: 'Autogenerado',
-															readonly: true
-														},
-														validation: {
-															optional: true,
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-
-													},
-													{
-														type: 'textbox',
-														name: 'ven_arc_contenedor',
-														textbox: {
-															fillMode: 'outline',
-															label: {
-																content: 'Número de Contenedor'
-															},
-															placeholder: 'Número de Contenedor',
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' },
-																{ type: 'integer' }
-															]
-														}
-
-													}
-												]
-											},
-											{
-												type: 'fields',
-												count: 'two',
-												fields: [
-													{
-														type: 'select',
-														id: 'selectPuertoOrigen',
-														name: 'ven_arc_origen__ven_prt_id',
-														select: {
-															label: {
-																content : 'Puerto de Origen'
-															},
-															autoBind: false,
-															dataTextField: 'ven_prt_nombre_o',
-															dataValueField: 'ven_prt_id_o',
-															template: '#=  ven_prt_nombre_o #, #= ven_prt_pais_o #',
-															valueTemplate: '#=  ven_prt_nombre_o #, #= ven_prt_pais_o #',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'Puerto';
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_o", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_prt_id_o',
-																		fields: {
-																			ven_prt_nombre_o: { type: 'string' },
-																			ven_prt_pais_o : { type: 'string' }
-																		}
-																	}
-																}
-															},
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large'
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													},
-													{
-														type: 'select',
-														id: 'selectPuertoDescarga',
-														name: 'ven_arc_descarga__ven_prt_id',
-														select: {
-															label: {
-																content : 'Puerto de Descarga'
-															},
-															autoBind: false,
-															dataTextField: 'ven_prt_nombre_d',
-															dataValueField: 'ven_prt_id_d',
-															template: '#=  ven_prt_nombre_d #, #= ven_prt_pais_d #',
-															valueTemplate: '#=  ven_prt_nombre_d #, #= ven_prt_pais_d #',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'Puerto';
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_prt__edo_id_d", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_prt_id_d',
-																		fields: {
-																			ven_prt_nombre_d: { type: 'string' },
-																			ven_prt_pais_d: { type: 'string' }
-																		}
-																	}
-																}
-															},
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large'
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-
-												]
-											},
-											{
-												type: 'fields',
-												count: 'two',
-												fields: [
-													{
-														type: 'date',
-														name: 'ven_arc_fecha_envio',
-														id: 'dateFechaEnvio',
-														placeholder: 'Fecha Envío',
-														date: {
-															label: {
-																content: 'Última fecha de envío'
-															},
-															componentType: 'modern',
-															fillMode: 'outline',
-															format: 'dd/MM/yyyy',
-															dateInput: true,
-															autoFill: true
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' },
-																{
-																	type: 'regExp',
-																	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-																	prompt: 'Formato inválido (DD/MM/YYYY)'
-																}
-															]
-														}
-													},
-													{
-														type: 'select',
-														id: 'selectCondicionEmbarque',
-														name: 'ven_arc__ven_inc_id',
-														select: {
-															label: {
-																content : 'Condición de Embarque (INCOTERM)'
-															},
-															autoBind: false,
-															dataTextField: 'ven_inc_descripcion',
-															dataValueField: 'ven_inc_id',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'Incotermino';
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_inc__edo_id", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_inc_id',
-																		fields: {
-																			ven_inc_descripcion: { type: 'string' }
-																		}
-																	}
-																}
-															},
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large',
-															dataBound: function(e) {
-																console.log('dataBound');
-															}
-														},
-														validation: {
-															optional: true,
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-
-												]
-											}
-											
-										],
-										formValidation:{
-											closeModal: false,
-											clearFields: false,
-											ajax:{
-												url:'/ventas/wsg/procesos-venta/registro-datos',
-												data: { table: 'Archivo' },
-												success: function(jsn){
-
-													id = jsn.id;
-
-													let uiModal = $("#ModalArchivo");
-
-													uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-													uiModal.find('#formRegistroPrincipal').form('set values', {
-														ven_arc_id: jsn.id,
-														ven_arc_numero: jsn.numero
-													});
-
-													uiModal.find("#formInspeccion").form('set values', {
-														ven_arc_id: jsn.id
-													});
-
-													uiModal.find("#formCalidadPeso").form('set values', {
-														ven_arc_id: jsn.id
-													});
-
-													uiModal.find("#formDocumentoObservacion").form('set values', {
-														ven_arc_id: jsn.id
-													});
-
-													uiModal.find("#formPagoObservacion").form('set values', {
-														ven_arc_id: jsn.id
-													});
-
-													uiModal.find("#gridProductos").data('kendoGrid').dataSource._filter.filters = [
-														{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
-													];
-
-													uiModal.find("#gridDocumentos").data('kendoGrid').dataSource._filter.filters = [
-														{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
-													];
-
-													uiModal.find("#gridCondicionAdicional").data('kendoGrid').dataSource._filter.filters = [
-														{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
-													];
-
-													uiModal.find("#gridCondicionEspecial").data('kendoGrid').dataSource._filter.filters = [
-														{ field: "ven_arc_cond_esp__ven_arc_id", operator: "eq", value: jsn.id},
-														{ field: "ven_arc_cond_esp__edo_id", operator: "neq", value: 7},
-													];
-
-													let uiTipoArchivo = uiModal.find("#radioGroupTipoArchivo").getKendoRadioGroup();
-
-													uiTipoArchivo.enable(false);
-
-													if(uiTipoArchivo.value() == 'Contrato'){
-
-														uiModal.find("#ven_arc_direccion_recojo_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_empaque_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_calidad_peso_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_documento_observacion_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_titulo_ignore").getKendoCheckBoxGroup().value([1]);
-
-													}
-
-													if(uiTipoArchivo.value() == 'Proforma'){
-
-														uiModal.find("#ven_arc_vendedor_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_direccion_recojo_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_empaque_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_calidad_peso_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_documento_observacion_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_inspeccion_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_condicion_especial_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_titulo_ignore").getKendoCheckBoxGroup().value([1]);
-
-													}
-
-													if(uiTipoArchivo.value() == 'Harina'){
-
-														uiModal.find("#ven_arc_inspeccion_ignore").getKendoCheckBoxGroup().value([1]);
-														uiModal.find("#ven_arc_condicion_especial_ignore").getKendoCheckBoxGroup().value([1]);
-
-													}
-
-													uiModal.find('.segment').removeClass('disabled');
-
-													$("#Listado"+uiTipoArchivo.value()).data("kendoGrid").dataSource.read();
-
-												}
-											}
-										}
-									},
-									{
-										type: 'segment', //Titulo
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'divider',
-														class: 'horizontal mini',
-														title: 'Titulo (Contrato de Harina)',
-														icon: 'indent'
-													},
-													{
-														type: 'radiogroup',
-														id: 'radioGroupTitulo',
-														name: 'ven_arc_titulo',
-														label: 'Titulo Archivo (Contrato Harina)',
-														radiogroup: {
-															items: [{ label: "Fish Meal", value: 'Fish' }, { label: "Squid Meal", value: 'Squid'}],
-															inputName: 'ven_arc_titulo',
-															layout: 'horizontal',
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_titulo: e.newValue })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'checkboxgroup',
-														name: 'ven_arc_titulo_ignore',
-														checkboxgroup: {
-															inputName: 'ven_arc_titulo_ignore',
-															items: [
-																{ value: 1, label: 'Ocultar Titulo (Contrato de Harina)' }
-															],
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																let datos = { ven_arc_id: id,  ven_arc_titulo_ignore: e.target[0].checked };
-
-																if(e.target[0].checked == true){
-
-																	datos.ven_arc_titulo = 'Error';
-
-																}
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify(datos)}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	if(e.target[0].checked == true){
-
-																		uiModal.find("#radioGroupTitulo").getKendoRadioGroup().value(null);
-
-																	}
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													}
-												]
-												
-											}
-										]
-									},
-									{
-										type: 'segment', //Vendedor
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'divider',
-														class: 'horizontal mini',
-														title: 'Vendedor',
-														icon: 'user'
-													},
-													{
-														type: 'fields',
-														count: 'two',
-														fields: [
-															{
-																type: 'select',
-																id: 'selectVendedor',
-																name: 'ven_arc_vendedor__ven_emp_id',
-																field: {
-																	wide: 'fourteen'
-																},
-																select: {
-																	autoBind: false,
-																	label: false,
-																	dataTextField: 'ven_emp_nombre_v',
-																	dataValueField: 'ven_emp_id_v',
-																	dataSource: {
-																		transport: {
-																			read: {
-																				url: '/ventas/wsg/procesos-venta/listado-datos'
-																			},
-																			parameterMap: function(options){
-																				let params = JSON.stringify($.makeArray(options));
-																				
-																				options = {};
-																				options.params = params;
-																				options.table = 'Empresa';
-																				
-																				return options;
-																			}
-																		},
-																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_v", operator: "neq", value: 7},
-																		pageSize: 20,
-																		schema: {
-																			model: {
-																				id: 'ven_emp_id_v',
-																				fields: {
-																					ven_emp_nombre_v: { type: 'string' }
-																				}
-																			}
-																		}
-																	},
-																	filter: 'contains',
-																	fillMode: 'flat',
-																	rounded: 'large',
-																	change: function(e){
-
-																		let uiModal = $("#ModalArchivo")
-
-																		uiModal.dimmer('show');
-
-																		let value = (this.value()) ? this.value() : null;
-
-																		$.ajax({
-																			method: 'post',
-																			url: '/ventas/wsg/procesos-venta/registro-datos',
-																			data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor__ven_emp_id: value })}
-																		}).done(function(jsn){
-
-																			uiModal.dimmer('hide');
-
-																			uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																		});
-																		
-																	}
-																}
-															},
-															{
-																type: 'button',
-																icon: 'edit',
-																class: 'teal',
-																id: 'btnEditarVendedor',
-																field: {
-																	wide: 'two'
-																},
-																button: {
-																	onclick: function(e){
-
-																		modalRegistroArchivoVendedor(id);
-																		console.log('edit Vendedor');
-																	}
-																}
-															}
-
-														]
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'checkboxgroup',
-														name: 'ven_arc_vendedor_ignore',
-														checkboxgroup: {
-															inputName: 'ven_arc_vendedor_ignore',
-															items: [
-																{ value: 1, label: 'Ocultar Vendedor' }
-															],
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													}
-												]
-												
-											}
-										]
-									},
-									{
-										type: 'segment', // Comprador
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'divider',
-														class: 'horizontal tiny',
-														title: 'Comprador',
-														icon: 'user'
-													},
-													{
-														type: 'fields',
-														count: 'two',
-														fields: [
-															{
-																type: 'select',
-																id: 'selectComprador',
-																name: 'ven_arc_comprador__ven_emp_id',
-																field: {
-																	wide: 'fourteen'
-																},
-																select: {
-																	autoBind: false,
-																	label:false,
-																	dataTextField: 'ven_emp_nombre_c',
-																	dataValueField: 'ven_emp_id_c',
-																	dataSource: {
-																		transport: {
-																			read: {
-																				url: '/ventas/wsg/procesos-venta/listado-datos'
-																			},
-																			parameterMap: function(options){
-																				let params = JSON.stringify($.makeArray(options));
-																				
-																				options = {};
-																				options.params = params;
-																				options.table = 'Empresa';
-																				
-																				return options;
-																			}
-																		},
-																		serverFiltering: true,
-																		filter: { field: "ven_emp__edo_id_c", operator: "neq", value: 7},
-																		pageSize: 20,
-																		schema: {
-																			model: {
-																				id: 'ven_emp_id_c',
-																				fields: {
-																					ven_emp_nombre_c: { type: 'string' }
-																				}
-																			}
-																		}
-																	},
-																	filter: 'contains',
-																	fillMode: 'flat',
-																	rounded: 'large',
-																	change: function(e){
-
-																		let uiModal = $("#ModalArchivo");
-
-																		uiModal.dimmer('show');
-
-																		let value = (this.value()) ? this.value() : null;
-
-																		$.ajax({
-																			method: 'post',
-																			url: '/ventas/wsg/procesos-venta/registro-datos',
-																			data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_comprador__ven_emp_id: value })}
-																		}).done(function(jsn){
-
-																			uiModal.dimmer('hide');
-
-																			uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																		});
-																		
-																	}
-																}
-															},
-															{
-																type: 'button',
-																id: 'btnEditarComprador',
-																class: 'teal',
-																icon: 'edit',
-																field: {
-																	wide: 'two'
-																},
-																button: {
-																	onclick: function(e){
-
-																		modalRegistroArchivoComprador(id);
-																		console.log('editar Comprador');
-																	}
-
-																}
-
-															}
-															
-														]
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'checkboxgroup',
-														name: 'ven_arc_comprador_ignore',
-														checkboxgroup: {
-															inputName: 'ven_arc_comprador_ignore',
-															enabled: false,
-															items: [
-																{ value: 1, label: 'Ocultar Comprador' }
-															],
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_comprador_ignore: e.target[0].checked })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													}
-												]
-											}
-										]
-									},
-									{
-										type: 'segment', // productos
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Productos',
-												icon: 'dolly flatbed'
-											},
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'select',
-														id: 'selectProducto',
-														name: 'ven_arc_prod__ven_prod_id',
-														select: {
-															autoBind: false,
-															label:false,
-															dataTextField: 'ven_prod_titulo',
-															dataValueField: 'ven_prod_id',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'Producto';
-																		options.joins =  JSON.stringify({ articulo: true });
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_prod__edo_id", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_prod_id',
-																		fields: {
-																			ven_prod_titulo: { type: 'string' },
-																			art_codigo: { type: 'string' },
-																			ven_prod_talla: { type: 'string' }
-																		}
-																	}
-																}
-															},
-															//template: "<b>#= art_codigo#</b> - #= ven_prod_titulo #",
-															template: '<strong>#= art_codigo #</strong>: <span>#= ven_prod_titulo # # if(ven_prod_talla){ # - #= ven_prod_talla # # } #</span>',
-															//valueTemplate: "<b>#= art_codigo#</b> - #= ven_prod_titulo #",
-															valueTemplate: '<strong>#= art_codigo #</strong>: <span>#= ven_prod_titulo # # if(ven_prod_talla){ # - #= ven_prod_talla # # } #</span>',
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large',
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-																let thisSelect = this;
-
-																uiModal.dimmer('show');
-
-																let value = (thisSelect.value()) ? thisSelect.value() : null;
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'ArchivoProducto', datos: JSON.stringify({ ven_arc_prod__ven_arc_id: id, ven_arc_prod__ven_prod_id: value })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.archivo);
-																	uiModal.find("#gridProductos").data("kendoGrid").dataSource.read();
-
-																	thisSelect.value(-1);
-
-																});
-																
-															}
-														}
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'checkboxgroup',
-														name: 'ven_arc_monto_aprox_ignore',
-														checkboxgroup: {
-															inputName: 'ven_arc_monto_aprox_ignore',
-															items: [
-																{ value: 1, label: 'Ocultar Monto Aprox.' }
-															],
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_monto_aprox_ignore: e.target[0].checked })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													}
-												]
-											},
-											{
-												type: 'divider'
-											},
-											{
-												type: 'grid',
-												id: 'gridProductos',
-												grid: {
-													autoBind: (id) ? true : false,
-													height: 400,
-													dataSource: {
-														transport: {
-															read: {
-																url: '/ventas/wsg/procesos-venta/listado-datos'
-															},
-															parameterMap: function(options){
-																let params = JSON.stringify($.makeArray(options));
-																
-																options = {};
-																options.params = params;
-																options.table = 'ArchivoProducto';
-																options.joins =  JSON.stringify({ producto: true});
-																
-																return options;
-															}
-														},
-														serverFiltering: true,
-														filter: [
-															{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7},
-														],
-														schema: {
-															model: {
-																id: 'ven_arc_prod_id',
-																fields: {
-																	archivo: { type: 'number'}
-																}
-															}
-														}
-													},
-													columns: [
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid grey top attached label" style="height: 100%;"></div>',
-															headerAttributes: { style: "text-align: center;"},
-															sticky: true, stickable: true,
-															columns: [
-																{
-																	field: "", title: "", width: 50, attributes:{ style: "text-align: center; position: relative; padding: unset;"}, headerAttributes: { style: "text-align: center;" },
-																	headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;"><i class="cogs icon"></i></div>',
-																	hidden: false, sortable: false, filterable: false, columnMenu: false,
-																	command: [{
-																		name: 'details',
-																		template: '<a class="ui icon large label k-grid-details"><i class="cog icon"></i></a>',
-																		click: function(e) {
-																			e.preventDefault();
-
-																			let target = $(e.currentTarget);
-																			
-																			target.removeClass('k-grid-details');
-																			target.find('i').addClass('loading');
-
-																			const row = target.closest("tr");
-																			const dataItem = this.dataItem(row);
-
-																			let acciones = new kendo.data.DataSource({
-																				transport: {
-																					read: {
-																						url: '/ventas/wsg/procesos-venta/listado-datos', // URL para obtener los datos
-																						dataType: "jsonp", // Tipo de datos esperado
-																						type: 'post' // Método HTTP para la solicitud
-																					},
-																					parameterMap: function(options){
-																						let params = JSON.stringify($.makeArray(options));
-																								
-																						options = {};
-																						options.params = params;
-																						options.table = 'FlujoAccion';
-																						
-																						return options;
-																					}
-																				},
-																				serverFiltering: true,
-																				filter: [
-																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_prod__edo_id},
-																					{
-																						logic: 'or',
-																						filters: [
-																							{ field: "accion", operator: "contains", value: 2},
-																							{ field: "accion", operator: "contains", value: 3},
-
-																						]
-
-																					}
-																				],
-																				schema: {
-																					data: 'data', // Datos del ListView
-																					total: 'count', // Total de registros
-																				}
-																			});
-
-																			acciones.fetch( async function(){
-
-																				let items = this.data();
-
-																				let actions = [
-																					{ template: '<span class="k-fab-item-text">Unir Arriba</span> <a class="ui '+ ( (dataItem.ven_arc_prod_unir == 1) ? 'purple' : 'grey') +' icon label"><i class="arrow up icon"></i></a>', click: function(){ UnirProductos(dataItem.ven_arc_prod_id, 1); } },
-																					{ template: '<span class="k-fab-item-text">Sin Unir</span> <a class="ui '+ ( (dataItem.ven_arc_prod_unir == 0) ? 'purple' : 'grey') +' icon label"><i class="arrows alternate horizontal icon"></i></i></a>', click: function(){ UnirProductos(dataItem.ven_arc_prod_id, 0); } },
-																					{ template: '<span class="k-fab-item-text">Unir Abajo</span> <a class="ui '+ ( (dataItem.ven_arc_prod_unir == 2) ? 'purple' : 'grey') +' icon label"><i class="arrow down icon"></i></i></a>', click: function(){ UnirProductos(dataItem.ven_arc_prod_id, 2); } }
-																				];
-
-																				await new Promise( resolve => {
-
-																					if(items.length === 0){
-
-																						resolve();
-
-																					}
-
-																					$.each(items, function(index, element){
-
-																						switch(element.flu_acc__acc_id){
-																							case '1':
-																							case '2':
-																								actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){ modalRegistroArchivoProducto(dataItem.ven_arc_prod_id) } });
-																								break;
-																							default:
-																								actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){
-																									
-																									modalActualizarEstado({
-																										data: { id: dataItem.ven_arc_prod_id, table: 'ArchivoProducto', estado: element.flu_acc_sig__edo_id},
-																										kendogrid: $("#gridProductos").data('kendoGrid'),
-																										success: function(response){
-
-																											let uiModal = $("#ModalArchivo");
-
-																											uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + id);
-																										}
-																										}) 
-																									} 
-																								});
-																								break;
-
-																						}
-
-																					});			
-
-																					resolve();
-
-																				});
-
-																				target.find('i').removeClass('loading');
-
-																				kendoFloatingActionButton({
-																					input: target.addClass('green'),
-																					floatingActionButton: {
-																						alignOffset: {
-																							y: 'calc(50% - 16px)'
-																						},
-																						size: 'small',
-																						positionMode: 'absolute',
-																						align: 'top center',
-																						items: actions
-																					}
-																				});
-
-																			});
-
-																			function UnirProductos(id, value){
-
-																				let uiModal = $("#ModalArchivo");
-
-																				uiModal.dimmer('show');
-
-																				$.ajax({
-																					method: 'post',
-																					url: '/ventas/wsg/procesos-venta/registro-datos/',
-																					data: { table: 'ArchivoProducto', datos: JSON.stringify({ ven_arc_prod_id: id, ven_arc_prod_unir: value })}
-																				}).done(function(jsn){
-
-																					uiModal.dimmer('hide');
-
-																					uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.archivo);
-
-																					uiModal.find("#gridProductos").data("kendoGrid").dataSource.read();
-
-																				});
-																			}
-
-																		}
-																	}]
-																}
-															]
-														},
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Productos Agregados</div>',
-															headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-															columns: [
-																{
-																	field: "", title: 'Producto', width: 200, attributes:{ style: "text-align: center;" },
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Producto</div>',
-																	template: function(dataItem) {
-																		
-																		let titulo = dataItem.ven_arc_prod_titulo || dataItem.ven_prod_titulo || '';
-																		let nombre = dataItem.ven_arc_prod_nombre || dataItem.ven_prod_nombre || '';
-																		return titulo + '<br>' + nombre;
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																},
-																{
-																	field: "", title: 'Precio', width: 100, attributes:{ style: "text-align: center;" },
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Precio</div>',
-																	template: function(dataItem) {
-																		let unidad = dataItem.ven_arc_prod_unidad_precio || '';
-																		let precio = dataItem.ven_arc_prod_precio || 0;
-
-																		return unidad + '<br>' + precio;
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																},
-																{
-																	field: "", title: 'Cantidad', width: 100, attributes:{ style: "text-align: center;" },
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Cantidad</div>',
-																	template: function(dataItem){
-																		let unidad = dataItem.ven_arc_prod_unidad_cantidad || '';
-																		let cantidad = dataItem.ven_arc_prod_cantidad || 0;
-																		let detalle = dataItem.ven_arc_prod_detalle_cantidad || '';
-
-																		return unidad + '<br>' + cantidad + '<br>' + detalle;
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																},
-																{
-																	field: "ven_arc_prod_monto", title: 'Monto', width: 100, attributes:{ style: "text-align: center;" },
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Monto</div>',
-																	template: function(dataItem){
-																		let unidad = dataItem.ven_arc_prod_unidad_monto || '';
-																		let monto = dataItem.ven_arc_prod_monto || 0;
-
-																		return unidad + '<br>' + monto;
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																}
-															]
-															
-														}
-													],
-													scrollable: {
-														endless :true
-													}
-												}
-											},
-										]
-									},
-									{
-										type: 'segment', // dirección
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'divider',
-														class: 'horizontal tiny',
-														title: 'Dirección Recojo',
-														icon: 'location arrow'
-													},
-													{
-														type: 'fields',
-														count: 'two',
-														fields: [
-															{
-																type: 'select',
-																id: 'selectDireccion',
-																name: 'ven_arc__ven_dir_id',
-																field: {
-																	wide: 'fourteen'
-																},
-																select: {
-																	autoBind: false,
-																	label:false,
-																	dataTextField: 'ven_dir_descripcion',
-																	dataValueField: 'ven_dir_id',
-																	dataSource: {
-																		transport: {
-																			read: {
-																				url: '/ventas/wsg/procesos-venta/listado-datos'
-																			},
-																			parameterMap: function(options){
-																				let params = JSON.stringify($.makeArray(options));
-																				
-																				options = {};
-																				options.params = params;
-																				options.table = 'Direccion';
-																				
-																				return options;
-																			}
-																		},
-																		serverFiltering: true,
-																		filter: { field: "ven_dir__edo_id", operator: "neq", value: 7},
-																		pageSize: 20,
-																		schema: {
-																			model: {
-																				id: 'ven_dir_id',
-																				fields: {
-																					ven_dir_descripcion: { type: 'string' }
-																				}
-																			}
-																		}
-																	},
-																	filter: 'contains',
-																	fillMode: 'flat',
-																	rounded: 'large',
-																	change: function(e){
-
-																		let uiModal = $("#ModalArchivo");
-
-																		uiModal.dimmer('show');
-
-																		let value = (this.value()) ? this.value() : null;
-
-																		$.ajax({
-																			method: 'post',
-																			url: '/ventas/wsg/procesos-venta/registro-datos',
-																			data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc__ven_dir_id: value })}
-																		}).done(function(jsn){
-
-																			uiModal.dimmer('hide');
-
-																			uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																		});
-																		
-																	}
-																}
-															},
-															{
-																type: 'button',
-																id: 'btnEditarDireccion',
-																class: 'teal',
-																icon: 'edit',
-																field: {
-																	wide: 'two'
-																},
-																button: {
-																	onclick: function(e){
-
-																		modalRegistroArchivoDireccion(id);
-
-																	}
-
-																}
-
-															}
-															
-														]
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'checkboxgroup',
-														name: 'ven_arc_direccion_recojo_ignore',
-														checkboxgroup: {
-															inputName: 'ven_arc_direccion_recojo_ignore',
-															items: [
-																{ value: 1, label: 'Ocultar Dirección Recojo' }
-															],
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_direccion_recojo_ignore: e.target[0].checked })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													}
-												]
-											}
-										]
-									},
-									{
-										type: 'segment', // empaque
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'divider',
-														class: 'horizontal tiny',
-														title: 'Empaque',
-														icon: 'truck packing'
-													},
-													{
-														type: 'fields',
-														count: 'two',
-														fields: [
-															{
-																type: 'select',
-																id: 'selectEmpaque',
-																name: 'ven_arc__ven_epq_id',
-																field: {
-																	wide: 'fourteen'
-																},
-																select: {
-																	autoBind: false,
-																	label:false,
-																	dataTextField: 'ven_epq_descripcion',
-																	dataValueField: 'ven_epq_id',
-																	dataSource: {
-																		transport: {
-																			read: {
-																				url: '/ventas/wsg/procesos-venta/listado-datos'
-																			},
-																			parameterMap: function(options){
-																				let params = JSON.stringify($.makeArray(options));
-																				
-																				options = {};
-																				options.params = params;
-																				options.table = 'Empaque';
-																				
-																				return options;
-																			}
-																		},
-																		serverFiltering: true,
-																		filter: { field: "ven_epq__edo_id", operator: "neq", value: 7},
-																		pageSize: 20,
-																		schema: {
-																			model: {
-																				id: 'ven_epq_id',
-																				fields: {
-																					ven_epq_descripcion: { type: 'string' }
-																				}
-																			}
-																		}
-																	},
-																	filter: 'contains',
-																	fillMode: 'flat',
-																	rounded: 'large',
-																	change: function(e){
-
-																		let uiModal = $("#ModalArchivo");
-
-																		uiModal.dimmer('show');
-
-																		let value = (this.value()) ? this.value() : null;
-
-																		$.ajax({
-																			method: 'post',
-																			url: '/ventas/wsg/procesos-venta/registro-datos',
-																			data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc__ven_epq_id: value })}
-																		}).done(function(jsn){
-
-																			uiModal.dimmer('hide');
-
-																			uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																		});
-																		
-																	}
-																}
-															},
-															{
-																type: 'button',
-																id: 'btnEditarEmpaque',
-																class: 'teal',
-																icon: 'edit',
-																field: {
-																	wide: 'two'
-																},
-																button: {
-																	onclick: function(e){
-
-																		modalRegistroArchivoEmpaque(id);
-																		
-																	}
-
-																}
-
-															}
-															
-														]
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'checkboxgroup',
-														name: 'ven_arc_empaque_ignore',
-														checkboxgroup: {
-															inputName: 'ven_arc_empaque_ignore',
-															items: [
-																{ value: 1, label: 'Ocultar Empaque' }
-															],
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-
-																uiModal.dimmer('show');
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_empaque_ignore: e.target[0].checked })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																});
-
-															}
-														}
-													}
-												]
-											}
-										]
-									},
-									{
-										type: 'segment', // calidad y peso
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Calidad y Peso',
-												icon: 'balance scale'
-											},
-											{
-												type: 'checkboxgroup',
-												name: 'ven_arc_calidad_peso_ignore',
-												checkboxgroup: {
-													inputName: 'ven_arc_calidad_peso_ignore',
-													items: [
-														{ value: 1, label: 'Ocultar Calidad y Peso' }
-													],
-													change: function(e){
-
-														let uiModal = $("#ModalArchivo");
-
-														uiModal.dimmer('show');
-
-														$.ajax({
-															method: 'post',
-															url: '/ventas/wsg/procesos-venta/registro-datos',
-															data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_calidad_peso_ignore: e.target[0].checked })}
-														}).done(function(jsn){
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														});
-
-													}
-												}
-											},
-											{
-												type: 'divider',
-											},
-											{
-												type: 'form',
-												id: 'formCalidadPeso',
-												fields: [
-													{
-														type: 'hidden',
-														name: 'ven_arc_id',
-														validation: {
-															rules: [
-																{ type: 'integer' }
-															]
-														}
-													},
-													{
-														type: 'textarea',
-														id: 'textareaCalidadPeso',
-														name: 'ven_arc_calidad_peso',
-														textarea: {
-															placeholder: 'Texto aqui',
-															rows: 5,
-															fillMode: 'outline',
-															label: {
-																content: 'Calidad y Peso - Descripción'
-															}
-														},
-														validation: {
-															optional: true,
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-												],
-												formValidation:{
-													closeModal: false,
-													clearFields: false,
-													ajax:{
-														url:'/ventas/wsg/procesos-venta/registro-datos',
-														data: { table: 'Archivo' },
-														success: function(jsn){
-
-															let uiModal = $("#ModalArchivo");
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														}
-													}
-												}
-											}
-										]
-									},
-									{
-										type: 'segment', // cuenta
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Condiciones de Pago',
-												icon: 'money check'
-											},
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'fields',
-														count: 'two',
-														fields: [
-															{
-																type: 'select',
-																id: 'selectDetalle',
-																name: 'ven_arc__ven_det_id',
-																field: {
-																	wide: 'fourteen'
-																},
-																select: {
-																	autoBind: false,
-																	label:{
-																		content: 'Detalle'
-																	},
-																	dataTextField: 'ven_det_descripcion',
-																	dataValueField: 'ven_det_id',
-																	dataSource: {
-																		transport: {
-																			read: {
-																				url: '/ventas/wsg/procesos-venta/listado-datos'
-																			},
-																			parameterMap: function(options){
-																				let params = JSON.stringify($.makeArray(options));
-																				
-																				options = {};
-																				options.params = params;
-																				options.table = 'Detalle';
-																				
-																				return options;
-																			}
-																		},
-																		serverFiltering: true,
-																		filter: { field: "ven_det__edo_id", operator: "neq", value: 7},
-																		pageSize: 20,
-																		schema: {
-																			model: {
-																				id: 'ven_det_id',
-																				fields: {
-																					ven_det_descripcion: { type: 'string' }
-																				}
-																			}
-																		}
-																	},
-																	filter: 'contains',
-																	fillMode: 'flat',
-																	rounded: 'large',
-																	change: function(e){
-
-																		let uiModal = $("#ModalArchivo");
-																		let thisSelect = this;
-
-																		uiModal.dimmer('show');
-
-																		let value = (thisSelect.value()) ? thisSelect.value() : null;
-
-																		$.ajax({
-																			method: 'post',
-																			url: '/ventas/wsg/procesos-venta/registro-datos',
-																			data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc__ven_det_id: value })}
-																		}).done(function(jsn){
-
-																			uiModal.dimmer('hide');
-
-																			uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																		});
-																		
-																	}
-																}
-															},
-															{
-																type: 'button',
-																id: 'btnEditarDetalle',
-																class: 'teal',
-																label: true,
-																icon: 'edit',
-																field: {
-																	wide: 'two'
-																},
-																button: {
-																	onclick: function(e){
-
-																		modalRegistroArchivoDetalle(id);
-
-																	}
-
-																}
-																
-															}
-
-														]
-													},
-													{
-														type: 'divider'
-													},
-													{
-														type: 'fields',
-														count: 'two',
-														fields: [
-															{
-																type: 'select',
-																id: 'selectCuenta',
-																name: 'ven_arc__ven_cuent_id',
-																field: {
-																	wide: 'fourteen'
-																},
-																select: {
-																	autoBind: false,
-																	label:{
-																		content: 'Cuenta'
-																	},
-																	enable: (id) ? true : false,
-																	dataTextField: 'ven_cuent_banco_nombre',
-																	dataValueField: 'ven_cuent_id',
-																	dataSource: {
-																		transport: {
-																			read: {
-																				url: '/ventas/wsg/procesos-venta/listado-datos'
-																			},
-																			parameterMap: function(options){
-																				let params = JSON.stringify($.makeArray(options));
-																				
-																				options = {};
-																				options.params = params;
-																				options.table = 'Cuenta';
-																				
-																				return options;
-																			}
-																		},
-																		serverFiltering: true,
-																		filter: { field: "ven_cuent__edo_id", operator: "neq", value: 7},
-																		pageSize: 20,
-																		schema: {
-																			model: {
-																				id: 'ven_cuent_id',
-																				fields: {
-																					ven_cuent_banco_nombre: { type: 'string' }
-																				}
-																			}
-																		}
-																	},
-																	filter: 'contains',
-																	fillMode: 'flat',
-																	rounded: 'large',
-																	change: function(e){
-
-																		let uiModal = $("#ModalArchivo");
-																		let thisSelect = this;
-
-																		uiModal.dimmer('show');
-
-																		let value = (thisSelect.value()) ? thisSelect.value() : null;
-
-																		$.ajax({
-																			method: 'post',
-																			url: '/ventas/wsg/procesos-venta/registro-datos',
-																			data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc__ven_cuent_id: value })}
-																		}).done(function(jsn){
-
-																			uiModal.dimmer('hide');
-
-																			uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-																		});
-																		
-																	}
-																}
-															},
-															{
-																type: 'button',
-																id: 'btnEditarCuenta',
-																class: 'teal',
-																icon: 'edit',
-																label: true,
-																field: {
-																	wide: 'two'
-																},
-																button: {
-																	onclick: function(e){
-
-																		modalRegistroArchivoCuenta(id);
-
-																	}
-																}
-															}
-
-														]
-													}
-												]
-											},
-											{
-												type: 'divider',
-												class: 'horizontal mini',
-												title: 'Observación'
-											},
-											{
-												type: 'checkboxgroup',
-												name: 'ven_arc_pago_observacion_ignore',
-												checkboxgroup: {
-													inputName: 'ven_arc_pago_observacion_ignore',
-													items: [
-														{ value: 1, label: 'Ocultar Observación' }
-													],
-													change: function(e){
-
-														let uiModal = $("#ModalArchivo");
-
-														uiModal.dimmer('show');
-
-														$.ajax({
-															method: 'post',
-															url: '/ventas/wsg/procesos-venta/registro-datos',
-															data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_pago_observacion_ignore: e.target[0].checked })}
-														}).done(function(jsn){
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														});
-
-													}
-												}
-											},
-											{
-												type: 'divider',
-											},
-											{
-												type: 'form',
-												id: 'formPagoObservacion',
-												fields: [
-													{
-														type: 'hidden',
-														name: 'ven_arc_id',
-														validation: {
-															rules: [
-																{ type: 'integer' }
-															]
-														}
-													},
-													{
-														type: 'textarea',
-														id: 'textareaPagoObservacion',
-														name: 'ven_arc_pago_observacion',
-														textarea: {
-															placeholder: 'Texto aqui',
-															rows: 3,
-															fillMode: 'outline',
-															label: {
-																content: 'Observación'
-															}
-														},
-														validation: {
-															optional: true,
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-												],
-												formValidation:{
-													closeModal: false,
-													clearFields: false,
-													ajax:{
-														url:'/ventas/wsg/procesos-venta/registro-datos',
-														data: { table: 'Archivo' },
-														success: function(jsn){
-
-															let uiModal = $("#ModalArchivo");
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														}
-													}
-												}
-											}
-										]
-									},
-									{
-										type: 'segment', // documentos
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Documentos',
-												icon: 'file alternate outline'
-											},
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'select',
-														id: 'selectDocumentos',
-														name: 'ven_arc_doc_id',
-														select: {
-															autoBind: false,
-															label: false,
-															dataTextField: 'ven_doc_descripcion',
-															dataValueField: 'ven_doc_id',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'Documento';
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_doc__edo_id", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_doc_id',
-																		fields: {
-																			ven_doc_descripcion: { type: 'string' }
-																		}
-																	}
-																}
-															},
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large',
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-																let thisSelect = this;
-
-																uiModal.dimmer('show');
-
-																let value = (thisSelect.value()) ? thisSelect.value() : null;
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'ArchivoDocumento', datos: JSON.stringify({ ven_arc_doc__ven_arc_id: id, ven_arc_doc__ven_doc_id: value })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.archivo);
-																	uiModal.find("#gridDocumentos").data("kendoGrid").dataSource.read();
-
-																	thisSelect.value(-1);
-
-																});
-																
-															}
-														}
-													}
-												]
-											},
-											{
-												type: 'divider'
-											},
-											{
-												type: 'grid',
-												id: 'gridDocumentos',
-												grid: {
-													autoBind: (id) ? true : false,
-													height: 400,
-													dataSource: {
-														transport: {
-															read: {
-																url: '/ventas/wsg/procesos-venta/listado-datos'
-															},
-															parameterMap: function(options){
-																let params = JSON.stringify($.makeArray(options));
-																
-																options = {};
-																options.params = params;
-																options.table = 'ArchivoDocumento';
-																options.joins = JSON.stringify({ documento: true });
-																
-																return options;
-															}
-														},
-														serverFiltering: true,
-														filter: [
-															{ field: "ven_arc_doc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_doc__edo_id", operator: "neq", value: 7}
-														],
-														pageSize: 50,
-														schema: {
-															model: {
-																id: 'ven_arc_doc_id',
-																fields: {}
-															}
-														}
-													},
-													columns: [
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid grey top attached label" style="height: 100%;"></div>',
-															headerAttributes: { style: "text-align: center;"},
-															sticky: true, stickable: true,
-															columns: [
-																{
-																	field: "", title: "", width: 50, attributes:{ style: "text-align: center; position: relative; padding: unset;"}, headerAttributes: { style: "text-align: center;" },
-																	headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;"><i class="cogs icon"></i></div>',
-																	hidden: false, sortable: false, filterable: false, columnMenu: false,
-																	command: [{
-																		name: 'details',
-																		template: '<a class="ui icon large label k-grid-details"><i class="cog icon"></i></a>',
-																		click: function(e) {
-																			e.preventDefault();
-
-																			let target = $(e.currentTarget);
-																			
-																			target.removeClass('k-grid-details');
-																			target.find('i').addClass('loading');
-
-																			const row = target.closest("tr");
-																			const dataItem = this.dataItem(row);
-
-																			let acciones = new kendo.data.DataSource({
-																				transport: {
-																					read: {
-																						url: '/ventas/wsg/procesos-venta/listado-datos', // URL para obtener los datos
-																						dataType: "jsonp", // Tipo de datos esperado
-																						type: 'post' // Método HTTP para la solicitud
-																					},
-																					parameterMap: function(options){
-																						let params = JSON.stringify($.makeArray(options));
-																								
-																						options = {};
-																						options.params = params;
-																						options.table = 'FlujoAccion';
-																						
-																						return options;
-																					}
-																				},
-																				serverFiltering: true,
-																				filter: [
-																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_doc__edo_id},
-																					{ field: "accion", operator: "contains", value: 3}
-																				],
-																				schema: {
-																					data: 'data', // Datos del ListView
-																					total: 'count', // Total de registros
-																				}
-																			});
-
-																			acciones.fetch( async function(){
-
-																				let items = this.data();
-
-																				let actions = [];
-
-																				await new Promise( resolve => {
-
-																					if(items.length === 0){
-
-																						resolve();
-
-																					}
-
-																					$.each(items, function(index, element){
-
-																						switch(element.flu_acc__acc_id){
-																							default:
-																								actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){
-																									
-																									modalActualizarEstado({
-																										data: { id: dataItem.ven_arc_doc_id, table: 'ArchivoDocumento', estado: element.flu_acc_sig__edo_id},
-																										kendogrid: $("#gridDocumentos").data('kendoGrid'),
-																										success: function(response){
-
-																											let uiModal = $("#ModalArchivo");
-
-																											uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + id);
-																										}
-																										}) 
-																									} 
-																								});
-																								break;
-
-																						}
-
-																					});			
-
-																					resolve();
-
-																				});
-
-																				target.find('i').removeClass('loading');
-
-																				kendoFloatingActionButton({
-																					input: target.addClass('green'),
-																					floatingActionButton: {
-																						alignOffset: {
-																							y: 'calc(50% - 16px)'
-																						},
-																						size: 'small',
-																						positionMode: 'absolute',
-																						align: 'top center',
-																						items: actions
-																					}
-																				});
-
-																			});
-
-																		}
-																	}]
-																}
-															]
-														},
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Documentos Agregados</div>',
-															headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-															columns: [
-																{
-																	field: "ven_arc_doc_descripcion", title: 'Documento', width: 300, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Documento</div>',
-																	template: function(dataItem){
-																		let documento = dataItem.ven_arc_doc_descripcion || dataItem.ven_doc_descripcion || '------------';
-
-																		return documento;
-
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																}
-															]
-															
-														}
-													],
-													scrollable: {
-														endless: true
-													}
-													
-												}
-											},
-										]
-									},
-									{
-										type: 'segment', // documentos observacion
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Documentos Observación',
-												icon: 'list alternate outline'
-											},
-											{
-												type: 'checkboxgroup',
-												name: 'ven_arc_documento_observacion_ignore',
-												checkboxgroup: {
-													inputName: 'ven_arc_documento_observacion_ignore',
-													items: [
-														{ value: 1, label: 'Ocultar Documentos Observacion' }
-													],
-													change: function(e){
-
-														let uiModal = $("#ModalArchivo");
-
-														uiModal.dimmer('show');
-
-														$.ajax({
-															method: 'post',
-															url: '/ventas/wsg/procesos-venta/registro-datos',
-															data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_documento_observacion_ignore: e.target[0].checked })}
-														}).done(function(jsn){
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														});
-
-													}
-												}
-											},
-											{
-												type: 'divider',
-											},
-											{
-												type: 'form',
-												id: 'formDocumentoObservacion',
-												fields: [
-													{
-														type: 'hidden',
-														name: 'ven_arc_id',
-														validation: {
-															rules: [
-																{ type: 'integer' }
-															]
-														}
-													},
-													{
-														type: 'textarea',
-														id: 'textareaDocumentoObservacion',
-														name: 'ven_arc_documento_observacion',
-														textarea: {
-															placeholder: 'Texto aqui',
-															rows: 5,
-															fillMode: 'outline',
-															label: {
-																content: 'Documento Observación - Descripción'
-															}
-														},
-														validation: {
-															optional: true,
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-												],
-												formValidation:{
-													closeModal: false,
-													clearFields: false,
-													ajax:{
-														url:'/ventas/wsg/procesos-venta/registro-datos',
-														data: { table: 'Archivo' },
-														success: function(jsn){
-
-															let uiModal = $("#ModalArchivo");
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														}
-													}
-												}
-											}
-										]
-									},
-									{
-										type: 'segment', // inspección
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Inspección',
-												icon: 'clone outline'
-											},
-											{
-												type: 'checkboxgroup',
-												name: 'ven_arc_inspeccion_ignore',
-												checkboxgroup: {
-													inputName: 'ven_arc_inspeccion_ignore',
-													items: [
-														{ value: 1, label: 'Ocultar Inspección' }
-													],
-													change: function(e){
-
-														let uiModal = $("#ModalArchivo");
-
-														uiModal.dimmer('show');
-
-														$.ajax({
-															method: 'post',
-															url: '/ventas/wsg/procesos-venta/registro-datos',
-															data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_inspeccion_ignore: e.target[0].checked })}
-														}).done(function(jsn){
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														});
-
-													}
-												}
-											},
-											{
-												type: 'divider',
-											},
-											{
-												type: 'form',
-												id: 'formInspeccion',
-												fields: [
-													{
-														type: 'hidden',
-														name: 'ven_arc_id',
-														validation: {
-															rules: [
-																{ type: 'integer' }
-															]
-														}
-													},
-													{
-														type: 'textarea',
-														id: 'textareaInspeccion',
-														name: 'ven_arc_inspeccion',
-														textarea: {
-															placeholder: 'Texto aqui',
-															rows: 5,
-															fillMode: 'outline',
-															label: {
-																content: 'Inspección - Descripción'
-															}
-														},
-														validation: {
-															rules: [
-																{ type: 'empty' }
-															]
-														}
-													}
-												],
-												formValidation:{
-													closeModal: false,
-													clearFields: false,
-													ajax:{
-														url:'/ventas/wsg/procesos-venta/registro-datos',
-														data: { table: 'Archivo' },
-														success: function(jsn){
-
-															let uiModal = $("#ModalArchivo");
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														}
-													}
-												}
-											}
-										]
-									},
-									{
-										type: 'segment', // condicion adicional
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Condición Adicional',
-												icon: 'tasks	'
-											},
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'select',
-														id: 'selectCondicionAdicional',
-														name: 'ven_arc_cond_adc_id',
-														select: {
-															autoBind: false,
-															label: false,
-															dataTextField: 'ven_cond_adc_descripcion_truncado',
-															dataValueField: 'ven_cond_adc_id',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'CondicionAdicional';
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_cond_adc__edo_id", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_cond_adc_id',
-																		fields: {
-																			ven_cond_adc_descripcion_truncado: { type: 'string' }
-																		}
-																	}
-																}
-															},
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large',
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-																let thisSelect = this;
-
-																uiModal.dimmer('show');
-
-																let value = (thisSelect.value()) ? thisSelect.value() : null;
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'ArchivoCondicionAdicional', datos: JSON.stringify({ ven_arc_cond_adc__ven_arc_id: id, ven_arc_cond_adc__ven_cond_adc_id: value })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.archivo);
-																	uiModal.find("#gridCondicionAdicional").data("kendoGrid").dataSource.read();
-
-																	thisSelect.value(-1);
-
-																});
-															}
-														}
-													}
-												]
-											},
-											{
-												type: 'divider'
-											},
-											{
-												type: 'grid',
-												id: 'gridCondicionAdicional',
-												grid: {
-													autoBind: (id) ? true : false,
-													height: 400,
-													dataSource: {
-														transport: {
-															read: {
-																url: '/ventas/wsg/procesos-venta/listado-datos'
-															},
-															parameterMap: function(options){
-																let params = JSON.stringify($.makeArray(options));
-																
-																options = {};
-																options.params = params;
-																options.table = 'ArchivoCondicionAdicional';
-																options.joins = JSON.stringify({ condicion_adicional : true });
-																
-																return options;
-															}
-														},
-														serverFiltering: true,
-														filter: [
-															{ field: "ven_arc_cond_adc__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_cond_adc__edo_id", operator: "neq", value: 7}
-														],
-														pageSize: 50,
-														schema: {
-															model: {
-																id: 'ven_arc_cond_adc_id',
-																fields: {}
-															}
-														}
-													},
-													columns: [
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid grey top attached label" style="height: 100%;"></div>',
-															headerAttributes: { style: "text-align: center;"},
-															sticky: true, stickable: true,
-															columns: [
-																{
-																	field: "", title: "", width: 50, attributes:{ style: "text-align: center; position: relative; padding: unset;"}, headerAttributes: { style: "text-align: center;" },
-																	headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;"><i class="cogs icon"></i></div>',
-																	hidden: false, sortable: false, filterable: false, columnMenu: false,
-																	command: [{
-																		name: 'details',
-																		template: '<a class="ui icon large label k-grid-details"><i class="cog icon"></i></a>',
-																		click: function(e) {
-																			e.preventDefault();
-
-																			let target = $(e.currentTarget);
-																			
-																			target.removeClass('k-grid-details');
-																			target.find('i').addClass('loading');
-
-																			const row = target.closest("tr");
-																			const dataItem = this.dataItem(row);
-
-																			let acciones = new kendo.data.DataSource({
-																				transport: {
-																					read: {
-																						url: '/ventas/wsg/procesos-venta/listado-datos', // URL para obtener los datos
-																						dataType: "jsonp", // Tipo de datos esperado
-																						type: 'post' // Método HTTP para la solicitud
-																					},
-																					parameterMap: function(options){
-																						let params = JSON.stringify($.makeArray(options));
-																								
-																						options = {};
-																						options.params = params;
-																						options.table = 'FlujoAccion';
-																						
-																						return options;
-																					}
-																				},
-																				serverFiltering: true,
-																				filter: [
-																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_cond_adc__edo_id},
-																					{ field: "accion", operator: "contains", value: 3}
-																				],
-																				schema: {
-																					data: 'data', // Datos del ListView
-																					total: 'count', // Total de registros
-																				}
-																			});
-
-																			acciones.fetch( async function(){
-
-																				let items = this.data();
-
-																				let actions = [];
-
-																				await new Promise( resolve => {
-
-																					if(items.length === 0){
-
-																						resolve();
-
-																					}
-
-																					$.each(items, function(index, element){
-
-																						switch(element.flu_acc__acc_id){
-																							default:
-																								actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){
-																									
-																									modalActualizarEstado({
-																										data: { id: dataItem.ven_arc_cond_adc_id, table: 'ArchivoCondicionAdicional', estado: element.flu_acc_sig__edo_id},
-																										kendogrid: $("#gridCondicionAdicional").data('kendoGrid'),
-																										success: function(response){
-
-																											let uiModal = $("#ModalArchivo");
-
-																											uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + id);
-																										}
-																										}) 
-																									} 
-																								});
-																								break;
-
-																						}
-
-																					});			
-
-																					resolve();
-
-																				});
-
-																				target.find('i').removeClass('loading');
-
-																				kendoFloatingActionButton({
-																					input: target.addClass('green'),
-																					floatingActionButton: {
-																						alignOffset: {
-																							y: 'calc(50% - 16px)'
-																						},
-																						size: 'small',
-																						positionMode: 'absolute',
-																						align: 'top center',
-																						items: actions
-																					}
-																				});
-
-																			});
-
-																		}
-																	}]
-																}
-															]
-														},
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Condiciones Adicionales Agregados</div>',
-															headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-															columns: [
-																{
-																	field: "ven_arc_cond_adc_descripcion", title: 'Condición Adicional', width: 300, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Condición Adicional</div>',
-																	template: function(dataItem){
-																		let condicionAdicional = dataItem.ven_arc_cond_adc_descripcion || dataItem.ven_cond_adc_descripcion || '------------';
-
-																		return condicionAdicional;
-
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																}
-															]
-															
-														}
-													],
-													scrollable: {
-														endless: true
-													}
-													
-												}
-											},
-										]
-									},
-									{
-										type: 'segment', // condicion especial
-										class: 'raised blue ' + ((!id) ? 'disabled': ''),
-										content: [
-											{
-												type: 'divider',
-												class: 'horizontal tiny',
-												title: 'Condición Especial',
-												icon: 'tasks'
-											},
-											{
-												type: 'form',
-												submit: false,
-												fields: [
-													{
-														type: 'select',
-														id: 'selectCondicionEspecial',
-														name: 'ven_arc_cond_esp_id',
-														select: {
-															autoBind: false,
-															label: false,
-															dataTextField: 'ven_cond_esp_descripcion_truncado',
-															dataValueField: 'ven_cond_esp_id',
-															dataSource: {
-																transport: {
-																	read: {
-																		url: '/ventas/wsg/procesos-venta/listado-datos'
-																	},
-																	parameterMap: function(options){
-																		let params = JSON.stringify($.makeArray(options));
-																		
-																		options = {};
-																		options.params = params;
-																		options.table = 'CondicionEspecial';
-																		
-																		return options;
-																	}
-																},
-																serverFiltering: true,
-																filter: { field: "ven_cond_esp__edo_id", operator: "neq", value: 7},
-																pageSize: 20,
-																schema: {
-																	model: {
-																		id: 'ven_cond_esp_id',
-																		fields: {
-																			ven_cond_esp_descripcion_truncado: { type: 'string' }
-																		}
-																	}
-																}
-															},
-															filter: 'contains',
-															fillMode: 'flat',
-															rounded: 'large',
-															change: function(e){
-
-																let uiModal = $("#ModalArchivo");
-																let thisSelect = this;
-
-																uiModal.dimmer('show');
-
-																let value = (thisSelect.value()) ? thisSelect.value() : null;
-
-																$.ajax({
-																	method: 'post',
-																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'ArchivoCondicionEspecial', datos: JSON.stringify({ ven_arc_cond_esp__ven_arc_id: id, ven_arc_cond_esp__ven_cond_esp_id: value })}
-																}).done(function(jsn){
-
-																	uiModal.dimmer('hide');
-
-																	uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.archivo);
-																	uiModal.find("#gridCondicionEspecial").data("kendoGrid").dataSource.read();
-
-																	thisSelect.value(-1);
-
-																});
-																
-															}
-														}
-													}
-												]
-											},
-											{
-												type: 'divider'
-											},
-											{
-												type: 'checkboxgroup',
-												name: 'ven_arc_condicion_especial_ignore',
-												checkboxgroup: {
-													inputName: 'ven_arc_condicion_especial_ignore',
-													items: [
-														{ value: 1, label: 'Ocultar Condición Especial' }
-													],
-													change: function(e){
-
-														let uiModal = $("#ModalArchivo");
-
-														uiModal.dimmer('show');
-
-														$.ajax({
-															method: 'post',
-															url: '/ventas/wsg/procesos-venta/registro-datos',
-															data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_condicion_especial_ignore: e.target[0].checked })}
-														}).done(function(jsn){
-
-															uiModal.dimmer('hide');
-
-															uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
-
-														});
-
-													}
-												}
-											},
-											{
-												type: 'divider'
-											},
-											{
-												type: 'grid',
-												id: 'gridCondicionEspecial',
-												grid: {
-													autoBind: (id) ? true : false,
-													height: 400,
-													dataSource: {
-														transport: {
-															read: {
-																url: '/ventas/wsg/procesos-venta/listado-datos'
-															},
-															parameterMap: function(options){
-																let params = JSON.stringify($.makeArray(options));
-																
-																options = {};
-																options.params = params;
-																options.table = 'ArchivoCondicionEspecial';
-																options.joins = JSON.stringify({ condicion_especial: true });
-																
-																return options;
-															}
-														},
-														serverFiltering: true,
-														filter: [
-															{ field: "ven_arc_cond_esp__ven_arc_id", operator: "eq", value: id},
-															{ field: "ven_arc_cond_esp__edo_id", operator: "neq", value: 7},
-														],
-														pageSize: 50,
-														schema: {
-															model: {
-																id: 'ven_arc_cond_esp_id',
-																fields: {}
-															}
-														}
-													},
-													columns: [
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid grey top attached label" style="height: 100%;"></div>',
-															headerAttributes: { style: "text-align: center;"},
-															sticky: true, stickable: true,
-															columns: [
-																{
-																	field: "", title: "", width: 50, attributes:{ style: "text-align: center; position: relative; padding: unset;"}, headerAttributes: { style: "text-align: center;" },
-																	headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;"><i class="cogs icon"></i></div>',
-																	hidden: false, sortable: false, filterable: false, columnMenu: false,
-																	command: [{
-																		name: 'details',
-																		template: '<a class="ui icon large label k-grid-details"><i class="cog icon"></i></a>',
-																		click: function(e) {
-																			e.preventDefault();
-
-																			let target = $(e.currentTarget);
-																			
-																			target.removeClass('k-grid-details');
-																			target.find('i').addClass('loading');
-
-																			const row = target.closest("tr");
-																			const dataItem = this.dataItem(row);
-
-																			let acciones = new kendo.data.DataSource({
-																				transport: {
-																					read: {
-																						url: '/ventas/wsg/procesos-venta/listado-datos', // URL para obtener los datos
-																						dataType: "jsonp", // Tipo de datos esperado
-																						type: 'post' // Método HTTP para la solicitud
-																					},
-																					parameterMap: function(options){
-																						let params = JSON.stringify($.makeArray(options));
-																								
-																						options = {};
-																						options.params = params;
-																						options.table = 'FlujoAccion';
-																						
-																						return options;
-																					}
-																				},
-																				serverFiltering: true,
-																				filter: [
-																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_arc_cond_esp__edo_id},
-																					{ field: "accion", operator: "contains", value: 3}
-																				],
-																				schema: {
-																					data: 'data', // Datos del ListView
-																					total: 'count', // Total de registros
-																				}
-																			});
-
-																			acciones.fetch( async function(){
-
-																				let items = this.data();
-
-																				let actions = [];
-
-																				await new Promise( resolve => {
-
-																					if(items.length === 0){
-
-																						resolve();
-
-																					}
-
-																					$.each(items, function(index, element){
-
-																						switch(element.flu_acc__acc_id){
-																							default:
-																								actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){
-																									
-																									modalActualizarEstado({
-																										data: { id: dataItem.ven_arc_cond_esp_id, table: 'ArchivoCondicionEspecial', estado: element.flu_acc_sig__edo_id},
-																										kendogrid: $("#gridCondicionEspecial").data('kendoGrid'),
-																										success: function(response){
-
-																											let uiModal = $("#ModalArchivo");
-
-																											uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + id);
-																										}
-																										}) 
-																									} 
-																								});
-																								break;
-
-																						}
-
-																					});			
-
-																					resolve();
-
-																				});
-
-																				target.find('i').removeClass('loading');
-
-																				kendoFloatingActionButton({
-																					input: target.addClass('green'),
-																					floatingActionButton: {
-																						alignOffset: {
-																							y: 'calc(50% - 16px)'
-																						},
-																						size: 'small',
-																						positionMode: 'absolute',
-																						align: 'top center',
-																						items: actions
-																					}
-																				});
-
-																			});
-
-																		}
-																	}]
-																}
-															]
-														},
-														{
-															title: "",
-															headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Condiciones Especiales Agregados</div>',
-															headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-															columns: [
-																{
-																	field: "ven_arc_cond_esp_descripcion", title: 'Condición Especial', width: 300, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
-																	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Condición Especial</div>',
-																	template: function(dataItem){
-																		let condicionEspecial = dataItem.ven_arc_cond_esp_descripcion || dataItem.ven_cond_esp_descripcion || '------------';
-
-																		return condicionEspecial;
-
-																	},
-																	hidden: false, sortable: false, filterable: false, columnMenu: false
-																}
-															]
-															
-														}
-													]
-													,scrollable: {
-														endless: true
-													}
-												}
-											},
-										]
-									},
-
-								]
-							},
-							{
-								type: 'segment',
-								class: 'vertically fitted ' + ((!id) ? 'disabled': ''),
-								content: [
-									{
-										type: 'pdfviewer',
-										id: 'viewerPdfView',
-										pdfviewer: {
-											toolbar: {
-												items: ["spacer", { type: "button", icon: 'download', click: function () {
-													
-													let uiModal = $("#ModalArchivo");
-
-													toastDescarga(id, 'Archivo', uiModal); 
-
-													}
-												}]
-											},
-											width: '100%',
-											height: '100%'
-										}
-									}
-
-								]
-							}
-
-						]
-					}
-
-                ],
-				onShow: function(){
-
-					let dimmerArchivo = $(this).dimmer({
-						dimmerName: 'dimmerArchivo',
-						variation: 'inverted',
-						displayLoader: true,
-						loaderVariation: 'slow orange medium elastic',
-						loaderText: 'cargando...'
-					}).dimmer('show');
-
-				},
-				onVisible: function(){
-
-					if(!id){
-
-						$(this).dimmer('hide');
-
-						return;
-
-					}
-
-					$(this).find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + id);
-
-				},
-				onHide: function(){
-
-					$(this).find("#dateFechaArchivo").data('kendoDatePicker').destroy();
-					$(this).find("#radioGroupIdioma").data('kendoRadioGroup').destroy();
-					$(this).find("#selectPuertoOrigen").data('kendoDropDownList').destroy();
-					$(this).find("#selectPuertoDescarga").data('kendoDropDownList').destroy();
-					$(this).find("#dateFechaEnvio").data('kendoDatePicker').destroy();
-					$(this).find("#selectCondicionEmbarque").data('kendoDropDownList').destroy();
-
-					$(this).find("#selectVendedor").data('kendoDropDownList').destroy();
-
-					$(this).find("#selectComprador").data('kendoDropDownList').destroy();
-
-					$(this).find("#selectDireccion").data('kendoDropDownList').destroy();
-
-					$(this).find("#selectEmpaque").data('kendoDropDownList').destroy();
-
-					$(this).find("#selectProducto").data('kendoDropDownList').destroy();
-					$(this).find("#gridProductos").data('kendoGrid').destroy();
-
-					$(this).find("#selectDetalle").data('kendoDropDownList').destroy();
-					$(this).find("#selectCuenta").data('kendoDropDownList').destroy();
-
-					$(this).find("#selectDocumentos").data('kendoDropDownList').destroy();
-					$(this).find("#gridDocumentos").data('kendoGrid').destroy();
-
-					$(this).find("#textareaDocumentoObservacion").data('kendoTextArea').destroy();
-
-					$(this).find("#textareaInspeccion").data('kendoTextArea').destroy();
-
-					$(this).find("#selectCondicionAdicional").data('kendoDropDownList').destroy();
-					$(this).find("#gridCondicionAdicional").data('kendoGrid').destroy();
-
-					$(this).find("#selectCondicionEspecial").data('kendoDropDownList').destroy();
-					$(this).find("#gridCondicionEspecial").data('kendoGrid').destroy();
-
-					$(this).find("#viewerPdfView").data("kendoPDFViewer").destroy();
-
-				},
-				onHidden: function(){
-
-					$(this).remove();
-
-				}
-            },
-			data:{
-				identificador: id,
-				ajax: {
-					url: '/ventas/wsg/procesos-venta/seleccionar-datos',
-					data: { 
-						table: 'Archivo', 
-						id : id, 
-						joins: JSON.stringify({
-							cuenta: true, 
-							detalle: true, 
-							puerto_origen: true, 
-							puerto_destino: true, 
-							incotermino: true, 
-							empresa_vendedor: true, 
-							empresa_comprador: true,
-							direccion: true,
-							empaque: true
-						})
-					}
-				}
-			}
-        });
-
-
-	}
-
 	function modalRegistroArchivoVendedor(id){
 
 		let modalArchivoVendedor = modalRegistro({
@@ -19435,8 +16673,8 @@
 																				{
 																					logic: 'or',
 																					filters: [
-																						{ field: "ven_arc__edo_id", operator: "contains", value: 1},
-																						{ field: "ven_arc__edo_id", operator: "contains", value: 2}
+																						{ field: "ven_arc__edo_id", operator: "contains", value: {{ constant("ESTADO_REGISTRADO")}} },
+																						{ field: "ven_arc__edo_id", operator: "contains", value: {{ constant("ESTADO_INGRESADO")}} }
 
 																					]
 
@@ -19497,27 +16735,27 @@
 
 																							uiModal.find("#gridResponsables").data('kendoGrid').dataSource._filter.filters = [
 																								{ field: "ven_ord_prod_resp__ven_ord_prod_id", operator: "eq", value: jsn.id},
-																								{ field: "ven_ord_prod_resp__edo_id", operator: "neq", value: 7}
+																								{ field: "ven_ord_prod_resp__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 																							];
 
 																							uiModal.find("#gridOrdenProduccionProductos").data('kendoGrid').dataSource.filter([
 																								{ field: "ven_ord_prod_prodc__ven_ord_prod_id", operator: "eq", value: jsn.id},
-																								{ field: "ven_ord_prod_prodc__edo_id", operator: "neq", value: 7}
+																								{ field: "ven_ord_prod_prodc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 																							]);
 
 																							uiModal.find("#gridIndicaciones").data('kendoGrid').dataSource._filter.filters = [
 																								{ field: "ven_ord_prod_ind__ven_ord_prod_id", operator: "eq", value: jsn.id},
-																								{ field: "ven_ord_prod_ind__edo_id", operator: "neq", value: 7}
+																								{ field: "ven_ord_prod_ind__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 																							];
 
 																							uiModal.find("#gridComentarios").data('kendoGrid').dataSource._filter.filters = [
 																								{ field: "ven_ord_prod_com__ven_ord_prod_id", operator: "eq", value: jsn.id},
-																								{ field: "ven_ord_prod_com__edo_id", operator: "neq", value: 7}
+																								{ field: "ven_ord_prod_com__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 																							];
 
 																							uiModal.find("#selectArchivoProducto").data('kendoDropDownList').dataSource._filter.filters = [
 																								{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: jsn.archivo},
-																								{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7}
+																								{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 																							];
 
 																							uiModal.find('.segment').removeClass('disabled');
@@ -19610,7 +16848,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_resp__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_resp__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -19682,7 +16920,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_ord_prod_resp__ven_ord_prod_id", operator: "eq", value: id},
-															{ field: "ven_ord_prod_resp__edo_id", operator: "neq", value: 7}
+															{ field: "ven_ord_prod_resp__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 														],
 														pageSize: 50,
 														schema: {
@@ -19730,6 +16968,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -19737,6 +16976,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_ord_prod_resp__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -19767,6 +17007,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_ord_prod_resp_id, table: 'OrdenProduccionResponsable', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridResponsables").data('kendoGrid'),
 																										success: function(response){
 																											let uiModal = $("#ModalOrdenProduccion");
@@ -19876,7 +17117,7 @@
 																},
 																serverFiltering: true,
 																filter: [
-																	{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7}
+																	{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 																],
 																pageSize: 20,
 																schema: {
@@ -19954,7 +17195,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_ord_prod_prodc__ven_ord_prod_id", operator: "eq", value: id},
-															{ field: "ven_ord_prod_prodc__edo_id", operator: "neq", value: 7}
+															{ field: "ven_ord_prod_prodc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 														],
 														schema: {
 															model: {
@@ -20003,6 +17244,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -20010,6 +17252,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_ord_prod_prodc__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{
 																						logic: 'or',
 																						filters: [
@@ -20056,6 +17299,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_ord_prod_prodc_id, table: 'OrdenProduccionProducto', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridOrdenProduccionProductos").data('kendoGrid'),
 																										success: function(response){
 																											let uiModal = $("#ModalOrdenProduccion");
@@ -20197,7 +17441,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_ind__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_ind__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -20269,7 +17513,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_ord_prod_ind__ven_ord_prod_id", operator: "eq", value: id},
-															{ field: "ven_ord_prod_ind__edo_id", operator: "neq", value: 7}
+															{ field: "ven_ord_prod_ind__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 														],
 														pageSize: 50,
 														schema: {
@@ -20317,6 +17561,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -20324,6 +17569,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_ord_prod_ind__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -20354,6 +17600,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_ord_prod_ind_id, table: 'OrdenProduccionIndicacion', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridIndicaciones").data('kendoGrid'),
 																										success: function(response){
 																											let uiModal = $("#ModalOrdenProduccion");
@@ -20463,7 +17710,7 @@
 																	}
 																},
 																serverFiltering: true,
-																filter: { field: "ven_com__edo_id", operator: "neq", value: 7},
+																filter: { field: "ven_com__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
 																pageSize: 20,
 																schema: {
 																	model: {
@@ -20535,7 +17782,7 @@
 														serverFiltering: true,
 														filter: [
 															{ field: "ven_ord_prod_com__ven_ord_prod_id", operator: "eq", value: id},
-															{ field: "ven_ord_prod_com__edo_id", operator: "neq", value: 7}
+															{ field: "ven_ord_prod_com__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }}}
 														],
 														pageSize: 50,
 														schema: {
@@ -20583,6 +17830,7 @@
 																						options = {};
 																						options.params = params;
 																						options.table = 'FlujoAccion';
+																						options.joins = JSON.stringify({ accion: true,  estado_siguiente: true });
 																						
 																						return options;
 																					}
@@ -20590,6 +17838,7 @@
 																				serverFiltering: true,
 																				filter: [
 																					{ field: "estado_actual", operator: "eq", value: dataItem.ven_ord_prod_com__edo_id},
+																					{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_VENTAS") }} },
 																					{ field: "accion", operator: "contains", value: 3}
 																				],
 																				schema: {
@@ -20620,6 +17869,7 @@
 																									
 																									modalActualizarEstado({
 																										data: { id: dataItem.ven_ord_prod_com_id, table: 'OrdenProduccionComentario', estado: element.flu_acc_sig__edo_id},
+																										estado: { nombre: element.sig_edo_nombre, color: element.sig_edo_color},
 																										kendogrid: $("#gridComentarios").data('kendoGrid'),
 																										success: function(response){
 																											let uiModal = $("#ModalOrdenProduccion");
@@ -20790,7 +18040,7 @@
 
 						uiModal.find("#selectArchivoProducto").data('kendoDropDownList').dataSource._filter.filters = [
 							{ field: "ven_arc_prod__ven_arc_id", operator: "eq", value: jsn.datos.ven_arc_id},
-							{ field: "ven_arc_prod__edo_id", operator: "neq", value: 7}
+							{ field: "ven_arc_prod__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 						];
 
 					}
@@ -21436,8 +18686,7 @@
 	}
 	
 	/* **************************************************************** */
-
-
+	
 	//---------------------- function de generar plantillas -------------------------//
 	
 	function GenerarContrato(){
@@ -22796,168 +20045,6 @@
 		return txt.value;
 	}
 
-
-
-
-
-
-     //--------------------------------------------------------//
-
-	// function ContenidoModal(content, depth = 0) {
-		
-	// 	if (!content || typeof content !== 'object') {
-	// 		console.warn('Contenido no es iterable:', content);
-	// 		return;
-	// 	}
-		
-	// 	const MAX_DEPTH = 10;
-	// 	if (depth > MAX_DEPTH) {
-	// 		console.error('Profundidad máxima de recursión alcanzada');
-	// 		return;
-	// 	}
-		
-	// 	const items = Array.isArray(content) ? content : [content];
-	// 	let html = '';
-
-	// 	$.each(items, function(index, element) {
-	// 		if (!element || !element.type) {
-	// 			console.warn('Elemento sin tipo:', element);
-	// 			return;
-	// 		}
-			
-	// 		const type = element.type.toLowerCase();
-		
-	// 		switch (type) {
-    //         	case 'segments':
-    //         	case 'segment':
-    //         	case 'expansion':
-    //             	if (element.content) {
-    //                 	renderElementHtml(element);
-    //             	}
-    //             	break;
-	// 			case 'form':
-	// 			case 'fields':
-    //             	if (element.fields) {
-    //                 	//ContenidoModal(element.fields, depth + 1);
-    //             	}
-    //             	break;
-	// 			default:
-    //             	//console.log('Elemento no manejado:', type);
-    //             	break;
-	// 		}
-	// 	});
-	// }
-
-	// function renderElementHtml(element){
-
-	// 	let attrs = '';
-
-	// 	if(element.attributes){
-
-	// 		let attrs = Object.entries(element.atributos)
-	// 			.filter(([_, value]) => value !== undefined && value !== '')
-	// 			.map(([key, value]) => `${key}="${value}"`)
-	// 			.join(' ');
-
-	// 	}
-
-
-	// 	let html = '';
-
-	// 	const type = element.type.toLowerCase();
-
-	// 	switch(type){
-	// 		case 'segments':
-	// 		case 'segment':
-	// 		case 'fields':
-	// 			html += '<div '+ attrs +'>'+ ((element.content) ? ContenidoModal(element.content) : '') +'</div>';
-	// 			break;
-	// 		case 'form':
-	// 			html += '<form '+ attrs +'>'+ ((element.fields) ? ContenidoModal(element.fields) : '') +'</form>'
-	// 			break;
-	// 		case 'text':
-	// 			html += '<input '+ attrs +'">';
-	// 			html += '<div class="ui icon input '+ ((field.class) || '')  +'"><input type="text" class="'+ ((field.classInput) || '')  +'" name="'+ field.name +'" value="'+ ((field.value) || '') +'" placeholder="'+ ((field.placeholder) || field.label) +'" '+ ((field.readonly) ? 'readonly' : '')+' >'+ icon +'</div></div>';
-	// 			break;
-	// 		case 'select':
-	// 			html += '<select '+ attrs +'></select>';
-	// 			break;
-
-
-	// 	}
-
-	// 	return html;
-
-	// }
-
-	// function generateFieldHTML(element, parentIsForm = false, depth = 0) {
-	// 	const type = element.type.toLowerCase();
-
-	// 	switch (type) {
-	// 		// Caso 1: Formularios
-	// 		case 'form':
-	// 			const formAttrs = getAttributes(element.formAttrs || {});
-	// 			return `
-	// 				<form ${formAttrs}>
-	// 					${ContenidoModal(element.fields, depth + 1, true)}
-	// 				</form>
-	// 			`;
-
-	// 		// Caso 2: Estructuras anidadas
-	// 		case 'segments':
-	// 		case 'segment':
-	// 		case 'expansion':
-	// 			return `
-	// 				<div class="${type}">
-	// 					${ContenidoModal(element.content, depth + 1, parentIsForm)}
-	// 				</div>
-	// 			`;
-
-	// 		// Caso 3: Grupos de campos
-	// 		case 'fields':
-	// 			return ContenidoModal(element.fields, depth + 1, parentIsForm);
-
-	// 		// Caso 4: Campos de formulario (text, hidden, etc.)
-	// 		case 'text':
-	// 		case 'hidden':
-	// 		case 'password':
-	// 		case 'email':
-	// 			const icon = element.icon ? `<i class="${element.icon} icon"></i>` : '';
-	// 			const inputAttrs = getAttributes({
-	// 				type: element.type,
-	// 				class: element.classInput,
-	// 				name: element.name,
-	// 				value: element.value,
-	// 				placeholder: element.placeholder || element.label,
-	// 				readonly: element.readonly ? 'readonly' : undefined
-	// 			});
-
-	// 			const inputHTML = `
-	// 				<div class="ui icon input ${element.class || ''}">
-	// 					<input ${inputAttrs}>
-	// 					${icon}
-	// 				</div>
-	// 			`;
-
-	// 			// Render condicional de label y contenedor
-	// 			if (!parentIsForm) return inputHTML;
-
-	// 			const label = (element.label || element.placeholder) 
-	// 				? `<label>${element.label || element.placeholder}</label>` 
-	// 				: '';
-				
-	// 			const wideClass = element.field?.wide ? `${element.field.wide} wide` : '';
-	// 			return wideClass || element.class
-	// 				? `<div class="field ${wideClass}">${label}${inputHTML}</div>`
-	// 				: `${label}${inputHTML}`;
-
-	// 		// Añade más tipos aquí (select, button, etc.)
-	// 		default:
-	// 			console.warn(`Tipo no manejado: ${type}`);
-	// 			return '';
-	// 	}
-	// }
-	
 	function modalRegistro(objeto){
 
 		let dimmerBody = $("#ContenedorPrincipalVentas").dimmer({
@@ -23603,7 +20690,7 @@
 			blurring: true,
 			inverted: true,
 			allowMultiple: true,
-			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui text">'+ 'Estado' +'</span> </cite></div></div</h1>',
+			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
 			class: 'basic',
 			classTitle: 'center aligned',
 			classActions: 'center aligned',

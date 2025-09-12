@@ -258,7 +258,8 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                         // Ajuste de altura de fila según la cantidad de caracteres en el nombre del producto
 
-                        $producto = $ordenProduccionProducto['ven_ord_prod_prodc_codigo'] ?? $ordenProduccionProducto['ven_prod_codigo_op'];
+                        //$producto = $ordenProduccionProducto['ven_ord_prod_prodc_codigo'] ?? $ordenProduccionProducto['ven_prod_codigo_op'];
+                        $producto = $ordenProduccionProducto['ven_prod_codigo_op'] ?? $ordenProduccionProducto['ven_prod_codigo_op'];
 
                         $producto = iconv('UTF-8', 'ASCII//TRANSLIT', $producto); // Convierte a ASCII para evitar problemas con caracteres especiales
 
@@ -282,7 +283,8 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                         //---------------------------------------------------------------------------------------
 
-                        $sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['art_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
+                        $sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['ven_ord_prod_prodc_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
+                        //$sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['art_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
                         $sheet->getStyle('F'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('F'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
@@ -323,7 +325,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                     $observacionVenta = preg_replace_callback(
                         '/<\/p>/i', 
                         function($matches) use (&$saltos) {
-                            $saltos += 1.5;
+                            $saltos += 2;
                             return "\r\n\r\n";
                         }, 
                         $observacionVenta
@@ -372,6 +374,77 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                     $sheet->getStyle('X'.$rowInicial)->getFill()->getStartColor()->setRGB('FFFF00');
                     $sheet->getStyle('X'.$rowInicial)->getFont()->setBold(true);
                     $sheet->getStyle('X'.$rowInicial)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+
+                }
+
+                if(!empty($ordenProduccion['ven_prog_ord_prod_observacion_exportacion'])){
+
+                    $saltos = 0;
+                    $observacionExportacion = $ordenProduccion['ven_prog_ord_prod_observacion_exportacion'];
+
+                    $observacionExportacion = html_entity_decode($observacionExportacion, ENT_QUOTES | ENT_HTML5, 'UTF-8'); // Decodifica entidades HTML
+
+                    $observacionExportacion = preg_replace_callback(
+                        '/<br\s*\/?>/i', 
+                        function($matches) use (&$saltos) {
+                            $saltos++;
+                            return "\r\n";
+                        }, 
+                        $observacionExportacion
+                    );
+
+                    $observacionExportacion = preg_replace_callback(
+                        '/<\/p>/i', 
+                        function($matches) use (&$saltos) {
+                            $saltos += 2;
+                            return "\r\n\r\n";
+                        }, 
+                        $observacionExportacion
+                    );
+
+                    $observacionExportacion = strip_tags($observacionExportacion); // Remueve todas las etiquetas HTML
+                    
+                    $observacionExportacion = trim($observacionExportacion); // Elimina espacios en blanco al inicio y al final
+
+                    $observacionExportacion = iconv('UTF-8', 'ASCII//TRANSLIT', $observacionExportacion); // Convierte a ASCII para evitar problemas con caracteres especiales
+
+                    $limiteWidth = 25; // Define el límite de caracteres por línea
+                    $maxHeight = 15; // Altura base de la fila
+                    
+                    $cantidadCaracteres = mb_strlen($observacionExportacion, 'UTF-8'); // Cuenta la cantidad de caracteres en UTF-8
+
+                    if($cantidadCaracteres > $limiteWidth){
+
+                        $maxHeight += (10 * ceil($cantidadCaracteres / $limiteWidth)) + ($saltos * 10);  // 10 es el alto extra por cada linea adicional
+
+                    }
+
+                    if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
+
+                        $maxHeight = $maxHeight / $rsVentaProgramacionOrdenProduccionProducto['total']; // Distribuye la altura entre las filas de productos
+
+                    }
+
+                    $mergeHeight = 0;
+
+                    for($x = $rowInicial; $x <= $row; $x++){
+
+                        $rowHeight = $sheet->getRowDimension($x)->getRowHeight();
+
+                        if($rowHeight < $maxHeight){
+
+                            $sheet->getRowDimension($x)->setRowHeight($maxHeight);
+
+                        }
+
+                    }
+
+                    $sheet->setCellValue('Y'.$rowInicial, $observacionExportacion);
+
+                    $sheet->getStyle('Y'.$rowInicial)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
+                    $sheet->getStyle('Y'.$rowInicial)->getFill()->getStartColor()->setRGB('93C47D');
+                    $sheet->getStyle('Y'.$rowInicial)->getFont()->setBold(true);
+                    $sheet->getStyle('Y'.$rowInicial)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
                 }
 

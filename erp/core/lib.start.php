@@ -27,7 +27,8 @@ define('APP_EXT_IMAGEN', 'png');
 
 // Constantes de URL
 //define('BASE_WEB_ROOT', 'https://sistemaerp.pacificfreezing.pe');
-define('BASE_WEB_ROOT', 'http://www.erp.snx:7777');
+//define('BASE_WEB_ROOT', 'http://www.erp.snx:7777');
+define('BASE_WEB_ROOT', 'http://127.0.0.1:5501');
 
 define('STATIC_ROOT', BASE_WEB_ROOT);
 define('BMG_STATIC', BASE_WEB_ROOT);
