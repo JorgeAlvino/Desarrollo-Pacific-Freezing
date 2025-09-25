@@ -9,6 +9,6 @@ class Ventas_Fe_GestionVentasProgramacion
         
         $volt->idUser = $_SESSION[FE_USER_SESSION]['usu_id'];
         
-        sendJson($volt->render(VENTAS_FE_DIR . DS . 'tpl' . DS . 'gestion_ventas_programacion_v2.tpl'));
+        sendJson($volt->render(VENTAS_FE_DIR . DS . 'tpl' . DS . 'gestion_ventas_programacion.tpl'));
     }
 }

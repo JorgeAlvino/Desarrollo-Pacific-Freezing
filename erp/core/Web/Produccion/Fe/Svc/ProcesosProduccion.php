@@ -34,7 +34,8 @@ class Produccion_Fe_Svc_ProcesosProduccion
             'ProgramacionOrdenProduccionGuia' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuia(),
             'ProgramacionOrdenProduccionGuiaProducto' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto(),
             'ProgramacionOrdenProduccionGuiaArchivo' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaArchivo(),
-            'ProgramacionOrdenProduccionGuiaAccion' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaAccion()
+            'ProgramacionOrdenProduccionGuiaAccion' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaAccion(),
+            'Directorio' => new Main_Ds_Directorio()
         ];
 
         if (array_key_exists($table, $listTable)) {
@@ -47,6 +48,168 @@ class Produccion_Fe_Svc_ProcesosProduccion
         if(!$datos){
 
             return;
+
+        }
+
+        if($table === 'Directorio'){
+
+            if($_FILES['ArchivoFile']){
+
+                 // Tipos de archivos permitidos
+                 $tiposPermitidos = [
+                    'application/pdf' => [
+                        'icono' => 'file pdf',
+                        'color' => 'red'
+                    ], //.pdf
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => [
+                        'icono' => 'file word',
+                        'color' => 'blue'
+                    ], // .docx
+                    'application/msword' => [ 
+                        'icono' => 'file word',
+                        'color' => 'blue'
+                    ], // .doc Antiguo
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => [
+                        'icono' => 'file excel',
+                        'color' => 'green'
+                    ], //.xlsx
+                    'application/vnd.ms-excel' => [
+                        'icono' => 'file excel',
+                        'color' => 'green'
+                    ], //.xls Antiguo
+                    'audio/mpeg' => [
+                        'icono' => 'file audio',
+                        'color' => 'grey'
+                    ], // .mp3
+                    'audio/wav' => [
+                        'icono' => 'file audio',
+                        'color' => 'grey'
+                    ], // .wav
+                    'audio/ogg' => [
+                        'icono' => 'file audio',
+                        'color' => 'grey'
+                    ], // .ogg
+                    'audio/x-flac' => [
+                        'icono' => 'file audio',
+                        'color' => 'grey'
+                    ], // .flac
+                    'video/mp4' => [
+                        'icono' => 'file video',
+                        'color' => 'grey'
+                    ], // .mp4
+                    'video/x-msvideo' => [
+                        'icono' => 'file video',
+                        'color' => 'grey'
+                    ], // .avi
+                    'video/quicktime' => [
+                        'icono' => 'file video',
+                        'color' => 'grey'
+                    ], // .mov
+                    'video/x-matroska' => [
+                        'icono' => 'file video',
+                        'color' => 'grey'
+                    ], // .mkv
+                    'application/zip' => [
+                        'icono' => 'file archive',
+                        'color' => 'grey'
+                    ], // .zip
+                    'application/x-rar-compressed' => [
+                        'icono' => 'file archive',
+                        'color' => 'grey'
+                    ], // .rar
+                    'application/x-7z-compressed' => [
+                        'icono' => 'file archive',
+                        'color' => 'grey'
+                    ], // .7z
+                    'image/jpeg' => [
+                        'icono' => 'file image',
+                        'color' => 'grey'
+                    ], //.jpeg
+                    'image/jpg' => [
+                        'icono' => 'file image',
+                        'color' => 'grey'
+                    ], //.jpeg
+                    'image/png' => [
+                        'icono' => 'file image',
+                        'color' => 'grey'
+                    ], //.jpeg
+                    'image/gif' => [
+                        'icono' => 'file image',
+                        'color' => 'grey'
+                    ], //.jpeg
+                    'image/webp' => [
+                        'icono' => 'file image',
+                        'color' => 'grey'
+                    ], //.jpeg
+                    'image/svg+xml' => [
+                        'icono' => 'file image',
+                        'color' => 'grey'
+                    ], //.jpeg
+                    'text/plain' => [
+                        'icono' => 'file alternate',
+                        'color' => 'grey'
+                    ], // .txt
+                    'text/xml' => [
+                        'icono' => 'code',
+                        'color' => 'grey'
+                    ], // .xml
+                ];
+
+                if (!array_key_exists($_FILES['ArchivoFile']['type'], $tiposPermitidos)) {
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'El archivo no es permitido.']);
+                    exit();
+
+                }
+
+                $upload = new Upload($_FILES['ArchivoFile']);
+
+                if (!$upload->uploaded) {
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'Error al subir el archivo']);
+                    exit();
+    
+                }
+
+                $name = (explode('/',$upload->file_src_pathname))[2].'_'.(new Datetime())->format('YmdHis');
+                $directorio = 'directorio';
+
+                $upload->file_new_name_body = $name;
+                $upload->file_new_name_ext = $upload->file_src_name_ext;
+                $upload->process(DATA_DIR . DS . $directorio);
+
+                if (!$upload->processed) {
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'Error al procesar el archivo.']);
+                    exit();
+    
+                }
+
+                $datos->dir_nombre = $upload->file_src_name;
+                $datos->dir_extension = $upload->file_src_name_ext;
+                $datos->dir_tipo = $upload->file_src_mime;
+                $datos->dir_tamaño = $upload->file_src_size;
+                $datos->dir_directorio = $directorio.'/'.$name;
+                
+                $datos->dir_icono = $tiposPermitidos[$upload->file_src_mime]['icono'];
+                $datos->dir_color = $tiposPermitidos[$upload->file_src_mime]['color'];
+                $datos->dir__dir_id = (empty($_POST['path'])) ? 0 : $_POST['path'];               
+
+            }
+
+            if (isset($datos->dir_fecha_created_)) { unset($datos->dir_fecha_created_); }
+
+            if (isset($datos->dir_fecha_updated_)) { unset($datos->dir_fecha_updated_); }
+
+            if (isset($datos->data)) { unset($datos->data); }
+
+            $datos->dir__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->dir__prs_id = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
+            $datos->dir__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->dir__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
 
         }
 
@@ -221,9 +384,20 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $datos->prod_prog_ord_prod_gui_arc_tamaño = $upload->file_src_size;
                 $datos->prod_prog_ord_prod_gui_arc_directorio = $directorio.'/'.$name;
 
-                $datos->prod_prog_ord_prod_gui_arc__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
-                $datos->prod_prog_ord_prod_gui_arc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
-                $datos->prod_prog_ord_prod_gui_arc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+            }
+
+            $datos->prod_prog_ord_prod_gui_arc__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->prod_prog_ord_prod_gui_arc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->prod_prog_ord_prod_gui_arc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+
+            if (isset($datos->prod_prog_ord_prod_gui_arc_nombre)) {
+
+                if (!filter_var($datos->prod_prog_ord_prod_gui_arc_nombre, FILTER_VALIDATE_URL)) {
+
+                    echo json_encode(['status' => 1, 'error' => 'Link no Validó', 'field' => 'prod_prog_ord_prod_gui_arc_nombre' ]);
+					exit();
+                    
+                }
 
             }
 
@@ -306,6 +480,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
             $response = $this->ProcesosDatosRegistrados($register);
 
+            //http_response_code(200);
             echo json_encode(['status' => 2, 'success' => 'Registro Realizado'] + $response );
             exit();
 
@@ -409,26 +584,26 @@ class Produccion_Fe_Svc_ProcesosProduccion
         switch($this->table->getTable()['name']){
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA:
 
-                if($datos->prod_prog_ord_prod_gui_directorio_xml){
+                // if($datos->prod_prog_ord_prod_gui_directorio_xml){
 
-                    $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
-                        'params' => $this->crearParamsKendo([
-                            [ 'field' => 'prod_prog_ord_prod_gui_numero_xml', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_numero_xml],
-                            [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => 7]
-                        ])
-                    ])['rs'][0];
+                //     $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
+                //         'params' => $this->crearParamsKendo([
+                //             [ 'field' => 'prod_prog_ord_prod_gui_numero_xml', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_numero_xml],
+                //             [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => 7]
+                //         ])
+                //     ])['rs'][0];
 
-                    if($rsProduccionProgramacionOrdenProduccionGuia){
+                //     if($rsProduccionProgramacionOrdenProduccionGuia){
 
-                        unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_directorio_xml.'.'.$datos->prod_prog_ord_prod_gui_extension_xml);
+                //         unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_directorio_xml.'.'.$datos->prod_prog_ord_prod_gui_extension_xml);
 
-                        http_response_code(400);
-                        echo json_encode(['status' => 1, 'error' => 'El número de la guía de remisión ya se encuentra registrado.']);
-                        exit();
+                //         http_response_code(400);
+                //         echo json_encode(['status' => 1, 'error' => 'El número de la guía de remisión ya se encuentra registrado.']);
+                //         exit();
 
-                    }
+                //     }
 
-                }
+                // }
 
                 if($datos->prod_prog_ord_prod_gui_directorio_pdf){
 
@@ -466,7 +641,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
                         unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_arc_directorio.'.'.$datos->prod_prog_ord_prod_gui_arc_extension);
 
                         http_response_code(400);
-                        echo json_encode(['status' => 1, 'error' => 'El archivo ya se encuentra registrado.']);
+                        echo json_encode(['status' => 1, 'error' => 'El registro ya se encuentra registrado.']);
                         exit();
 
                     }
@@ -770,7 +945,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
                     ])
                 ])['rs'][0];
 
-                //$programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+                $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
                 $programacionOrdenProduccionXml = (new Produccion_Fe_Wgt_PdfGeneracionProgramacionOrdenProduccionGuiaXml())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']);
 
                 $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuia];
@@ -806,7 +981,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                 $this->table->insert((array)$accion);
 
-                //$programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+                $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
 
                 $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
 
@@ -921,8 +1096,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                         $this->table->insert((array)$accion);
 
-                        //$programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
-
+                        $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
                         $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
 
                         break;
@@ -957,7 +1131,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                         $this->table->insert((array)$accion);
 
-                        //$programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+                        $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
 
                         $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
 

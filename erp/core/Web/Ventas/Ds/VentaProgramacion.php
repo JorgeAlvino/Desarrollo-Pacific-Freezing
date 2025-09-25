@@ -53,6 +53,8 @@
 
 			if($joins['programacion_version']){ $sql->joinLeft(['_vpv' => TBL_VENTA_PROGRAMACION_VERSION], '_vpv.ven_prog_v__ven_prog_id = _vp.ven_prog_id', ['ven_prog_v_orden' => 'MAX(_vpv.ven_prog_v_orden)'])->group('ven_prog_id'); }				
 
+			$sql->where('_vp.ven_prog__emp_id = :empresa', ['empresa' => $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id']], true);
+
 			($datos['id']) ? $sql->where('_vp.ven_prog_id = :id', ['id' => $datos['id']], true) : '';
 
 			return $this->paramsNuevo('_vp.ven_prog_id desc', $sql , json_decode($datos['params']) , $listaCampos);

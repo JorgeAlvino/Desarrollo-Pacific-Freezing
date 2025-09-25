@@ -38,6 +38,8 @@
 
 			if($joins['estado']){ $sql->joinLeft(['_edo' => TBL_ESTADO], '_edo.edo_id = _ppopg.prod_prog_ord_prod_gui__edo_id', ['edo_id', 'edo_nombre', 'edo_color']); }
 
+			($datos['id']) ? $sql->where('_ppopg.prod_prog_ord_prod_gui_id = :id', ['id' =>  $datos['id']], true) : '';
+
 			return $this->paramsNuevo('_ppopg.prod_prog_ord_prod_gui_id desc', $sql , json_decode($datos['params']) , $listaCampos);
 
 		}

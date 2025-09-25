@@ -17,6 +17,7 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
             'ExportacionesPaquete' => new Exportaciones_Ds_ExportacionesPaquete(),
             'ExportacionesProgramacionOrdenProduccionVersion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionVersion(),
             'ExportacionesProgramacionOrdenProduccionAccion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionAccion(),
+            'ExportacionesProgramacionOrdenProduccionMain' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain(),
             'Programacion' => new Ventas_Ds_VentaProgramacion(),
             'ProgramacionOrdenProduccion' => new Ventas_Ds_VentaProgramacionOrdenProduccion(),
             'ProgramacionAccion' => new Ventas_Ds_VentaProgramacionAccion(),
@@ -372,6 +373,8 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
                 $programacionOrdenProduccion = (new Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);
+                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);
+
 
                 $response =  ['id' => $id, 'programacion' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']];
 
@@ -491,6 +494,16 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
 
             if ($rsVentaExportacionesProgramacionOrdenProduccionVersion) {
                 $file_path = DATA_DIR . DS . $rsVentaExportacionesProgramacionOrdenProduccionVersion['exp_prog_ord_prod_v_directorio'];
+            }
+        }
+
+        if (isset($_GET['ProgramacionOrdenProduccionMain'])) {
+            $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+            $rsVentaExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->Listado(['id' => $_GET['ProgramacionOrdenProduccionMain']])['rs'][0];
+
+            if ($rsVentaExportacionesProgramacionOrdenProduccionMain) {
+                $file_path = DATA_DIR . DS . $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_directorio'];
             }
         }
 

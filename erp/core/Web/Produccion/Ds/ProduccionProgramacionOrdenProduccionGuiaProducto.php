@@ -44,7 +44,7 @@
 
 			if($joins['programacion_orden_produccion_producto_guia']){ $sql->joinLeft(['_ppopg' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA], '_ppopg.prod_prog_ord_prod_gui_id = _ppopgp.prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'); }
 
-			if($joins['programacion_orden_produccion_producto']){ $sql->joinLeft(['_vpopp' => TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO], '_vpopp.ven_prog_ord_prod_prodc_id = _ppopgp.prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id', ['ven_prog_ord_prod_prodc_id','ven_prog_ord_prod_prodc_cantidad', 'ven_prog_ord_prod_prodc_bulto', 'ven_prog_ord_prod_prodc_divider', 'ven_prog_ord_prod_prodc_peso_bruto']); }
+			if($joins['programacion_orden_produccion_producto']){ $sql->joinLeft(['_vpopp' => TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO], '_vpopp.ven_prog_ord_prod_prodc_id = _ppopgp.prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id', ['ven_prog_ord_prod_prodc_id','ven_prog_ord_prod_prodc_cantidad', 'ven_prog_ord_prod_prodc_bulto', 'ven_prog_ord_prod_prodc_divider']); }
 
 			if($joins['orden_produccion_producto']){ $sql->joinLeft(['_vopp' => TBL_VENTA_ORDEN_PRODUCCION_PRODUCTO], '_vopp.ven_ord_prod_prodc_id = _vpopp.ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id'); }
 

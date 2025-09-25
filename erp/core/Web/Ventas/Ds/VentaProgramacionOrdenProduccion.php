@@ -1,4 +1,4 @@
-<?php
+	<?php
 
 	class Ventas_Ds_VentaProgramacionOrdenProduccion extends Fw_Ds_Ds
 	{
@@ -38,6 +38,8 @@
 				'orden_produccion_destino' => $jsonJoin->orden_produccion_destino ?? false,
 				'orden_produccion_embarque' => $jsonJoin->orden_produccion_embarque ?? false,
 				'archivo' => $jsonJoin->archivo ?? false,
+				'incotermino' => $jsonJoin->incotermino ?? false,
+				'archivo_detalle' => $jsonJoin->archivo_detalle ?? false,
 				'archivo_puerto_origen' => $jsonJoin->archivo_puerto_origen ?? false,
 				'archivo_puerto_descarga' => $jsonJoin->archivo_puerto_descarga ?? false,
 				'archivo_empresa_comprador' => $jsonJoin->archivo_empresa_comprador ?? false,
@@ -48,6 +50,7 @@
 				'exportaciones_cntr_r' => $jsonJoin->exportaciones_cntr_r ?? false,
 				'exportaciones_cntr_i' => $jsonJoin->exportaciones_cntr_i ?? false,
 				'exportaciones_paquete' => $jsonJoin->exportaciones_paquete ?? false,
+				'exportaciones_main' => $jsonJoin->exportaciones_main ?? false,
 				'estado' => $jsonJoin->estado ?? true
 			];
 			
@@ -65,6 +68,10 @@
 			if($joins['orden_produccion_embarque']){ $sql->joinLeft(['_vp_oe' => TBL_VENTA_PUERTO], '_vp_oe.ven_prt_id = _vop.ven_ord_prod_embarque_ven_prt_id', ['ven_prt_id_oe' => '_vp_oe.ven_prt_id', 'ven_prt_nombre_oe' => '_vp_oe.ven_prt_nombre', 'ven_prt_pais_oe' => '_vp_oe.ven_prt_pais']); }
 
 			if($joins['archivo']){ $sql->joinLeft(['_va' => TBL_VENTA_ARCHIVO], '_va.ven_arc_id = _vop.ven_ord_prod__ven_arc_id'); }
+
+			if($joins['incotermino']){ $sql->joinLeft(['_vi' => TBL_VENTA_INCOTERMINO], '_vi.ven_inc_id = _va.ven_arc__ven_inc_id'); }
+
+			if($joins['archivo_detalle']){ $sql->joinLeft(['_vd' => TBL_VENTA_DETALLE], '_vd.ven_det_id = _va.ven_arc__ven_det_id', ['ven_det_id', 'ven_det_descripcion']); }
 
 			if($joins['archivo_puerto_descarga']){ $sql->joinLeft(['_vp_d' => TBL_VENTA_PUERTO], '_vp_d.ven_prt_id = _va.ven_arc_descarga__ven_prt_id', ['ven_prt_id_d' => '_vp_d.ven_prt_id', 'ven_prt_nombre_d' => '_vp_d.ven_prt_nombre', 'ven_prt_pais_d' => '_vp_d.ven_prt_pais']); }
 
@@ -104,6 +111,8 @@
 			if($joins['exportaciones_cntr_i']){ $sql->joinLeft(['_eci' => TBL_EXPORTACIONES_CNTR], '_eci.exp_cntr_id = _vpop.ven_prog_ord_prod_ingreso__exp_cntr_id', ['exp_cntr_id_i' => '_eci.exp_cntr_id', 'exp_cntr_descripcion_i' => '_eci.exp_cntr_descripcion']); }
 
 			if($joins['exportaciones_paquete']){ $sql->joinLeft(['_ep' => TBL_EXPORTACIONES_PAQUETE], '_ep.exp_pqt_id = _vpop.ven_prog_ord_prod__exp_pqt_id'); }
+
+			if($joins['exportaciones_main']){ $sql->joinLeft(['_em' => TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN], '_em.exp_prog_ord_prod_m__ven_prog_ord_prod_id = _vpop.ven_prog_ord_prod_id', ['exp_prog_ord_prod_m_id' => 'MAX(_em.exp_prog_ord_prod_m_id)'])->group('exp_prog_ord_prod_m_id'); }
 
 			if($joins['estado']){ $sql->joinLeft(['_edo' => TBL_ESTADO], '_edo.edo_id = _vpop.ven_prog_ord_prod__edo_id', ['edo_id', 'edo_nombre', 'edo_color']); }
 

@@ -74,8 +74,10 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                     $sheet->getColumnDimensionByColumn($key)->setWidth(15);
                     break;
                 case 1: 
-                case 4:
                     $sheet->getColumnDimensionByColumn($key)->setWidth(50);
+                    break;
+                case 4:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(30);
                     break;
                 case 3:
                     $sheet->getColumnDimensionByColumn($key)->setWidth(10);
@@ -283,8 +285,9 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                         //---------------------------------------------------------------------------------------
 
-                        $sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['ven_ord_prod_prodc_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
-                        //$sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['art_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
+                        //$sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['ven_ord_prod_prodc_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
+                        $sheet->setCellValueExplicit('F'.$row, $ordenProduccionProducto['art_codigo'],PHPExcel_Cell_DataType::TYPE_STRING);
+
                         $sheet->getStyle('F'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('F'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 

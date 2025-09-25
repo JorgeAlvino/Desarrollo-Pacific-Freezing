@@ -205,7 +205,12 @@ class Ventas_Fe_Wgt_PdfGeneracionArchivo
 
 		$pdf->MultiCell(34.8,10, $fechaEnvio->format('d') . '-' .  $_mes . '-' . $fechaEnvio->format('Y'), 1, 'C', 0, 0, '', '', true, 0, false, false, 10, 'M');
 
-		$pdf->MultiCell(34.8,10, $rsVentaArchivo['ven_inc_descripcion'].' '. $rsVentaArchivo['ven_prt_nombre_d'], 1, 'C', 0, 1, '', '', true, 0, false, false, 10, 'M');
+		$termino = $rsVentaArchivo['ven_inc_descripcion'].' '.$rsVentaArchivo['ven_prt_nombre_d'];
+
+		if($rsVentaArchivo['ven_inc_descripcion'] === 'FOB'){ $termino = $rsVentaArchivo['ven_inc_descripcion'].' PAITA'; }
+		if($rsVentaArchivo['ven_inc_descripcion'] === 'EX-WORKS '){ $termino = $rsVentaArchivo['ven_inc_descripcion'].' (*)'; }
+
+		$pdf->MultiCell(34.8,10, $termino, 1, 'C', 0, 1, '', '', true, 0, false, false, 10, 'M');
 		
 		$pdf->Cell(0,0,'',0, 1);
 		

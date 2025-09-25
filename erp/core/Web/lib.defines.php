@@ -97,6 +97,7 @@ define('TBL_EXPORTACIONES_CNTR', 'ws_exportaciones__cntr');
 define('TBL_EXPORTACIONES_PAQUETE', 'ws_exportaciones__paquete');
 define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_VERSION', 'ws_exportaciones__programacion_orden_produccion_version');
 define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_ACCION', 'ws_exportaciones__programacion_orden_produccion_accion');
+define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN', 'ws_exportaciones__programacion_orden_produccion_main');
 
 /* ------------------------------------------------------------------ */
 
@@ -107,6 +108,12 @@ define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA', 'ws_produccion__prog
 define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ARCHIVO', 'ws_produccion__programacion_orden_produccion_guia_archivo');
 define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO', 'ws_produccion__programacion_orden_produccion_guia_producto');
 define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ACCION', 'ws_produccion__programacion_orden_produccion_guia_accion');
+
+/* ------------------------------------------------------------------ */
+
+/* -------------------------- Producción ------------------------- */
+
+define('TBL_DIRECTORIO', 'ws_directorio');
 
 /* ------------------------------------------------------------------ */
 

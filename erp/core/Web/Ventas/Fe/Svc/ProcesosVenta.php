@@ -1039,7 +1039,10 @@ class Ventas_Fe_Svc_ProcesosVenta
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'ven_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
                         [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_ord_prod_id']]
-                    ])
+                    ]),
+                    'joins' => [
+                        'archivo_producto' => true,
+                    ]
                 ]);
 
                 if($rsVentaOrdenProduccionProducto['total'] > 0){
@@ -1053,7 +1056,7 @@ class Ventas_Fe_Svc_ProcesosVenta
                         $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'] = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
                         $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id'] = $producto['ven_ord_prod_prodc_id'];
                         $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prod_id'] = $producto['ven_ord_prod_prodc__ven_prod_id'];
-                        $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_cantidad'] = $producto['ven_ord_prod_prodc_cantidad'] ?? 0;
+                        $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_cantidad'] = $producto['ven_ord_prod_prodc_cantidad'] ?? $producto['ven_arc_prod_cantidad'] ?? 0;
 
                         $insert = $tblVentaProgramacionOrdenProduccionProducto->insert($dataProgramacionOrdenProduccionProducto);
 

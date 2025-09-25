@@ -106,7 +106,8 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
         $sheet->setCellValue('B13', 'carolgutierrez@pacificfreezing.com');
 
         $sheet->setCellValue('A14', 'NOMBRE EN FACTURA');
-        $sheet->setCellValue('B14', $rsVentaProgramacionOrdenProduccion['ven_ord_prod_cliente'] ?? $rsVentaProgramacionOrdenProduccion['ven_arc_comprador_nombre'] ?? $rsVentaProgramacionOrdenProduccion['ven_emp_nombre_c'] ?? '-------------');
+        $sheet->setCellValue('B14', $rsVentaProgramacionOrdenProduccion['ven_arc_comprador_nombre'] ?? $rsVentaProgramacionOrdenProduccion['ven_emp_nombre_c'] ?? '-------------');
+        //$sheet->setCellValue('B14', $rsVentaProgramacionOrdenProduccion['ven_ord_prod_cliente'] ?? $rsVentaProgramacionOrdenProduccion['ven_arc_comprador_nombre'] ?? $rsVentaProgramacionOrdenProduccion['ven_emp_nombre_c'] ?? '-------------');
 
         $sheet->getStyle('A14:B14')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
         $sheet->getStyle('A14:B14')->getFill()->getStartColor()->setRGB('FFC000');
