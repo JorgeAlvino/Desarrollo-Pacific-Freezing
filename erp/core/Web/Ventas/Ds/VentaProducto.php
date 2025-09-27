@@ -21,7 +21,7 @@
 			
 			$listaCampos = [
 				'ven_prod__edo_id' => '_vp.ven_prod__edo_id',
-				'ven_prod_titulo' => 'concat_ws(" ", _vp.ven_prod_titulo, _art.art_codigo)',
+				'ven_prod_titulo' => 'concat_ws(" ", _vp.ven_prod_titulo, _art.art_codigo, _vp.ven_prod_codigo_op)',
 				//'ven_prod_titulo' => '_vp.ven_prod_titulo',
 				'ven_prod_nombre' => '_vp.ven_prod_nombre',
 				'ven_prod_talla' => '_vp.ven_prod_talla',
