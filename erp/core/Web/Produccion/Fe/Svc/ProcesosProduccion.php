@@ -35,6 +35,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
             'ProgramacionOrdenProduccionGuiaProducto' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto(),
             'ProgramacionOrdenProduccionGuiaArchivo' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaArchivo(),
             'ProgramacionOrdenProduccionGuiaAccion' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaAccion(),
+            'ProduccionProgramacionOrdenProduccionVersion' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionVersion(),
             'Directorio' => new Main_Ds_Directorio()
         ];
 
@@ -390,7 +391,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
             $datos->prod_prog_ord_prod_gui_arc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
             $datos->prod_prog_ord_prod_gui_arc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
 
-            if (isset($datos->prod_prog_ord_prod_gui_arc_nombre)) {
+            if (isset($datos->prod_prog_ord_prod_gui_arc_nombre) && !$_FILES['prod_prog_ord_prod_gui_arc_nombre']) {
 
                 if (!filter_var($datos->prod_prog_ord_prod_gui_arc_nombre, FILTER_VALIDATE_URL)) {
 
@@ -584,26 +585,26 @@ class Produccion_Fe_Svc_ProcesosProduccion
         switch($this->table->getTable()['name']){
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA:
 
-                // if($datos->prod_prog_ord_prod_gui_directorio_xml){
+                if($datos->prod_prog_ord_prod_gui_directorio_xml){
 
-                //     $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
-                //         'params' => $this->crearParamsKendo([
-                //             [ 'field' => 'prod_prog_ord_prod_gui_numero_xml', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_numero_xml],
-                //             [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => 7]
-                //         ])
-                //     ])['rs'][0];
+                    $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
+                        'params' => $this->crearParamsKendo([
+                            [ 'field' => 'prod_prog_ord_prod_gui_numero_xml', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_numero_xml],
+                            [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => 7]
+                        ])
+                    ])['rs'][0];
 
-                //     if($rsProduccionProgramacionOrdenProduccionGuia){
+                    if($rsProduccionProgramacionOrdenProduccionGuia){
 
-                //         unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_directorio_xml.'.'.$datos->prod_prog_ord_prod_gui_extension_xml);
+                        unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_directorio_xml.'.'.$datos->prod_prog_ord_prod_gui_extension_xml);
 
-                //         http_response_code(400);
-                //         echo json_encode(['status' => 1, 'error' => 'El número de la guía de remisión ya se encuentra registrado.']);
-                //         exit();
+                        http_response_code(400);
+                        echo json_encode(['status' => 1, 'error' => 'El número de la guía de remisión ya se encuentra registrado.']);
+                        exit();
 
-                //     }
+                    }
 
-                // }
+                }
 
                 if($datos->prod_prog_ord_prod_gui_directorio_pdf){
 
@@ -641,7 +642,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
                         unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_arc_directorio.'.'.$datos->prod_prog_ord_prod_gui_arc_extension);
 
                         http_response_code(400);
-                        echo json_encode(['status' => 1, 'error' => 'El registro ya se encuentra registrado.']);
+                        echo json_encode(['status' => 1, 'error' => 'Ya se encuentra registrado.']);
                         exit();
 
                     }
@@ -851,10 +852,15 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                 }
 
-                $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+                $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
                 $programacionOrdenProduccionXml = (new Produccion_Fe_Wgt_PdfGeneracionProgramacionOrdenProduccionGuiaXml())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']);
 
-                $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuia];
+                $response =  [
+                    'id' => $id, 
+                    'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
+                    'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuia, 
+                    'programacionOrdenProduccionVersion' => $programacionOrdenProduccionVersion
+                ];
 
                 break;
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO:
@@ -945,10 +951,15 @@ class Produccion_Fe_Svc_ProcesosProduccion
                     ])
                 ])['rs'][0];
 
-                $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+                $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
                 $programacionOrdenProduccionXml = (new Produccion_Fe_Wgt_PdfGeneracionProgramacionOrdenProduccionGuiaXml())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']);
 
-                $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuia];
+                $response =  [
+                    'id' => $id, 
+                    'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
+                    'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuia,
+                    'programacionOrdenProduccionVersion' => $programacionOrdenProduccionVersion
+                ];
 
                 break;
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO:
@@ -1173,6 +1184,40 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 }
 
                 break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_VERSION:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaVersion = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prodc_v_id', 'operator' => 'eq', 'value' => $id]
+                    ])
+                ])['rs'][0];
+
+
+                $tblProduccionProgramacionOrdenProduccionGuia = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuia();
+                $rsProduccionProgramacionOrdenProduccionGuia = $tblProduccionProgramacionOrdenProduccionGuia->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prodc_id']],
+                        [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                    ])
+                ]);
+
+                $tblProduccionProgramacionOrdenProduccionGuia->update(['prod_prog_ord_prod_gui__edo_id' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__edo_id']], ['conditions' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id = ? and prod_prog_ord_prod_gui__edo_id != ?', 'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prodc_id'], ESTADO_ELIMINADO]]);
+
+                if($rsProduccionProgramacionOrdenProduccionGuia['total'] > 0){
+
+                    $tblVentaProgramacionOrdenProduccionProductoGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
+
+                    foreach($rsProduccionProgramacionOrdenProduccionGuia['rs'] as $guia){
+
+                        $tblVentaProgramacionOrdenProduccionProductoGuiaProducto->update(['prod_prog_ord_prod_gui_prodc__edo_id' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__edo_id']], ['conditions' => 'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id = ? and prod_prog_ord_prod_gui_prodc__edo_id != ?', 'bind' => [$guia['prod_prog_ord_prod_gui_id'], ESTADO_ELIMINADO]]);
+
+                    }
+
+                }
+
+                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prodc_id']);
+
+                break;
         }
 
         return $response;
@@ -1273,13 +1318,26 @@ class Produccion_Fe_Svc_ProcesosProduccion
             ])['rs'][0];
 
             if ($rsProduccionProgramacionOrdenProduccionVersion) {
-                $file_path = DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionVersion['prod_prog_ord_prodc_v_directorio'].'.'.$rsProduccionProgramacionOrdenProduccionVersion['prod_prog_ord_prodc_v_extension'];
+                $file_path = DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionVersion['prod_prog_ord_prodc_v_directorio'];
             }
-
            
         }
 
-       
+        if (isset($_GET['ProgramacionOrdenProduccionVersion'])) {
+            $tblProduccionProgramacionOrdenProduccionVersion = new Produccion_Ds_ProduccionProgramacionOrdenProduccionVersion();
+
+            $rsProduccionProgramacionOrdenProduccionVersion = $tblProduccionProgramacionOrdenProduccionVersion->Listado([
+                'params' => $this->crearParamsKendo([
+                    [ 'field' => 'prod_prog_ord_prodc_v__edo_id', 'operator' => 'neq', 'value' => '7'],
+                    [ 'field' => 'prod_prog_ord_prodc_v_id', 'operator' => 'eq', 'value' => $_GET['ProgramacionOrdenProduccionVersion']]
+                ])
+            ])['rs'][0];
+
+            if ($rsProduccionProgramacionOrdenProduccionVersion) {
+                $file_path = DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionVersion['prod_prog_ord_prodc_v_directorio'];
+            }
+           
+        }
 
         if ($file_path && file_exists($file_path)) {
             header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

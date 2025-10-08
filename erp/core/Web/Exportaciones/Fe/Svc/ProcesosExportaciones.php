@@ -30,6 +30,55 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
             exit();
         }
 
+        if($table == 'ExportacionesProgramacionOrdenProduccionMain'){
+
+            if (isset($datos->exp_prog_ord_prod_m_date_shipment)) {
+
+                $formato = $this->normalizarFecha($datos->exp_prog_ord_prod_m_date_shipment);
+
+                if(!$formato){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'exp_prog_ord_prod_m_date_shipment' ]);
+					exit();
+						
+                }
+
+                $datos->exp_prog_ord_prod_m_date_shipment =  $formato;
+
+            }
+
+            if (isset($datos->exp_prog_ord_prod_m_eta_destino)) {
+
+                $formato = $this->normalizarFecha($datos->exp_prog_ord_prod_m_eta_destino);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'exp_prog_ord_prod_m_eta_destino' ]);
+					exit();
+						
+                }
+
+                $datos->exp_prog_ord_prod_m_eta_destino =  $formato;
+
+            }
+
+            if (isset($datos->exp_prog_ord_prod_m_date_invoice)) {
+
+                $formato = $this->normalizarFecha($datos->exp_prog_ord_prod_m_date_invoice);
+
+                if(DateTime::getLastErrors()['error_count'] > 0){
+
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'exp_prog_ord_prod_m_date_invoice' ]);
+					exit();
+						
+                }
+
+                $datos->exp_prog_ord_prod_m_date_invoice = $formato;
+
+            }
+            
+        }
+
         if($table == 'ProgramacionOrdenProduccion'){
 
             if (isset($datos->ven_prog_ord_prod_plazo_cancelacion)) {
@@ -336,7 +385,8 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
                         'exportaciones_agente' => true,
                         'exportaciones_cntr_r' => true,
                         'exportaciones_cntr_i' => true,
-                        'exportaciones_paquete' => true
+                        'exportaciones_paquete' => true,
+                        'exportaciones_main' => true
                     ]
                 ])['rs'][0];
 
@@ -373,10 +423,28 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
                 $programacionOrdenProduccion = (new Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);
-                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);
 
+                if($rsVentaProgramacionOrdenProduccion['exp_prog_ord_prod_m_id']){
+
+                    $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']);
+
+                }
 
                 $response =  ['id' => $id, 'programacion' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']];
+
+                break;
+            case TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN:
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'exp_prog_ord_prod_m__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                        [ 'field' => 'exp_prog_ord_prod_m_id', 'operator' => 'eq', 'value' => $id]
+                    ])
+                ])['rs'][0];
+
+                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__ven_prog_ord_prod_id']);
+
+                $response =  ['id' => $id];
 
                 break;
             default:
@@ -578,6 +646,37 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
         }
     
         return json_encode([$obj]);
+    }
+
+    function normalizarFecha($fechaRaw, $formatoSalida = 'Y-m-d') {
+        if (empty($fechaRaw)) {
+            return false;
+        }
+    
+        $fechaObj = null;
+    
+        // Lista de formatos aceptados
+        $formatos = [
+            'd/m/Y',               // Ej: 03/10/2025
+            'Y-m-d',               // Ej: 2025-10-03
+            'Y-m-d H:i:s',         // Ej: 2025-10-03 15:30:00
+            'Y-m-d\TH:i:s.u\Z',    // Ej: 2025-06-01T05:00:00.000Z
+            DateTime::ATOM,        // ISO8601 flexible (2025-06-01T05:00:00+00:00)
+        ];
+    
+        foreach ($formatos as $formato) {
+            $fechaObj = DateTime::createFromFormat($formato, $fechaRaw);
+    
+            if ($fechaObj !== false) {
+                $errores = DateTime::getLastErrors();
+                if ($errores['error_count'] === 0 && $errores['warning_count'] === 0) {
+                    return $fechaObj->format($formatoSalida);
+                }
+            }
+        }
+    
+        // Si no coincide con ningún formato
+        return false;
     }
 
 }

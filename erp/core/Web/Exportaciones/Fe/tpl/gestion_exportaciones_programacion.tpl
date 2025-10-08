@@ -14,7 +14,7 @@
 	</div>
   
 	<div class="ui bottom attached tab basic segment" data-tab="Programacion" style="width: 100%; height: calc(100% - 53.84px);">
-		
+
 		<div id="ListadoProgramacion" class=""></div>
 		
 	</div>
@@ -138,7 +138,7 @@
 								toolbar: [
 									{
 										template: '<a class="ui looping pulsating transition green icon label" onclick="ExcelKendoGrid('+ "'"+tabPath +"'" + ');"><i class="file excel icon"></i> Excel Listado</a>'+
-												  '<a class="ui looping pulsating transition blue icon label" onclick="modalAccionesProgramacion();"><i class="eye icon"></i> Movimientos</a>',
+												  '<a class="ui looping pulsating transition blue icon label" onclick="modalAccionesProgramacion();"><i class="eye icon"></i> Movimientos</a>'
 									}
 								],
 								columns: [
@@ -1770,7 +1770,7 @@
 												options = {};
 												options.params = params;
 												options.table = 'ProgramacionOrdenProduccion';
-												options.joins =  JSON.stringify({ orden_produccion: true, archivo: true, localidad_llenado: true});
+												options.joins =  JSON.stringify({ orden_produccion: true, archivo: true, localidad_llenado: true, exportaciones_main: true});
 												
 												return options;
 											}
@@ -1848,7 +1848,8 @@
 																let items = this.data();
 
 																let actions = [
-																	{ template: '<span class="k-fab-item-text">Instrucción de Embarque</span> <a class="ui olive icon label"><i class="file excel icon"></i></a>', click: function(){ modalRegistroInstruccionEmbarque(dataItem.ven_prog_ord_prod_id); } }
+																	{ template: '<span class="k-fab-item-text">Instrucción de Embarque</span> <a class="ui olive icon label"><i class="file excel icon"></i></a>', click: function(){ modalRegistroInstruccionEmbarque(dataItem.ven_prog_ord_prod_id); } },
+																	{ template: '<span class="k-fab-item-text">Main</span> <a class="ui violet icon label"><i class="file excel icon"></i></a>', click: function(){ modalRegistroProgramacionOrdenProduccionMain(dataItem.exp_prog_ord_prod_m_id); } }
 																];
 
 																await new Promise( resolve => {
@@ -3037,6 +3038,8 @@
 
 	function modalRegistroProgramacionOrdenProduccionMain(id){
 
+		let datosDB = {};
+
 		let ModalProgramacionOrdenProduccionMain = modalRegistro({
             modal: {
 				id: 'ModalProgramacionOrdenProduccionMain',
@@ -3045,8 +3048,11 @@
                     content: 'Programación Orden Producción Main'
                 },
 				blurring: true,
-				closable: true,
+				closable: false,
+				detachable: false,
+				closeIcon: true,
 				class: 'fullscreen',
+				context: $("#ContenedorPrincipalExportacionesProgramacion").parent().parent().parent(),
 				classContent: 'scrolling',
 				allowMultiple: true,
 				styles: function(modal){
@@ -3057,11 +3063,262 @@
 
 				},
                 content: [
-				
+					{
+                        type: 'expansion',
+                        id: 'expansionGuiaOrdenProduccion',
+						expansion: {
+							disabled: (id) ? false : true,
+							subtitle: 'Modificar',
+							title: 'Modificar Datos del Main',
+						},
+                        content: [
+							{
+								type: 'multiselect',
+								id: 'selectCamposEditar',
+								name: '',
+								multiselect: {
+									label: {
+										content : 'Elegir Campos a Editar'
+									},
+									autoBind: false,
+									dataTextField: 'name',
+									dataValueField: 'id',
+									dataSource: {
+										data: [
+											{ id: 1, name: 'Shipper', field:  'exp_prog_ord_prod_m_shipper' },
+											{ id: 2, name: 'Customer', field: 'exp_prog_ord_prod_m_customer' },
+											{ id: 3, name: 'Sales Contract No.', field: 'exp_prog_ord_prod_m_numero_contrato'  },
+											{ id: 4, name: 'Orden de Embarque', field: 'exp_prog_ord_prod_m_orden_embarque' },
+											{ id: 5, name: 'Shipping Line', field: 'exp_prog_ord_prod_m_shipping_line'},
+											{ id: 6, name: 'Booking No.', field: 'exp_prog_ord_prod_m_booking' },
+											{ id: 7, name: 'Name of Vessel', field: 'exp_prog_ord_prod_m_vessel'},
+											{ id: 8, name: 'Voyage No.', field: 'exp_prog_ord_prod_m_voyage'},
+											{ id: 9, name: 'Date of Shipment', field: 'exp_prog_ord_prod_m_date_shipment', editor: 'DatePicker' },
+											{ id: 10, name: 'Port of Discharge', field: 'exp_prog_ord_prod_m_port_discharge' },
+											{ id: 11, name: 'ETA Destino', field: 'exp_prog_ord_prod_m_eta_destino', editor: 'DatePicker' },
+											{ id: 12, name: 'AWB/OBL Number', field: 'exp_prog_ord_prod_m_AWB_OBL'},
+											{ id: 13, name: 'Invoice No.', field: 'exp_prog_ord_prod_m_numero_invoice' },
+											{ id: 14, name: 'Invoice Date', field: 'exp_prog_ord_prod_m_date_invoice', editor: 'DatePicker' },
+											{ id: 15, name: 'Price Terms', field: 'exp_prog_ord_prod_m_price_terms'},
+											{ id: 16, name: 'Payment Terms', field: 'exp_prog_ord_prod_m_payment_terms'},
+											{ id: 17, name: 'Type of Packaging', field: 'exp_prog_ord_prod_m_type_packaging'}
+										],
+									},
+									filter: 'contains',
+									fillMode: 'flat',
+									rounded: 'large',
+									select: function(e){
+
+										let item = e.dataItem;
+
+										let modal = $("#ModalProgramacionOrdenProduccionMain");
+
+										let form = modal.find("#formGuiaOrdenProduccion").getKendoForm();
+
+										let items = form.options.items;
+
+										let data = form.options.formData;
+
+										let field = {
+											field: item.field,
+											label: item.name,
+											editor: item.editor
+										};
+
+										switch(item.editor){
+											case 'TextBox':
+
+												field.editorOptions = {
+														fillMode: 'outline',
+														placeholder: item.name
+													};
+
+												break;
+											case 'DatePicker':
+
+												field.editorOptions = {
+														fillMode: 'outline',
+														componentType: 'modern',
+														format: 'dd/MM/yyyy',
+														dateInput: true,
+														culture: 'es-ES',
+														autoFill: true
+													};
+
+												field.validation = {
+														date: { message: 'Es una fecha Invalida'}
+													};
+
+												break;
+											default:
+
+												field.editorOptions = {
+														fillMode: 'outline',
+														placeholder: item.name
+													};
+
+												break;
+										}
+
+										items.push(field);
+
+										form.setOptions({
+											buttonsTemplate: items.length <= 0 ? '' : null,
+											items: items,
+											formData: items.length <= 0 ? {} : { ...form.options.formData, ...{ [item.field]: datosDB[item.field] }}
+										});
+										
+										
+									},
+									deselect: function(e){
+
+										let item = e.dataItem;
+
+										let modal = $("#ModalProgramacionOrdenProduccionMain");
+
+										let form = modal.find("#formGuiaOrdenProduccion").getKendoForm();
+
+										let items = form.options.items;
+
+										delete form.options.formData[item.field];
+
+										items = items.filter(i => i.field !== item.field);
+
+										form.setOptions({
+											buttonsTemplate: items.length <= 0 ? '' : null,
+											items: items,
+											formData: items.length <= 0 ? {} : form.options.formData
+										});
+									}
+								},
+								validation: {
+									rules: [
+										{ type: 'empty' }
+									]
+								}
+							},
+							{
+								type: 'divider',
+								class: 'horizontal tiny',
+							},
+							{
+								type: 'kendoForm',
+								id: 'formGuiaOrdenProduccion',
+								kendoForm: {
+									formData: datosDB,
+									layout: 'grid',
+									grid: {
+										cols: 2,
+										gutter: 10
+									},
+									buttonsTemplate: '',
+									submit: function(e){
+										e.preventDefault();
+									
+										let uiModal = $("#ModalProgramacionOrdenProduccionMain");
+
+										uiModal.dimmer('show');
+
+										// let form = e.sender;
+
+										// let field = 'exp_prog_ord_prod_m_shipper';
+
+										// datosDB[field] = e.model[field];
+
+										// let items = form.options.items;
+
+										// let item = items.find(i => i.field === field);
+
+										// items = items.filter(i => i.field !== field);
+
+										// items.push(
+										// 	{
+										// 		field: item.field,
+										// 		label: item.label,
+										// 		validation: {
+										// 			...item.validation, ...{ 
+										// 				field:function(input){
+										// 					if (input.is("[name='"+item.field+"']") && input.val() != "") {
+										// 						input.attr("data-field-msg", "Mensaje de duplicidad");
+										// 						return input.val() !== 'shipmet';
+										// 					}
+
+										// 					return true;
+
+										// 				}
+										// 			}
+										// 		},
+										// 		editorOptions: item.editorOptions
+										// 	}
+										// );
+
+										// form.setOptions({
+										// 	items: items,
+										// 	formData: datosDB
+										// });
+
+										// form.validate();
+
+										$.ajax({
+											method: 'post',
+											url: 'exportaciones/wsg/procesos-exportaciones/registro-datos',
+											data: {table: 'ExportacionesProgramacionOrdenProduccionMain' , datos: JSON.stringify({ ...{ exp_prog_ord_prod_m_id: datosDB['exp_prog_ord_prod_m_id'] },...e.model}) } 
+										}).done(function(jsn){
+
+											uiModal.dimmer('hide');
+											
+											$.toast({
+												class: (jsn.status == 1) ? 'error' : 'success',
+												message: (jsn.status == 1) ? jsn.error : jsn.success,
+												displayTime: 5000,
+												showProgress: 'bottom',
+												classProgress: 'black'
+											});
+
+											if(jsn.status == 2){
+
+												datosDB = { ...datosDB, ...e.model };
+
+												let select = uiModal.find("#selectCamposEditar").data('kendoMultiSelect');
+
+												select.value([]);
+
+												e.sender.setOptions({
+													items: [],
+													formData: {},
+													buttonsTemplate: ''
+												});
+
+												fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + jsn.id)  // Asegúrate de que devuelve el archivo correctamente
+												.then(response => {
+
+													if(response.status == 404){
+														return false;
+													}
+
+													return response.blob()
+												})  // Convierte la respuesta en un Blob
+												.then(blob => {
+
+													let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
+														spreadsheet.fromFile(blob);
+													})
+												.catch(error => console.error("Error al cargar el archivo:", error));
+
+											}
+											
+										});
+	
+									}
+
+								}
+							}
+                        ]
+                    },
 					{
 						type: 'segment',
 						class: 'blue ',
-						//class: 'blue '+ ((!id) ? 'disabled' : ''),
+						class: 'blue '+ ((!id) ? 'disabled' : ''),
 						style: 'height: 100%;',
 						content: [
 							{
@@ -3072,6 +3329,16 @@
 									toolbar: {
 										home: [
 											'exportAs', 
+											{
+												type: "button",
+												showText: "both",
+												icon: "list-unordered-square",
+												click: function() {
+
+													modalBitacora(id);
+
+												}
+											},
 											{
 												type: "button",
 												icon: "arrow-rotate-cw",
@@ -3106,7 +3373,7 @@
 													
 
 												}
-											}
+											},
 										],
 										insert: false,
 										data: false
@@ -3131,6 +3398,29 @@
 					if(!id){
 
 						$(this).dimmer('hide');
+
+						let modalEstado = $.modal({
+							autofocus: false,
+							closable: true,
+							blurring: true,
+							inverted: true,
+							allowMultiple: true,
+							title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Main no Disponible<div class="sub header"><cite>El Área de Producción necesita finalizar el registro de las Guías para generar el Excel Maín.</cite></div></div</h1>',
+							class: 'basic',
+							classTitle: 'center aligned',
+							classActions: 'center aligned',
+							actions: [{
+								text: 'Entendido',
+								class: 'teal',
+								icon: 'check',
+							}],
+							onHidden: function(){
+
+								modalEstado.remove();
+
+							}
+							
+						}).modal('show');
 
 						return;
 
@@ -3166,7 +3456,53 @@
 					$(this).remove();
 
 				}
-            }
+            },
+			data:{
+				identificador: id,
+				ajax: {
+					url:  '/exportaciones/wsg/procesos-exportaciones/seleccionar-datos',
+					data: { table: 'ExportacionesProgramacionOrdenProduccionMain', id : id, joins:JSON.stringify({ 
+						programacion_orden_produccion: true,
+						orden_produccion: true,
+						archivo: true,
+						incotermino: true,
+						archivo_detalle: true,
+						archivo_puerto_origen: true,
+						archivo_puerto_descarga: true,
+						archivo_empresa_comprador: true,
+						exportaciones_agente: true,
+						exportaciones_nave: true,
+						exportaciones_paquete: true
+						}) 
+					},
+					success: function(jsn){
+
+						datosDB = {
+							exp_prog_ord_prod_m_id: jsn.datos.exp_prog_ord_prod_m_id,
+							exp_prog_ord_prod_m_shipper: jsn.datos.exp_prog_ord_prod_m_shipper || jsn.datos.ven_ord_prod_productor || jsn.datos.ven_arc_vendedor_nombre,
+							exp_prog_ord_prod_m_customer: jsn.datos.exp_prog_ord_prod_m_customer || jsn.datos.ven_ord_prod_cliente || jsn.datos.ven_arc_comprador_nombre,
+							exp_prog_ord_prod_m_numero_contrato: jsn.datos.exp_prog_ord_prod_m_numero_contrato || jsn.datos.ven_arc_numero + '-' + jsn.datos.ven_arc_contenedor,
+							exp_prog_ord_prod_m_orden_embarque: jsn.datos.exp_prog_ord_prod_m_orden_embarque || jsn.datos.ven_arc_numero + '-' + jsn.datos.ven_arc_contenedor + ' / ' + (jsn.datos.ven_ord_prod_cliente || jsn.datos.ven_arc_comprador_nombre || jsn.datos.ven_emp_nombre_c || '----'),
+							exp_prog_ord_prod_m_shipping_line: jsn.datos.exp_prog_ord_prod_m_shipping_line || jsn.datos.exp_nav_empresa,
+							exp_prog_ord_prod_m_booking: jsn.datos.exp_prog_ord_prod_m_booking || jsn.datos.ven_prog_ord_prod_booking,
+							exp_prog_ord_prod_m_vessel: jsn.datos.exp_prog_ord_prod_m_vessel || jsn.datos.exp_nav_barco,
+							exp_prog_ord_prod_m_voyage: jsn.datos.exp_prog_ord_prod_m_voyage || jsn.datos.ven_prog_ord_prod_numero_viaje,
+							exp_prog_ord_prod_m_date_shipment: jsn.datos.exp_prog_ord_prod_m_date_shipment || jsn.datos.ven_arc_fecha_envio,
+							exp_prog_ord_prod_m_port_discharge: jsn.datos.exp_prog_ord_prod_m_port_discharge || jsn.datos.ven_prt_nombre_d + ', ' + jsn.datos.ven_prt_pais_d,
+							exp_prog_ord_prod_m_eta_destino: jsn.datos.exp_prog_ord_prod_m_eta_destino || jsn.datos.ven_prog_ord_prod_eta_destino,
+							exp_prog_ord_prod_m_AWB_OBL: jsn.datos.exp_prog_ord_prod_m_AWB_OBL,
+							exp_prog_ord_prod_m_numero_invoice: jsn.datos.exp_prog_ord_prod_m_numero_invoice,
+							exp_prog_ord_prod_m_date_invoice: jsn.datos.exp_prog_ord_prod_m_date_invoice || jsn.datos.ven_arc_fecha_archivo,
+							exp_prog_ord_prod_m_price_terms: jsn.datos.exp_prog_ord_prod_m_price_terms || jsn.datos.ven_inc_descripcion,
+							exp_prog_ord_prod_m_payment_terms: jsn.datos.exp_prog_ord_prod_m_payment_terms || jsn.datos.ven_det_descripcion,
+							exp_prog_ord_prod_m_type_packaging: jsn.datos.exp_prog_ord_prod_m_type_packaging || jsn.datos.exp_pqt_descripcion
+						}
+
+						//console.log(datosDB);
+
+					}
+				}
+			}
         });
 
 
@@ -3529,6 +3865,95 @@
 		});
 
 	}
+
+
+	//---------------------------------------------------------------
+
+	// function modalRootPane(){
+
+	// 	let ModalRoot = modalRegistro({
+    //         modal: {
+	// 			id: 'ModalRoot',
+    //             title: {
+    //                 icon: 'file excel',
+    //                 content: 'Prueba de Root'
+    //             },
+	// 			blurring: true,
+	// 			closable: true,
+	// 			detachable: false,
+	// 			closeIcon: false,
+	// 			class: 'fullscreen',
+	// 			//context: $("#ContenedorPrincipalExportacionesProgramacion").parent().parent().parent(),
+	// 			classContent: 'scrolling',
+	// 			allowMultiple: true,
+	// 			styles: function(modal){
+
+	// 				// modal.css('height', '90%');
+	// 				// modal.find('.content').css('height', 'calc(100% - 75px)');
+	// 				// modal.find('.content').css('max-height', '100%');
+
+	// 			},
+    //             content: [
+	// 				{
+	// 					type: 'DockManager',
+	// 					id: 'DockManagerPrueba',
+	// 					dockManager: {
+	// 						rootPane: {
+	// 							type: 'split',
+	// 							id: "rootPaneId",
+	// 							panes: [
+	// 								{
+	// 									type: 'content',
+	// 									title: 'Contenido 1',
+	// 									content: 'Descripción del contenido Numero 1'
+	// 								},
+	// 								{
+	// 									type: 'content',
+	// 									title: 'Contenido 2',
+	// 									content: 'Descripción del contenido Numero 2'
+	// 								}
+
+	// 							]
+	// 						}
+	// 					}
+	// 				}
+    //             ],
+	// 			onShow: function(){
+
+	// 				let dimeRoot = $(this).dimmer({
+	// 					dimmerName: 'dimeRoot',
+	// 					displayLoader: true,
+	// 					loaderVariation: 'slow orange medium elastic',
+	// 					loaderText: 'cargando...'
+	// 				}).dimmer('show');
+
+	// 			},
+	// 			onVisible: function(){
+
+	// 				if(!id){
+
+	// 					$(this).dimmer('hide');
+
+	// 					return;
+
+	// 				}
+
+
+	// 			},
+	// 			onHide: function(){
+
+	// 			},
+	// 			onHidden: function(){
+
+	// 				$(this).remove();
+
+	// 			}
+    //         }
+    //     });
+
+	// }
+
+	//---------------------------------------------------------------
 	
 
 	//--------------------------------------------------------//
@@ -4731,6 +5156,41 @@
 				}
 
 				break;
+			case 'multiselect':
+
+				let multiselect = kendoMultiSelectNuevo({ 
+					input: modal.find("#"+ ((component.id) || component.name)), 
+					multiselect: component.multiselect,
+				});
+
+				if(form != '' && component.validation){
+					
+					form.form('add fields', {  [component.name] : { identifier: component.name, ...component.validation } });
+
+				}
+
+				if(!datos || !datos[component.name]){
+					return multiselect;
+				}
+				
+				if(!multiselect.dataSource.get(datos[component.name])){
+
+					let vals = {};
+
+					vals[component.multiselect.dataSource.schema.model.id] = datos[component.name];
+
+					$.each(component.multiselect.dataSource.schema.model.fields, function(index, element){
+
+						vals[index] = datos[index];
+
+					});
+
+					multiselect.dataSource.add(vals);
+					multiselect.value(datos[component.name]);
+
+				}
+
+				break;
 			case 'date':
 
 				let date = kendoDatePickerNuevo({
@@ -4962,6 +5422,26 @@
 				});
 
 				break;
+			case 'kendoform':
+
+				KendoFormNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					kendoForm: component.kendoForm
+				});
+
+				break;
+			case 'dockmanager':
+
+				console.log(component);
+
+				kendoDockManagerNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					dockManager: component.dockManager
+				});
+
+				console.log('manager');
+
+			break;
 		}
 
         //return ComponentKendo;
@@ -5079,6 +5559,11 @@
 				html += '<div class="field '+ ((field.field?.wide) ? field.field.wide + ' wide' : '') +'"><select id="'+ ((field.id) || field.name) +'" class="ui vertically fitted segment" name="'+field.name+'"></select></div>';
 
 				break;
+			case 'multiselect':
+
+				html += '<div class="field '+ ((field.field?.wide) ? field.field.wide + ' wide' : '') +'"><select id="'+ ((field.id) || field.name) +'" class="ui vertically fitted segment" multiple="multiple" name="'+field.name+'"></select></div>';
+
+				break;
 			case 'calendar':
 
 				html += '<div class="field '+ ((field.field?.wide) ? field.field.wide + ' wide' : '') +'"><label>'+ ((field.label) || '&nbsp;') +'</label><div class="ui calendar" id="'+ ((field.id) || field.name) +'"><div class="ui fluid input left icon"><i class="calendar icon"></i><input type="text" name="'+field.name+'" placeholder="'+ ((field.placeholder) || field.label) +'" readonly></div></div></div>';
@@ -5155,9 +5640,9 @@
 			case 'splitter':
 				html += '<div id="'+ ((field.id) || '') +'">';
 				break;
-			case 'pan':
+			case 'dockmanager':
 
-				html += '<div id="'+ ((field.labelId) || '') +'">';
+				html += '<div id="'+ ((field.id) || '') +'">';
 
 				break;
 			case 'radiogroup':
@@ -5178,6 +5663,11 @@
 			case 'spreadsheet':
 
 				html += '<div id="'+ ((field.id) || '') +'">';
+
+				break;
+			case 'kendoform':
+
+				html += '<form id="'+ ((field.id) || '') +'"></form>';
 
 				break;
 
@@ -5387,6 +5877,41 @@
 
 		return form;
 
+	}
+
+	function kendoDataSourceNuevo(objeto){
+
+		return new kendo.data.DataSource({
+			aggregate: objeto.aggregate, // Configuración de agregados
+			autoSync: objeto.autoSync ?? false, // Sincronización automática
+			batch: objeto.batch ?? false, // Procesamiento en lotes
+			data: objeto.data, // Datos iniciales
+			filter: objeto.filter, // Filtros aplicados
+			group: objeto.group, // Agrupación de datos
+			groupPaging: objeto.groupPaging ?? false, // Paginación por grupos
+			inPlaceSort: objeto.inPlaceSort ?? false, // Ordenamiento en el lugar
+			offlineStorage: objeto.offlineStorage, // Almacenamiento offline
+			page: objeto.page, // Página inicial
+			pageSize: objeto.pageSize, // Tamaño de página
+			schema: objeto.schema, // Esquema de datos
+			serverAggregates: objeto.serverAggregates ?? false, // Agregados en el servidor
+			serverFiltering: objeto.serverFiltering ?? false, // Filtrado en el servidor
+			serverGrouping: objeto.serverGrouping ?? false, // Agrupación en el servidor
+			serverPaging: objeto.serverPaging ?? false, // Paginación en el servidor
+			serverSorting: objeto.serverSorting ?? false, // Ordenamiento en el servidor
+			sort: objeto.sort, // Ordenamiento de datos
+			transport: objeto.transport, // Transporte de datos
+			type: objeto.type, // Tipo de fuente de datos
+			change: objeto.change, // Evento de cambio
+			error: objeto.error, // Evento de error
+			push: objeto.push, // Evento de inserción
+			requestEnd: objeto.requestEnd, // Evento al finalizar la solicitud
+			requestStart: objeto.requestStart, // Evento al iniciar la solicitud
+			sync: objeto.sync // Evento de sincronización
+		});
+
+		//return dataSource;
+		
 	}
 	
 	function kendoExpansionPanelNuevo(objeto){
@@ -5609,7 +6134,7 @@
 			dataSource: new kendo.data.DataSource({
 				transport: {
 					read: {
-						url: objeto.select.dataSource?.transport?.read.url, // URL para leer los datos
+						url: objeto.select.dataSource?.transport?.read.url ?? '', // URL para leer los datos
 						dataType: objeto.select.dataSource?.transport?.read.dataType ?? "jsonp", // Tipo de datos de respuesta
 						type: objeto.select.dataSource?.transport?.read.type ?? 'post' // Método HTTP para la solicitud
 					},
@@ -5619,6 +6144,7 @@
 				serverPaging: objeto.select.dataSource?.serverPaging ?? true, // Paginación del servidor
 				serverFiltering: objeto.select.dataSource?.serverFiltering ?? true, // Filtrado del servidor
 				serverSorting: objeto.select.dataSource?.serverSorting ?? true, // Ordenamiento del servidor
+				filter: objeto.select.dataSource?.filter,
 				schema: {
 					data: objeto.select.dataSource?.schema?.data ?? 'data', // Datos del select
 					total: objeto.select.dataSource?.schema?.total ?? 'count', // Total de registros
@@ -5685,7 +6211,7 @@
 			return false;
 		}
 	
-		objeto.input.kendoMultiSelect({
+		let multiselect = objeto.input.kendoMultiSelect({
 			adaptiveMode: objeto.multiselect.adaptiveMode ?? 'none', // Modo adaptable
 			adaptiveTitle: objeto.multiselect.adaptiveTitle ?? '', // Título adaptable
 			adaptiveSubtitle: objeto.multiselect.adaptiveSubtitle ?? '', // Subtítulo adaptable
@@ -5703,7 +6229,8 @@
 			autoClose: objeto.multiselect.autoClose ?? true, // Cerrar automáticamente el menú desplegable
 			autoWidth: objeto.multiselect.autoWidth ?? false, // Ajustar automáticamente el ancho del componente
 			clearButton: objeto.multiselect.clearButton ?? true, // Mostrar botón de limpieza
-			dataSource: new kendo.data.DataSource({
+			dataSource: new kendo.data.DataSource(
+				objeto.multiselect.dataSource?.data ? { data: objeto.multiselect.dataSource?.data } : {
 				transport: {
 					read: {
 						url: objeto.multiselect.dataSource.transport.read.url, // URL para leer los datos
@@ -5733,7 +6260,10 @@
 			fixedGroupTemplate: objeto.multiselect.fixedGroupTemplate ?? '', // Plantilla para grupos fijos
 			footerTemplate: objeto.multiselect.footerTemplate ?? '', // Plantilla para el pie de página
 			inputMode: objeto.multiselect.inputMode ?? 'text', // Modo de entrada del componente
-			label: objeto.multiselect.label ?? null, // Etiqueta del componente
+			label: objeto.multiselect.label ?? {
+				content: objeto.multiselect.label?.content ?? '', // Contenido de la etiqueta
+				floating: objeto.multiselect.label?.floating ?? false, // Etiqueta flotante
+			},
 			groupTemplate: objeto.multiselect.groupTemplate ?? '', // Plantilla para grupos
 			height: objeto.multiselect.height ?? 200, // Altura del componente
 			highlightFirst: objeto.multiselect.highlightFirst ?? true, // Resaltar el primer elemento
@@ -5750,9 +6280,9 @@
 			noDataTemplate: objeto.multiselect.noDataTemplate ?? '<div class="ui mini basic red label center aligned">Sin Datos</div>', // Plantilla para cuando no hay datos
 			placeholder: objeto.multiselect.placeholder ?? '', // Marcador de posición del componente
 			popup: {
-				appendTo: objeto.select.popup?.appendTo ?? document.body, // Elemento al que se adjunta el menú desplegable
-				origin: objeto.select.popup?.origin ?? 'bottom left', // Origen del menú desplegable
-				position: objeto.select.popup?.position ?? 'top left"', // Posición del menú desplegable
+				appendTo: objeto.multiselect.popup?.appendTo ?? document.body, // Elemento al que se adjunta el menú desplegable
+				origin: objeto.multiselect.popup?.origin ?? 'bottom left', // Origen del menú desplegable
+				position: objeto.multiselect.popup?.position ?? 'top left"', // Posición del menú desplegable
 			},
 			headerTemplate: objeto.multiselect.headerTemplate ?? '', // Plantilla para el encabezado del menú desplegable
 			itemTemplate: objeto.multiselect.itemTemplate ?? '', // Plantilla para los elementos del menú desplegable
@@ -5780,9 +6310,11 @@
 			open: objeto.multiselect.open, // Evento de apertura
 			select: objeto.multiselect.select, // Evento de selección
 			deselect: objeto.multiselect.deselect, // Evento de deselección
-		});
+		}).data('kendoMultiSelect');
 
 		objeto.input.data("kendoMultiSelect").wrapper.css('margin', 0);
+
+		return multiselect;
 		
 	}
 
@@ -6730,48 +7262,6 @@
 		
 	} // Kendo Ui - Jquery
 
-	function kendoDataSourceNuevo(objeto){
-
-		return new kendo.data.DataSource({
-			aggregate: objeto.aggregate, // Configuración de agregados
-			autoSync: objeto.autoSync ?? false, // Sincronización automática
-			batch: objeto.batch ?? false, // Procesamiento en lotes
-			data: objeto.data ?? [], // Datos iniciales
-			filter: objeto.filter, // Filtros aplicados
-			group: objeto.group, // Agrupación de datos
-			groupPaging: objeto.groupPaging ?? false, // Paginación por grupos
-			inPlaceSort: objeto.inPlaceSort ?? false, // Ordenamiento en el lugar
-			offlineStorage: objeto.offlineStorage, // Almacenamiento offline
-			page: objeto.page, // Página inicial
-			pageSize: objeto.pageSize, // Tamaño de página
-			schema: {
-				type: objeto.schema?.type ?? 'json', // Tipo de esquema
-				total: objeto.schema?.total ?? 'total', // Total de registros
-				parse: objeto.schema?.parse, // Función de parseo
-				model: objeto.schema?.model, // Modelo de datos
-				groups: objeto.schema?.groups, // Grupos en el esquema
-				errors: objeto.schema?.errors ?? 'errors', // Manejo de errores
-				data: objeto.schema?.data ?? 'data', // Datos en el esquema
-				aggregates: objeto.schema?.aggregates ?? 'aggregates' // Agregados en el esquema
-			},
-			serverAggregates: objeto.serverAggregates ?? false, // Agregados en el servidor
-			serverFiltering: objeto.serverFiltering ?? false, // Filtrado en el servidor
-			serverGrouping: objeto.serverGrouping ?? false, // Agrupación en el servidor
-			serverPaging: objeto.serverPaging ?? false, // Paginación en el servidor
-			serverSorting: objeto.serverSorting ?? false, // Ordenamiento en el servidor
-			sort: objeto.sort, // Ordenamiento de datos
-			transport: objeto.transport, // Transporte de datos
-			type: objeto.type, // Tipo de fuente de datos
-			change: objeto.change, // Evento de cambio
-			error: objeto.error, // Evento de error
-			push: objeto.push, // Evento de inserción
-			requestEnd: objeto.requestEnd, // Evento al finalizar la solicitud
-			requestStart: objeto.requestStart, // Evento al iniciar la solicitud
-			sync: objeto.sync // Evento de sincronización
-		});
-		
-	}
-
 	function KendoSpreadsheetNuevo(objeto){
 
 		if (objeto.input.data("kendoSpreadsheet")) {
@@ -6918,61 +7408,67 @@
 
 	} // Kendo Ui - Jquery
 
+	function KendoFormNuevo(objeto){
+
+		// if (objeto.input.getKendoForm()) {
+		// 	console.log('Ya existe el kendoForm '+ objeto.input.attr('id'));
+		// 	return false;
+		// }
+
+		console.log('kendoForm');
+
+		let form = objeto.input.kendoForm({
+			buttonsTemplate: objeto.kendoForm.buttonsTemplate,
+			clearButton: objeto.kendoForm.clearButton ?? true,
+			focusFirst: objeto.kendoForm.focusFirst ?? false,
+			formatLabel: objeto.kendoForm.formatLabel,
+			formData: objeto.kendoForm.formData ?? {},
+			items: objeto.kendoForm.items ?? [],
+			orientation: objeto.kendoForm.orientation,
+			messages: {
+				submit: objeto.kendoForm.messages?.submit ?? 'Enviar',
+				clear: objeto.kendoForm.messages?.clear ?? 'Limpiar',
+				optional: objeto.kendoForm.messages?.optional ?? '(Opcional)'
+			},
+			validatable: {
+				validateOnBlur: objeto.kendoForm.validatable?.validateOnBlur ?? true,
+				validationSummary: objeto.kendoForm.validatable?.validationSummary ?? false,
+				errorTemplate: objeto.kendoForm.validatable?.errorTemplate
+			},
+			layout: objeto.kendoForm.layout,
+			grid: objeto.kendoForm.grid,
+			size: objeto.kendoForm.size ?? 'medium',
+			validate: objeto.kendoForm.validate,
+			validateField: objeto.kendoForm.validateField,
+			change: objeto.kendoForm.change,
+			submit: objeto.kendoForm.submit,
+			clear: objeto.kendoForm.clear
+		});
+
+		return form;
+
+
+	}
 
 
 
-// 	<div id="fileManager"></div>
-// <script>
-//     var baseUrl = "https://demos.telerik.com/service/v2/core/filemanager/";
+	//------------------------------------------------------------------------
 
-//     $("#fileManager").kendoFileManager({
-//         dataSource: {
-//         transport: {
-//             read: {
-//             method: "POST",
-//             url: baseUrl + "Read"
-//             },
-//             update: {
-//             method: "POST",
-//             url: baseUrl + "Update"
-//             },
-//             create: {
-//             method: "POST",
-//             url: baseUrl + "Create"
-//             },
-//             destroy: {
-//             method: "POST",
-//             url: baseUrl + "Destroy"
-//             }
-//         }
-//         }
-//     });
+	// function kendoDockManagerNuevo(objeto){
 
-//     var myData = [{
-//         name: "Folder",
-//         isDirectory: true,
-//         hasDirectories: true,
-//         path: "Folder",
-//         extension: "",
-//         size: 0,
-//         createdUtc: new Date(),
-//         items: [{
-//             name: "Subfolder",
-//             isDirectory: true,
-//             hasDirectories: false,
-//             path: "SubFolder",
-//             extension: "",
-//             size: 0,
-//             createdUtc: new Date()
-//         }]
-//     }];
-//     var dataSource = new kendo.data.FileManagerDataSource({
-//         data: myData,
-//         schema: kendo.data.schemas.filemanager
-//     });
+	// 	console.log(objeto);
+	// 	console.log('----');
 
-//     var filemanager = $("#fileManager").data("kendoFileManager");
-//     filemanager.setDataSource(dataSource);
+	// 	let dockManager = $("#DockManagerPrueba").kendoDockManager();
+
+	
+
+	// 	console.log(dockManager);
+	// 		return false;
+
+	// 	//return dockManager;
+
+	// }
 
 
 </script>

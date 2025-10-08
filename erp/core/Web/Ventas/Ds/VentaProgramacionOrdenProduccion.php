@@ -51,6 +51,7 @@
 				'exportaciones_cntr_i' => $jsonJoin->exportaciones_cntr_i ?? false,
 				'exportaciones_paquete' => $jsonJoin->exportaciones_paquete ?? false,
 				'exportaciones_main' => $jsonJoin->exportaciones_main ?? false,
+				'produccion_version' => $jsonJoin->produccion_version ?? false,
 				'estado' => $jsonJoin->estado ?? true
 			];
 			
@@ -113,6 +114,8 @@
 			if($joins['exportaciones_paquete']){ $sql->joinLeft(['_ep' => TBL_EXPORTACIONES_PAQUETE], '_ep.exp_pqt_id = _vpop.ven_prog_ord_prod__exp_pqt_id'); }
 
 			if($joins['exportaciones_main']){ $sql->joinLeft(['_em' => TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN], '_em.exp_prog_ord_prod_m__ven_prog_ord_prod_id = _vpop.ven_prog_ord_prod_id', ['exp_prog_ord_prod_m_id' => 'MAX(_em.exp_prog_ord_prod_m_id)'])->group('exp_prog_ord_prod_m_id'); }
+
+			if($joins['produccion_version']){ $sql->joinLeft(['_pv' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_VERSION], '_pv.prod_prog_ord_prodc_v__ven_prog_ord_prodc_id = _vpop.ven_prog_ord_prod_id')->where('_pv.prod_prog_ord_prodc_v__edo_id != '. ESTADO_ELIMINADO .' OR _pv.prod_prog_ord_prodc_v_id is null' , [], false)->order('prod_prog_ord_prodc_v_id desc'); }
 
 			if($joins['estado']){ $sql->joinLeft(['_edo' => TBL_ESTADO], '_edo.edo_id = _vpop.ven_prog_ord_prod__edo_id', ['edo_id', 'edo_nombre', 'edo_color']); }
 

@@ -18,9 +18,14 @@
 		public function Listado($datos){
 
 			$listaCampos = [
-				'ven_prog_ord_prod_prodc_id' => '_vpopp.ven_prog_ord_prod_prodc_id',
-				'ven_prog_ord_prod_prodc__edo_id' => '_vpopp.ven_prog_ord_prod_prodc__edo_id',
-				'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id' => '_vpopp.ven_prog_ord_prod_prodc__ven_prog_ord_prod_id',
+				'ven_prog_ord_prod_prodc_id' => '_vpopp.ven_prog_ord_prod_prodc_id', // id
+				'ven_prog_ord_prod_prodc__edo_id' => '_vpopp.ven_prog_ord_prod_prodc__edo_id', // estado
+				'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id' => '_vpopp.ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', // programacion orden produccion
+				'prod_prog_ord_prod_gui_prodc_id' => '_ppopgp.prod_prog_ord_prod_gui_prodc_id', // programacion orden produccion producto guia
+				'prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id' => '_ppopgp.prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id', // programacion orden produccion producto aliado a la guia producto
+				'prod_prog_ord_prod_gui_prodc__edo_id' => '_ppopgp.prod_prog_ord_prod_gui_prodc__edo_id', // estado programacion orden produccion producto guia
+				'prod_prog_ord_prod_gui_id' => '_ppopg.prod_prog_ord_prod_gui_id', // id programacion orden produccion guia
+				'prod_prog_ord_prod_gui__ven_prog_ord_prod_id' => '_ppopg.prod_prog_ord_prod_gui__ven_prog_ord_prod_id', // programacion orden produccion aliado a la guia
 
 				'ven_ord_prod_prodc_titulo' => 'COALESCE(NULLIF(_vopp.ven_ord_prod_prodc_titulo, ""), NULLIF(_vap.ven_arc_prod_titulo, ""), _vp.ven_prod_titulo)',
 				'art_codigo' => '_a.art_codigo',
@@ -30,6 +35,8 @@
 
 			$joins = [
 				'programacion_orden_produccion' => $jsonJoin->programacion_orden_produccion ?? false,
+				'programacion_orden_produccion_guia' => $jsonJoin->programacion_orden_produccion_guia ?? false,
+				'programacion_orden_produccion_producto_guia' => $jsonJoin->programacion_orden_produccion_producto_guia ?? false,
 				'orden_produccion' => $jsonJoin->orden_produccion ?? false,
 				'orden_produccion_producto' => $jsonJoin->orden_produccion_producto ?? false,
 				'archivo_producto' => $jsonJoin->archivo_producto ?? false,
@@ -44,6 +51,10 @@
 				->fromNuevo(['_vpopp' => $this->tableName], ['*', 'cantidad_disponible' => 'ven_prog_ord_prod_prodc_cantidad']);
 
 			if($joins['programacion_orden_produccion']){ $sql->joinLeft(['_vpop' => TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION], '_vpop.ven_prog_ord_prod_id = _vpopp.ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'); }
+
+			if($joins['programacion_orden_produccion_producto_guia']){ $sql->joinLeft(['_ppopgp' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO], '_ppopgp.prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id = _vpopp.ven_prog_ord_prod_prodc_id'); }
+
+			if($joins['programacion_orden_produccion_guia']){ $sql->joinLeft(['_ppopg' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA], '_ppopg.prod_prog_ord_prod_gui_id = _ppopgp.prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id AND _ppopg.prod_prog_ord_prod_gui__ven_prog_ord_prod_id = _vpopp.ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'); }
 
 			if($joins['orden_produccion']){ $sql->joinLeft(['_vop' => TBL_VENTA_ORDEN_PRODUCCION], '_vop.ven_ord_prod_id = _vpop.ven_prog_ord_prod__ven_ord_prod_id'); }
 

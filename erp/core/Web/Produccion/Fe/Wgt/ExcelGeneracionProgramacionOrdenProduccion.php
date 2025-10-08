@@ -27,7 +27,6 @@ class Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion extends Produ
 			exit();
 		}
 
-
         $meses = ['January' => 'Enero', 'February' => 'Febrero', 'March' => 'Marzo', 'April' => 'Abril', 'May' => 'Mayo', 'June' => 'Junio',
                     'July' => 'Julio', 'August' => 'Agosto', 'September' => 'Septiembre', 'October' => 'Octubre', 'November' => 'Noviembre','December' => 'Diciembre'];
 
@@ -183,7 +182,7 @@ class Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion extends Produ
                     }
                 }
 
-                $row--;
+                $row = ($row > $rowInicial) ? $row - 1 : $row;
 
                 $sheet->mergeCells('A'.$rowInicial.':A'.$row);
                 $sheet->mergeCells('B'.$rowInicial.':B'.$row);
@@ -220,9 +219,9 @@ class Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion extends Produ
             if($rsProduccionProgramacionOrdenProduccionVersion['total'] > 0 && $rsProduccionProgramacionOrdenProduccionVersion['rs'][0]['prod_prog_ord_prodc_v__edo_id'] == 1){
 
                 $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
-                $objWriter->save(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionVersion['rs'][0]['prod_prog_ord_prodc_v_directorio'].''.'.'.$rsProduccionProgramacionOrdenProduccionVersion['rs'][0]['prod_prog_ord_prodc_v_extension']);
+                $objWriter->save(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionVersion['rs'][0]['prod_prog_ord_prodc_v_directorio']);
     
-                return;
+                return $rsProduccionProgramacionOrdenProduccionVersion['rs'][0]['prod_prog_ord_prodc_v_id'];
     
             }
 
@@ -255,7 +254,7 @@ class Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion extends Produ
                     'prod_prog_ord_prodc_v_orden'                   => $version ?? 0
                 ]);
 
-                return $directorio;
+                return $rsProduccionProgramacionOrdenProduccionVersion;
 
             }
 

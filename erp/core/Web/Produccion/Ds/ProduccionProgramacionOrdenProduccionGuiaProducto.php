@@ -21,7 +21,10 @@
 				'prod_prog_ord_prod_gui_prodc_id' => '_ppopgp.prod_prog_ord_prod_gui_prodc_id', //id
 				'prod_prog_ord_prod_gui_prodc__edo_id' => '_ppopgp.prod_prog_ord_prod_gui_prodc__edo_id', // estado
 				'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id' => '_ppopgp.prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id', // programacion orden produccion guia
-                'prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id' => '_ppopgp.prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id' // programacion orden produccion producto
+                'prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id' => '_ppopgp.prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id', // programacion orden produccion producto
+
+				'prod_prog_ord_prod_gui__ven_prog_ord_prod_id' => '_ppopg.prod_prog_ord_prod_gui__ven_prog_ord_prod_id', // programacion orden produccion guia -> programacion orden produccion
+				'prod_prog_ord_prod_gui__edo_id' => '_ppopg.prod_prog_ord_prod_gui__edo_id' // estado programacion orden produccion guia
 
 			];
 

@@ -917,13 +917,12 @@
 
 	function modalProgramacionOrdenProduccion(id){
 
+		let datosDB = {};
+
 		let ModalProgramacionOrdenProduccion = modalRegistro({
             modal: {
 				id: 'ModalProgramacionOrdenProduccion',
-                title: {
-                    icon: 'file excel',
-                    content: 'Registro Programación Orden Producción'
-                },
+                title: false,
 				blurring: true,
 				closable: true,
 				class: 'fullscreen',
@@ -937,6 +936,19 @@
 
 				},
                 content: [
+					{
+						type: 'toolBar',
+						id: 'toolbarGuia',
+						toolBar: {
+							items: [
+								{
+									template: '<h5 class="ui header"><i class="file excel icon"></i><div class="content">Registro Programación Orden Producción<div class="sub header">Detalles de registro</div></div</h5>'
+								},
+								{ type: "separator" }
+							],
+							size: 'small'
+						}
+					},
 					{
                         type: 'expansion',
                         id: 'expansionGuiaOrdenProduccion',
@@ -953,8 +965,17 @@
 									autoBind: (id) ? true : false,
 									height: 700,
 									toolbar: [
-										{
-											template: '<a class="ui looping pulsating transition teal icon label" onclick="modalRegistroProgramacionOrdenProduccionGuia('+id+');"><i class="plus icon"></i> Nueva Guia</a>'
+										{ 
+											type: "button", 
+											id: 'btnCrearGuia',
+											icon: 'plus',
+											text: "Nueva Guia",
+											size: 'small',
+											click: function(){
+
+												modalRegistroProgramacionOrdenProduccionGuia(id);
+
+											}
 										}
 									],
 									dataSource: {
@@ -1068,6 +1089,7 @@
 																		switch(element.flu_acc__acc_id){
 																			case '1':
 																			case '2':
+																			case '13':
 																				actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){ modalRegistroProgramacionOrdenProduccionGuia(dataItem.prod_prog_ord_prod_gui__ven_prog_ord_prod_id, dataItem.prod_prog_ord_prod_gui_id); } });
 																				break;
 																			default:
@@ -1176,7 +1198,16 @@
 											},
 											toolbar: [
 												{
-													template: '<a class="ui looping pulsating transition teal icon label" onclick="modalRegistroProgramacionOrdenProduccionGuiaProducto('+e.data.prod_prog_ord_prod_gui__ven_prog_ord_prod_id+','+ e.data.prod_prog_ord_prod_gui_id+')"><i class="plus icon"></i> Nuevo Producto</a>'
+													type: 'button',
+													id: 'btnCrearProductoGuia',
+													icon: 'plus',
+													hidden: e.data.prod_prog_ord_prod_gui__edo_id == 6 ? true : false,
+													text: 'Nuevo Producto',
+													click: function(){
+
+														modalRegistroProgramacionOrdenProduccionGuiaProducto(e.data.prod_prog_ord_prod_gui__ven_prog_ord_prod_id,e.data.prod_prog_ord_prod_gui_id);
+
+													}
 												}
 											],
 											fields: {
@@ -1233,7 +1264,14 @@
 																		},
 																		serverFiltering: true,
 																		filter: [
-																			{ field: "estado_actual", operator: "eq", value: dataItem.prod_prog_ord_prod_gui_prodc__edo_id},
+																			{
+																				logic: 'and',
+																				filters: [
+																					{ field: "estado_actual", operator: "eq", value: dataItem.prod_prog_ord_prod_gui_prodc__edo_id},
+																					{ field: "estado_actual", operator: "neq", value: 6},
+																				]
+
+																			},
 																			{ field: "modulo", operator: "eq", value: {{ constant("MOD_SUB_PRODUCCION_PROGRAMACION") }} },
 																			{
 																				logic: 'or',
@@ -1486,14 +1524,84 @@
 						})
 					.catch(error => console.error("Error al cargar el archivo:", error));
 
-					// fetch("/produccion/wsg/procesos-produccion/point-excel-viewer?ProgramacionOrdenProduccion=" + id)  // Asegúrate de que devuelve el archivo correctamente
-					// .then(response => response.blob())  // Convierte la respuesta en un Blob
-					// .then(blob => {
-					// 	let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccion").data("kendoSpreadsheet");
-					// 		spreadsheet.fromFile(blob);
-					// 	})
-					// .catch(error => console.error("Error al cargar el archivo:", error));
+					let toolBar = uiModal.find('#toolbarGuia').data('kendoToolBar');
 
+					if(datosDB.prod_prog_ord_prodc_v__edo_id && datosDB.prod_prog_ord_prodc_v__edo_id == 6){
+						let gridGuias = uiModal.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+						gridGuias.setOptions({
+							toolbar: []
+						});
+
+					}
+
+					toolBar.add(
+						{ 
+							type: "button", 
+							id: 'btnFinalizar',
+							text: "Finalizar", 
+							hidden: !datosDB.prod_prog_ord_prodc_v__edo_id || datosDB.prod_prog_ord_prodc_v__edo_id == 6 ? true : false,
+							click: function(){
+
+								let gridGuias = uiModal.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+								modalActualizarEstado({
+									data: { id: datosDB.prod_prog_ord_prodc_v_id, table: 'ProduccionProgramacionOrdenProduccionVersion', estado: 6},
+									estado: { nombre: 'Finalizado', color: 'red'},
+									success: function(jsn){
+
+										gridGuias.setOptions({
+											toolbar: []
+										});
+
+										toolBar.hide($("#btnFinalizar"));
+										toolBar.show($("#btnRevisar"));
+
+									}
+								});
+
+							}
+						}
+					);
+
+					toolBar.add({ 
+						type: "button", 
+						id: 'btnRevisar',
+						text: "Revisar", 
+						hidden: !datosDB.prod_prog_ord_prodc_v__edo_id || datosDB.prod_prog_ord_prodc_v__edo_id == 1 ? true : false,
+						click: function(){
+
+							let gridGuias = uiModal.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+							modalActualizarEstado({
+								data: { id: datosDB.prod_prog_ord_prodc_v_id, table: 'ProduccionProgramacionOrdenProduccionVersion', estado: 1},
+								estado: { nombre: 'Revisado', color: 'olive'},
+								success: function(jsn){
+
+									gridGuias.setOptions({
+										toolbar: [
+											{ 
+												type: "button", 
+												id: 'btnCrearGuia',
+												text: "Nueva Guia",
+												icon: 'plus',
+												click: function(){
+
+													modalRegistroProgramacionOrdenProduccionGuia(id);
+
+												}
+											}
+										]
+									});
+
+									toolBar.hide($("#btnRevisar"));
+									toolBar.show($("#btnFinalizar"));
+
+								}
+							});
+
+						}
+					});
 
 				},
 				onHide: function(){
@@ -1507,12 +1615,29 @@
 					$(this).remove();
 
 				}
-            }
+            },
+			data:{
+				identificador: id,
+				ajax: {
+					url:  '/produccion/wsg/procesos-produccion/seleccionar-datos',
+					data: { table: 'ProgramacionOrdenProduccion', id : id, joins:JSON.stringify({ 
+							produccion_version: true
+						}) 
+					},
+					success: function(jsn){
+
+						datosDB = jsn.datos;
+
+					}
+				}
+			}
         });
 
 	}
 
 	function modalRegistroProgramacionOrdenProduccionGuia(op, id){
+
+		let datosDB = {};
 
 		let modalProgramacionOrdenProduccionGuia = modalRegistro({
             modal: {
@@ -1671,9 +1796,87 @@
 										data: { table: 'ProgramacionOrdenProduccionGuia', datos: { prod_prog_ord_prod_gui__ven_prog_ord_prod_id: op }},
 										success: function(jsn){
 
-											id = jsn.id;
-
 											let uiModalOp = $("#ModalProgramacionOrdenProduccion");
+
+											let version = jsn.programacionOrdenProduccionVersion;
+
+											if(!id){
+
+												let toolBar = uiModalOp.find('#toolbarGuia').data('kendoToolBar');
+
+												toolBar.remove($("#btnFinalizar"));
+												toolBar.remove($("#btnRevisar"));
+
+												toolBar.add(
+													{ 
+														type: "button", 
+														id: 'btnFinalizar',
+														text: "Finalizar", 
+														click: function(){
+
+															let gridGuias = uiModalOp.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+															modalActualizarEstado({
+																data: { id: version, table: 'ProduccionProgramacionOrdenProduccionVersion', estado: 6 },
+																estado: { nombre: 'Finalizado', color: 'red'},
+																success: function(jsn){
+
+																	gridGuias.setOptions({
+																		toolbar: []
+																	});
+
+																	toolBar.hide($("#btnFinalizar"));
+																	toolBar.show($("#btnRevisar"));
+
+																}
+															});
+
+														}
+													}
+												);
+
+												toolBar.add({ 
+													type: "button", 
+													id: 'btnRevisar',
+													text: "Revisar", 
+													hidden: true,
+													click: function(){
+
+														let gridGuias = uiModalOp.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+														modalActualizarEstado({
+															data: { id: version , table: 'ProduccionProgramacionOrdenProduccionVersion', estado: 1},
+															estado: { nombre: 'Revisado', color: 'olive'},
+															success: function(jsn){
+
+																gridGuias.setOptions({
+																	toolbar: [
+																		{ 
+																			type: "button", 
+																			id: 'btnCrearGuia',
+																			text: "Nueva Guia",
+																			icon: 'plus',
+																			click: function(){
+
+																				modalRegistroProgramacionOrdenProduccionGuia(id);
+
+																			}
+																		}
+																	]
+																});
+
+																toolBar.hide($("#btnRevisar"));
+																toolBar.show($("#btnFinalizar"));
+
+															}
+														});
+
+													}
+												});
+
+											}
+
+											id = jsn.id;
 
 											let listado = uiModalOp.find("#gridGuiasOrdenProduccion").data('kendoGrid').dataSource.read();
 
@@ -1686,13 +1889,10 @@
 											uiModal.find('#expansionGuiaOrdenProduccion').data('kendoExpansionPanel').toggle();
 											uiModal.find('#expansionGuiaOrdenProduccionArchivos').data('kendoExpansionPanel').enable(true);
 
-											uiModal.find("#gridArchivosGuiaOrdenProduccion").data('kendoGrid').setOptions({
-												toolbar: [
-													{
-														template: '<a class="ui looping pulsating transition teal icon label" onclick="modalRegistroProgramacionOrdenProduccionGuiArchivo('+jsn.id+');"><i class="plus icon"></i> Agregar Nuevo Archivo</a>',
-													}
-												]
-											});
+											uiModal.find("#gridArchivosGuiaOrdenProduccion").data('kendoGrid').dataSource._filter.filters = [
+												{ field: "prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id", operator: "eq", value: jsn.id},
+												{ field: "prod_prog_ord_prod_gui_arc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
+											];
 
 
 											uiModal.find("#viewerPdfViewGuiaXml").data("kendoPDFViewer").fromFile("/produccion/wsg/procesos-produccion/point-pdf-viewer?guia_pdf_xml=" + jsn.id);
@@ -1744,8 +1944,6 @@
 													enabled: (op) ? true : false,
 													success: function(e){
 
-														id = e.response.id;
-
 														$.toast({
 															class: 'success',
 															message: e.response.success,
@@ -1759,6 +1957,86 @@
 
 														let uiModalOp = $("#ModalProgramacionOrdenProduccion");
 
+														let version = e.response.programacionOrdenProduccionVersion;
+
+														if(!id){
+
+															let toolBar = uiModalOp.find('#toolbarGuia').data('kendoToolBar');
+
+															toolBar.remove($("#btnFinalizar"));
+															toolBar.remove($("#btnRevisar"));
+
+															toolBar.add(
+																{ 
+																	type: "button", 
+																	id: 'btnFinalizar',
+																	text: "Finalizar", 
+																	click: function(){
+
+																		let gridGuias = uiModalOp.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+																		modalActualizarEstado({
+																			data: { id: version, table: 'ProduccionProgramacionOrdenProduccionVersion', estado: 6 },
+																			estado: { nombre: 'Finalizado', color: 'red'},
+																			success: function(jsn){
+
+																				gridGuias.setOptions({
+																					toolbar: []
+																				});
+
+																				toolBar.hide($("#btnFinalizar"));
+																				toolBar.show($("#btnRevisar"));
+
+																			}
+																		});
+
+																	}
+																}
+															);
+
+															toolBar.add({ 
+																type: "button", 
+																id: 'btnRevisar',
+																text: "Revisar", 
+																hidden: true,
+																click: function(){
+
+																	let gridGuias = uiModalOp.find("#gridGuiasOrdenProduccion").data('kendoGrid');
+
+																	modalActualizarEstado({
+																		data: { id: version , table: 'ProduccionProgramacionOrdenProduccionVersion', estado: 1},
+																		estado: { nombre: 'Revisado', color: 'olive'},
+																		success: function(jsn){
+
+																			gridGuias.setOptions({
+																				toolbar: [
+																					{ 
+																						type: "button", 
+																						id: 'btnCrearGuia',
+																						text: "Nueva Guia",
+																						icon: 'plus',
+																						click: function(){
+
+																							modalRegistroProgramacionOrdenProduccionGuia(id);
+
+																						}
+																					}
+																				]
+																			});
+
+																			toolBar.hide($("#btnRevisar"));
+																			toolBar.show($("#btnFinalizar"));
+
+																		}
+																	});
+
+																}
+															});
+
+														}
+
+														id = e.response.id;
+
 														uiModalOp.find('#gridGuiasOrdenProduccion').data('kendoGrid').dataSource.read();
 
 														let uiModal = $("#modalProgramacionOrdenProduccionGuia");
@@ -1768,13 +2046,10 @@
 														uiModal.find('#expansionGuiaOrdenProduccion').data('kendoExpansionPanel').enable(true);
 														uiModal.find('#expansionGuiaOrdenProduccionArchivos').data('kendoExpansionPanel').enable(true);
 
-														uiModal.find("#gridArchivosGuiaOrdenProduccion").data('kendoGrid').setOptions({
-															toolbar: [
-																{
-																	template: '<a class="ui looping pulsating transition teal icon label" onclick="modalRegistroProgramacionOrdenProduccionGuiArchivo('+e.response.id+');"><i class="plus icon"></i> Agregar Nuevo Archivo</a>',
-																}
-															]
-														});
+														uiModal.find("#gridArchivosGuiaOrdenProduccion").data('kendoGrid').dataSource._filter.filters = [
+															{ field: "prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id", operator: "eq", value: e.response.id},
+															{ field: "prod_prog_ord_prod_gui_arc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
+														];
 
 														uiModal.find('.segment').removeClass('disabled');
 
@@ -1805,7 +2080,7 @@
 
 													},
 													error: function(e){
-														console.log(e);
+														
 
 														if (e.XMLHttpRequest.responseText) {
 
@@ -1955,10 +2230,27 @@
 									autoBind: (id) ? true : false,
 									height: 400,
 									toolbar: [
-										{
-											template: '<a class="ui looping pulsating transition teal icon label" onclick="modalRegistroProgramacionOrdenProduccionGuiArchivo('+id+');"><i class="file icon"></i> Agregar Nuevo Archivo</a>' +
-													  '<a class="ui looping pulsating transition olive icon label" onclick="modalRegistroProgramacionOrdenProduccionGuiaLink('+id+');"><i class="linkify icon"></i> Agregar Nuevo Link</a>',
+										{ 
+											type: "button", 
+											id: 'btnNuevoArchivo',
+											icon: 'upload',
+											text: "Subir Nuevo Archivo",
+											click: function(){
 
+												modalRegistroProgramacionOrdenProduccionGuiArchivo(id);
+
+											}
+										},
+										{ 
+											type: "button", 
+											id: 'btnNuevoLink',
+											icon: 'link',
+											text: "Subir Nuevo Link",
+											click: function(){
+
+												modalRegistroProgramacionOrdenProduccionGuiaLink(id);
+
+											}
 										}
 									],
 									dataSource: {
@@ -2234,6 +2526,19 @@
 
 					$(this).find("#viewerPdfViewGuiaXml").data("kendoPDFViewer").fromFile("/produccion/wsg/procesos-produccion/point-pdf-viewer?guia_pdf_xml=" + id);
 
+					if(datosDB.prod_prog_ord_prod_gui__edo_id == 6){
+
+						$(this).find("#uploadGuiaXML").data('kendoUpload').disable();
+						$(this).find("#uploadGuiaPDF").data('kendoUpload').disable();
+
+						$(this).find("#formRegistroProgramacionOrdenProduccionGuia").find('button').addClass('disabled');
+
+						$(this).find("#gridArchivosGuiaOrdenProduccion").data('kendoGrid').setOptions({
+							toolbar: []
+						});
+
+					}
+
 				},
 				onHide: function(){			
 
@@ -2257,7 +2562,7 @@
 					data: { table: 'ProgramacionOrdenProduccionGuia', id : id},
 					success: function(jsn){
 
-						console.log(jsn);
+						datosDB = jsn.datos;
 
 					}
 				}
@@ -4085,6 +4390,14 @@
 				});
 
 				break;
+			case 'toolbar':
+
+				kendoToolBarNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					toolBar: component.toolBar
+				});
+
+				break;
 		}
 
         //return ComponentKendo;
@@ -4304,6 +4617,11 @@
 				html += '<div id="'+ ((field.id) || '') +'">';
 
 				break;
+			case 'toolbar':
+
+				html += '<div id="'+ ((field.id) || '') +'" class="ui segment raised"></div>';
+
+				break;
 
 			default:
 				html += '';
@@ -4323,7 +4641,7 @@
 			blurring: true,
 			inverted: true,
 			allowMultiple: true,
-			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
+			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span><div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
 			class: 'basic',
 			classTitle: 'center aligned',
 			classActions: 'center aligned',
@@ -4348,6 +4666,7 @@
 						data: objeto.data,
 						success: function(response, textStatus, xhr) {
 							
+							//console.log('Éxito:', response);
 							dimmerEstado.dimmer('hide');
 							$.toast({ class: 'success', message: response.success, position: 'bottom right', showIcon: true });
 							modalEstado.modal('hide');
@@ -4755,7 +5074,7 @@
 			dataSource: new kendo.data.DataSource({
 				transport: {
 					read: {
-						url: objeto.select.dataSource?.transport?.read.url, // URL para leer los datos
+						url: objeto.select.dataSource?.transport?.read.url ?? '', // URL para leer los datos
 						dataType: objeto.select.dataSource?.transport?.read.dataType ?? "jsonp", // Tipo de datos de respuesta
 						type: objeto.select.dataSource?.transport?.read.type ?? 'post' // Método HTTP para la solicitud
 					},
@@ -4765,6 +5084,7 @@
 				serverPaging: objeto.select.dataSource?.serverPaging ?? true, // Paginación del servidor
 				serverFiltering: objeto.select.dataSource?.serverFiltering ?? true, // Filtrado del servidor
 				serverSorting: objeto.select.dataSource?.serverSorting ?? true, // Ordenamiento del servidor
+				filter: objeto.select.dataSource?.filter,
 				schema: {
 					data: objeto.select.dataSource?.schema?.data ?? 'data', // Datos del select
 					total: objeto.select.dataSource?.schema?.total ?? 'count', // Total de registros
@@ -6431,6 +6751,25 @@
 			},
 		}).data("kendoFileManager");
 
+	}
+
+	function kendoToolBarNuevo(objeto){
+
+		let toolBar = objeto.input.kendoToolBar({
+			resizable: objeto.toolBar.resizable ?? true,
+			items: objeto.toolBar.items,
+			navigateOnTab: objeto.toolBar.navigateOnTab ?? false,
+			overflow: objeto.toolBar.overflow ?? false,
+			size: objeto.toolBar.size ?? 'medium',
+			click: objeto.toolBar.click,
+			close: objeto.toolBar.close,
+			open: objeto.toolBar.open,
+			toggle: objeto.toolBar.toggle,
+			overflowClose: objeto.toolBar.overflowClose,
+			overflowOpen: objeto.toolBar.overflowOpen
+		});
+
+		return toolBar;
 	}
 
 </script>

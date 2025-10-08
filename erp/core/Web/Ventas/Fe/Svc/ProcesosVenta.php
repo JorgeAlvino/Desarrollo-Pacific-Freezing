@@ -902,7 +902,8 @@ class Ventas_Fe_Svc_ProcesosVenta
                         $tblVentaOrdenProduccionProducto->insert([
                             'ven_ord_prod_prodc__ven_ord_prod_id'	=> $rsVentaOrdenProduccion['ven_ord_prod_id'],
                             'ven_ord_prod_prodc__ven_arc_prod_id'   => $producto['ven_arc_prod_id'],
-                            'ven_ord_prod_prodc__ven_prod_id'		=> $producto['ven_arc_prod__ven_prod_id']
+                            'ven_ord_prod_prodc__ven_prod_id'		=> $producto['ven_arc_prod__ven_prod_id'],
+                            'ven_ord_prod_prodc_unir'               => $producto['ven_arc_prod_unir']
                         ]);
 
                     }
