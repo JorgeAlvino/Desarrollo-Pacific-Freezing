@@ -468,7 +468,8 @@ class Documentos_Fe_VerOrden
                 $volt->rsDocumentoCuentas = $rsDocumentoCuentas;
             }
         }
-        
+    
+
 		$volt->SessionSubModulo = 'Ver Orden';
 		$volt->SessionModulo = 'Documentos';
 

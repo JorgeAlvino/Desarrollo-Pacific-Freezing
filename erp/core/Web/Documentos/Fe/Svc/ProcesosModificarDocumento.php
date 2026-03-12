@@ -559,10 +559,12 @@ class Documentos_Fe_Svc_ProcesosModificarDocumento
                     'dcu_fecha_vencimiento' => $fechaVencimiento->format('Y-m-d'),
                     'dcu_dtp_id'            => $_POST['RD_iptTipoPago'],
                     'dcu_dfp_id'            => $_POST['RD_iptFormaPago'],
-                    //'dcu_pdi_id' 			=> $_POST['RD_iptPeriodoSemana'],
+                    'dcu_pdi_id' 			=> $_POST['RD_iptPeriodoSemana'],
                     'dcu_contiene'          => $_POST['RD_iptContiene'],
                     'dcu_observacion'       => $_POST['RD_iptObservacion']
                 ];
+
+
                 
                 if($_POST['RD_iptBloqueo'])
 				{
@@ -2706,6 +2708,17 @@ class Documentos_Fe_Svc_ProcesosModificarDocumento
 
                 $tblDcnDocumento->update($dataDocumentoUpdate, ['conditions' => 'dcu_id = ?', 'bind' => [$_POST['RD_iptIdDocumento']]]);
 
+                // nueva integracion temporal 
+
+                $tblDcnDocumentoOrdenPago = new Documentos_Ds_DcnDocumentoOrdenPago();
+
+                $dataOrdenPago_ = [
+                    'op_pdi_id' =>  $_POST['RD_iptPeriodoSemana']
+                ];
+
+                $tblDcnDocumentoOrdenPago->update($dataOrdenPago_, ['conditions' => 'op_dcu_id = ?', 'bind' => [$_POST['RD_iptIdDocumento']]]);
+
+                //-------------------------------------------------
                 // Registro sucesos
                 global $scs;
 

@@ -1598,6 +1598,7 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                         'f_emision'         => $item['dcu_fecha_emision'],
                         'importe'             => '<div style="color: orange; font-weight: bold;">' . $item['tim_simbolo'] . ' ' . $item['dcu_importe'] . '</div>',
                         'importe_neto'        => '<div style="color: orange; font-weight: bold;">' . $item['tim_simbolo'] . ' ' . $item['dcu_importe_neto'] . '</div>',
+                        'op_importe' => $item['tim_simbolo'] . ' ' . $item['op_importe'],
                         'codigo_libro'        => '<div style="color: orange; font-weight: bold;">' . $codigoLibro . '</div>',
                         'correlativo'        => '<div style="color: orange; font-weight: bold;">' . $correlativo . '</div>',
                         'detraccion'        => '<div style="color: orange; font-weight: bold;">' . $item['detraccion'] . '</div>',
@@ -1607,7 +1608,8 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                         'serieOrden'        => '<div style="color: orange; font-weight: bold;">' . $item['dcu_serie'] . '-' . $item['dcu_numero'] . '-' . $item['op_id'] . '</div>',
                         'tipo_pago'            => '<div style="color: orange; font-weight: bold;">' . $item['dtp_nombre'] . '</div>',
                         'importe_nc'            => 0,
-                        'importe_nd'            => 0
+                        'importe_nd'            => 0,
+                        'importe_regimen'   => $item['drc_importe_total']
                     ];
                 } else {
                     $listaDocumentosFinancieros[$key] = [
@@ -1636,18 +1638,23 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                         'f_emision'         => $item['dcu_fecha_emision'],
                         'importe'             => $item['tim_simbolo'] . ' ' . $item['dcu_importe'],
                         'importe_neto'        => $item['tim_simbolo'] . ' ' . $item['dcu_importe_neto'],
+                        'op_importe'        => $item['tim_simbolo'] . ' ' . $item['op_importe'],
                         'codigo_libro'        => $codigoLibro,
                         'correlativo'        => $correlativo,
                         'detraccion'        => $item['detraccion'],
                         'retencion'            => $retencion,
-                        'importeOrden'      => $item['tim_simbolo'] . ' ' . $item['op_importe'],
+                        'importeOrden'      => $item['tim_simbolo'] . ' ' . ( ($item['dcu_tipo_regimen'] > 1)  ? $item['drc_importe_total'] : $item['op_importe']),
                         'fvncorden'            => $item['op_fecha_venc'],
                         'serieOrden'        => $item['dcu_serie'] . '-' . $item['dcu_numero'] . '-' . $item['op_id'],
                         'tipo_pago'            => $item['dtp_nombre'],
                         'importe_nc'            => 0,
-                        'importe_nd'            => 0
+                        'importe_nd'            => 0,
+                        'importe_regimen'   => $item['drc_importe_total']
                     ];
                 }
+
+                //var_dump($item);
+                
 
                 if($item['dcu_nota_dcu_id']){
 
@@ -1656,8 +1663,6 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                     $item['dcu_nota_dcu_id'] = explode(',',str_replace(["[", "]", '"'], "", $item['dcu_nota_dcu_id']));
 
                     foreach($item['dcu_nota_dcu_id'] as $nota){
-
-                      
 
                         $rsNota = $tblDcnDocumento->getRow(['dcu_id' => $nota]);
 
@@ -5771,9 +5776,11 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                 $tblDcnDocumento = new Documentos_Ds_DcnDocumento();
                 $tblPrpProgramacion = new Programacion_Ds_PrpProgramacion();
                 $tblPrpProgramacionDetalle = new Programacion_Ds_PrpProgramacionDetalle();
+                $tblDcnDocumentoRegimen = new Documentos_Ds_DcnDocumentoRegimen();
 
                 $rsPeriodo = $tblPeriodo->getPeriodoActual();
                 $rsDcnDocumento = $tblDcnDocumento->getRow(['dcu_id' => $idDocumento]);
+                $rsDcnDocumentoRegimen = $tblDcnDocumentoRegimen->getRow(['dcr_dcu_id' => $idDocumento]);
 
                 //Solución implementada por el ticket 2767 y 2768, este error solo ocurre a fin de año en los cambios de semana
                 $tblPeriodoSemanaIso = new Main_Ds_PeriodoSemanaIso();
@@ -5787,7 +5794,14 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                 if ($rsDcnDocumento !== FALSE) {
                     // Registra programación
                     $rsPrpProgramacion = $tblPrpProgramacion->getsetProgramacionEmpresaPeriodoSemana($rsDcnDocumento['dcu_emp_id'], $rsDcnDocumento['dcu_loc_id'], $rsPeriodo['prd_id'], $semana);
-                    
+
+                    $importeTotal = $rsOrden['op_importe'];
+
+                    if($rsDcnDocumentoRegimen !== FALSE && $rsDcnDocumentoRegimen['dcr_tipo_regimen'] > 1){
+                    	
+                    	$importeTotal = $rsDcnDocumentoRegimen['drc_importe_total'];
+                    	
+                    }
                     
                     if ($rsPrpProgramacion !== FALSE) {
                     	
@@ -5813,14 +5827,13 @@ class Documentos_Fe_Svc_ProcesosListadoDocumento
                             'pgd_ptp_id'                => $rsDcnDocumento['dcu_dtp_id'],
                             'pgd_pfp_id'                => $rsDcnDocumento['dcu_dfp_id'],
                             'pgd_tim_id'                => $rsDcnDocumento['dcu_tim_id'],
-                            'pgd_monto_pago'            => $rsOrden['op_importe'],
+                            'pgd_monto_pago'            => $importeTotal,
+                            //'pgd_monto_pago'            => $rsOrden['op_importe'],
                             'pgd_fecha_registro'        => $fechaRegistro->format('Y-m-d'),
                             'pgd_hora_registro'         => $fechaRegistro->format('H:i:s'),
                             'pgd_usu_id_creador'        => $_SESSION[FE_USER_SESSION]['usu_id'],
                             'pgd_prs_id_creador'        => $_SESSION[FE_USER_SESSION]['usu_prs_id']
                         ];
-                        
-                        
 
                         // Registra programación detalle
                         $idItemProgramacionDetalle = $tblPrpProgramacionDetalle->insert($datosDocumentoProgramacion);

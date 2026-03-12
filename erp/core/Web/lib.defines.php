@@ -8,6 +8,14 @@ define('APP_KEY_ROOT', '6qjl7l5fzbgbt32ib7b94wml29');
 define('STATUS_OK', 2);
 define('STATUS_FAIL', 1);
 
+/* ------------------ Bitacora (en prueba)---------------- */
+
+define('TBL_BITACORA', 'ws_bitacora');
+
+define('IMPACTO_ALTO', 'alto');
+define('IMPACTO_MEDIO', 'medio');
+define('IMPACTO_BAJO', 'bajo');
+
 /* ------------------ Acciones Global (en prueba)---------------- */
 
 define('TBL_ACCION', 'ws_accion');
@@ -25,6 +33,8 @@ define('ACCION_ARCHIVAR', 9);
 define('ACCION_RESTAURAR', 10);
 define('ACCION_FINALIZAR', 11);
 define('ACCION_DESCARGAR', 12);
+define('ACCION_VER', 13);
+define('ACCION_REEMPLAZAR', 14);
 
 /* ------------------ Estados Global (en prueba)---------------- */
 
@@ -40,6 +50,7 @@ define('ESTADO_FINALIZADO', 6);
 define('ESTADO_ELIMINADO', 7);
 define('ESTADO_REVISADO', 8);
 define('ESTADO_ACTUALIZADO', 9);
+define('ESTADO_REEMPLAZADO', 10);
 
 /* --------------------- Ventas --------------------- */
 
@@ -98,6 +109,8 @@ define('TBL_EXPORTACIONES_PAQUETE', 'ws_exportaciones__paquete');
 define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_VERSION', 'ws_exportaciones__programacion_orden_produccion_version');
 define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_ACCION', 'ws_exportaciones__programacion_orden_produccion_accion');
 define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN', 'ws_exportaciones__programacion_orden_produccion_main');
+define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN_VERSION', 'ws_exportaciones__programacion_orden_produccion_main_version');
+define('TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN_PRODUCTO', 'ws_exportaciones__programacion_orden_produccion_main_producto');
 
 /* ------------------------------------------------------------------ */
 
@@ -108,6 +121,8 @@ define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA', 'ws_produccion__prog
 define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ARCHIVO', 'ws_produccion__programacion_orden_produccion_guia_archivo');
 define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO', 'ws_produccion__programacion_orden_produccion_guia_producto');
 define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ACCION', 'ws_produccion__programacion_orden_produccion_guia_accion');
+define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO', 'ws_produccion__programacion_orden_produccion_guia_pre');
+define('TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO', 'ws_produccion__programacion_orden_produccion_guia_pre_arc');
 
 /* ------------------------------------------------------------------ */
 
@@ -833,6 +848,28 @@ define('DIR_RENDICIONES_FILES_TMP', DATA_DIR . DS . 'rendiciones' . DS . 'tmp');
 //define('SUNAT_URL_CONSULTA_20', 'http://cde.pacificfreezing.pe:8888');
 //define('SUNAT_AUTORIZACION_RESOLUCION_20', '8989789789/SUNAT');
 
+/********** GLOBAL OCEAN SAC (38) **********/
+
+define('RUC_EMP_38', '20524087848');
+
+// Rutas de almacenamiento de envío y respuesta de documentos electrónicos en el módulo de facturación
+define('DIR_FACTURACION_EMP_SEND_38', DATA_DIR . DS . 'facturacion' . DS . '38' . DS . 'send');
+define('DIR_FACTURACION_EMP_RESP_38', DATA_DIR . DS . 'facturacion' . DS . '38' . DS . 'resp');
+
+// Rutas de almacenamiento de XML y CDR en el módulo de documentos
+define('DIR_DOCUMENTOS_EMP_ADJUNTO_38', DATA_DIR . DS . 'documentos' . DS . '38' . DS . 'adjunto');
+define('DIR_DOCUMENTOS_EMP_FILES_38', DATA_DIR . DS . 'documentos' . DS . '38' . DS . 'files');
+
+// Ruta de almacenamiento de archivos .txt y comprobantes de pago masivo de proveedores
+define('DIR_PAGOS_ORDENES_PAGO_TXT_38', DATA_DIR . DS . 'pagos' . DS . '38' . DS . 'txt');
+define('DIR_PAGOS_ORDENES_PAGO_COMPROBANTES_38', DATA_DIR . DS . 'pagos' . DS . '38' . DS . 'comprobantes');
+
+// Ruta de almacenamiento de vouchers de pago
+define('DIR_PAGOS_ORDENES_PAGO_VOUCHERS_38', DATA_DIR . DS . 'pagos' . DS . '38' . DS . 'vouchers');
+
+// Ruta de almacenamiento de rendiciones
+define('DIR_RENDICIONES_EMP_ADJUNTO_38', DATA_DIR . DS . 'rendiciones' . DS . '38' . DS . 'adjunto');
+
 
 /********** MARCAMPO S.A.C (39) **********/
 
@@ -841,6 +878,7 @@ define('DIR_DOCUMENTOS_EMP_PDF_11', DATA_DIR . DS . 'documentos' . DS . '11' . D
 define('DIR_DOCUMENTOS_EMP_PDF_19', DATA_DIR . DS . 'documentos' . DS . '19' . DS . 'pdf');
 define('DIR_DOCUMENTOS_EMP_PDF_20', DATA_DIR . DS . 'documentos' . DS . '20' . DS . 'pdf');
 define('DIR_DOCUMENTOS_EMP_PDF_31', DATA_DIR . DS . 'documentos' . DS . '31' . DS . 'pdf');
+define('DIR_DOCUMENTOS_EMP_PDF_38', DATA_DIR . DS . 'documentos' . DS . '38' . DS . 'pdf');
 define('DIR_DOCUMENTOS_EMP_PDF_39', DATA_DIR . DS . 'documentos' . DS . '39' . DS . 'pdf');
 define('DIR_DOCUMENTOS_EMP_PDF_42', DATA_DIR . DS . 'documentos' . DS . '42' . DS . 'pdf');
 define('DIR_DOCUMENTOS_EMP_PDF_43', DATA_DIR . DS . 'documentos' . DS . '43' . DS . 'pdf');

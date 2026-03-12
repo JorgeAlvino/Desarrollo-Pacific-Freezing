@@ -1379,7 +1379,7 @@ function bmgLogin(
 
         $sql = 'select * from ' . $objUser . ' where ' . $userField . ' =?';
 
-        $row = $db->fetchOne($sql, PHALCON_DB_FETCH_OBJ, array($userValue));
+        $row = $db->fetchOne($sql, Phalcon\Db::FETCH_OBJ, array($userValue));
     }
 
 

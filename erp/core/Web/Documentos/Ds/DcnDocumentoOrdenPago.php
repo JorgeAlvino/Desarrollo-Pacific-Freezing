@@ -617,6 +617,8 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
 
     public function getDocumentosFinancierosAdministradorNuevo($params = '', $esReporte = false)
     {
+
+        
         $listaCampos = [
             'id_orden'          => 'do.dcu_id',
             'tipo_documento'    => 'do.dcu_tdo_id',
@@ -642,7 +644,8 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
             'f_registro'        => 'do.dcu_fecha_registro',
             'h_registro'        => 'do.dcu_hora_registro',
             'importeOrden'      => 'op.op_importe',
-            'fvncorden'         => 'op.op_fecha_venc',
+            // 'fvncorden'         => 'op.op_fecha_venc',
+            'fvncorden'         => "DATE_FORMAT( CONVERT_TZ(op.op_fecha_venc, @@session.time_zone, '+00:00')  ,'%Y-%m-%dT%H:%i:%s.000Z')",
             'tipo_pago'         => 'ti.dtp_nombre'
         ];
 
@@ -667,10 +670,10 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
 
         $sql->select()
             ->from(array('op' => $this->tableName), array('op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'))
-            ->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'do.dcu_id = op.op_dcu_id', array('dcu_id', 'dcu_formateo', 'dcu_nota_dcu_id', 'dcu_anexos', 'dcu_correlativo_libro', 'dcu_codigo_libro', 'dcu_serie' => 'IF(dcu_serie != "", dcu_serie, "- - -")', 'dcu_numero' => 'IF(dcu_numero != "", dcu_numero, "- - -")', 'dcu_rte_numero', 'dcu_rte_nombre', 'dcu_fecha_emision', 'dcu_importe', 'dcu_importe_neto', 'dcu_estado', 'dcu_contiene' => 'CASE WHEN dcu_contiene = 1 THEN "- - -" WHEN dcu_contiene = 2 THEN "LE" ELSE "FN" END', 'dcu_prs_id_propietario', 'dcu_usu_id_propietario', 'dcu_fecha_registro', 'dcu_hora_registro'))
+            ->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'do.dcu_id = op.op_dcu_id', array('dcu_id', 'dcu_formateo', 'dcu_nota_dcu_id', 'dcu_anexos', 'dcu_correlativo_libro', 'dcu_codigo_libro', 'dcu_serie' => 'IF(dcu_serie != "", dcu_serie, "- - -")', 'dcu_numero' => 'IF(dcu_numero != "", dcu_numero, "- - -")', 'dcu_rte_numero', 'dcu_rte_nombre', 'dcu_fecha_emision', 'dcu_importe', 'dcu_importe_neto', 'dcu_estado', 'dcu_contiene' => 'CASE WHEN dcu_contiene = 1 THEN "- - -" WHEN dcu_contiene = 2 THEN "LE" ELSE "FN" END', 'dcu_prs_id_propietario', 'dcu_usu_id_propietario', 'dcu_fecha_registro', 'dcu_hora_registro', 'dcu_tipo_regimen'))
             ->joinLeft(array('ds' => TBL_DCN_DOCUMENTO_SUNAT), 'ds.dcs_dcu_id = do.dcu_id', array('dcs_consulta_xml_code', 'dcs_consulta_xml_description'))
             ->joinLeft(array('td' => TBL_DCN_TIPO_DOCUMENTO), 'do.dcu_tdo_id = td.tdo_id', array('tdo_id', 'tdo_nombre', 'tdo_abreviatura'))
-            ->joinLeft(array('dr' => TBL_DCN_DOCUMENTO_REGIMEN), 'dr.dcr_dcu_id = op.op_dcu_id', array('dcr_id', 'detraccion' => 'IF(dr.dcr_tipo_regimen = 2, dr.drc_monto_pct, "- - -")', 'retencion' => 'IF(dr.dcr_tipo_regimen = 3, dr.drc_monto_pct, "- - -")'))
+            ->joinLeft(array('dr' => TBL_DCN_DOCUMENTO_REGIMEN), 'dr.dcr_dcu_id = op.op_dcu_id', array('dcr_id', 'detraccion' => 'IF(dr.dcr_tipo_regimen = 2, dr.drc_monto_pct, "- - -")', 'retencion' => 'IF(dr.dcr_tipo_regimen = 3, dr.drc_monto_pct, "- - -")', 'drc_importe_total'))
             ->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'op.op_pdi_id = pi.pdi_id', array('pdi_numero' => 'IF(pdi_numero != "", pdi_numero, "- - -")'))
             ->joinLeft(array('tm' => TBL_FCT_TIPO_MONEDA), 'do.dcu_tim_id = tm.tim_id', array('tim_id', 'tim_descripcion', 'tim_simbolo', 'tim_terminacion'))
             ->joinLeft(array('dc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'dc.dre_dcu_id = op.op_dcu_id and dc.dre_dcc_id IS NULL', array('dre_id'))
@@ -727,7 +730,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                     } else {
                                         $iValFilter = $iFilter->value;
                                     }
-                                } elseif ($iFilter->field == 'f_emision') {
+                                } elseif ($iFilter->field == 'f_emision'){ // Excepción para campo del tipo fecha{
                                     if ($iFilter->value != '') {
                                         $fechaFiltro = new DateTime($iFilter->value);
                                         $iValFilter = $fechaFiltro->format('Y-m-d');
@@ -888,6 +891,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
             'serie'             => 'do.dcu_serie',
             'numero'            => 'do.dcu_numero',
             'f_emision'         => 'do.dcu_fecha_emision',
+            'fvncorden'         => 'op.op_fecha_venc',
             'importe'           => 'do.dcu_importe',
             'empresa'           => 'do.dcu_emp_id',
             'area'              => 'ea.ema_area',
@@ -924,10 +928,10 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
 
         $sql->select()
             ->from(array('op' => $this->tableName), array('op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'))
-            ->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'do.dcu_id = op.op_dcu_id', array('dcu_id', 'dcu_formateo', 'dcu_nota_dcu_id', 'dcu_anexos', 'dcu_correlativo_libro', 'dcu_codigo_libro', 'dcu_serie' => 'IF(dcu_serie != "", dcu_serie, "- - -")', 'dcu_numero' => 'IF(dcu_numero != "", dcu_numero, "- - -")', 'dcu_rte_numero', 'dcu_rte_nombre', 'dcu_fecha_emision', 'dcu_importe', 'dcu_importe_neto', 'dcu_estado', 'dcu_contiene' => 'CASE WHEN dcu_contiene = 1 THEN "- - -" WHEN dcu_contiene = 2 THEN "LE" ELSE "FN" END', 'dcu_prs_id_propietario', 'dcu_usu_id_propietario', 'dcu_fecha_registro', 'dcu_hora_registro'))
+            ->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'do.dcu_id = op.op_dcu_id', array('dcu_id', 'dcu_formateo', 'dcu_nota_dcu_id', 'dcu_anexos', 'dcu_correlativo_libro', 'dcu_codigo_libro', 'dcu_serie' => 'IF(dcu_serie != "", dcu_serie, "- - -")', 'dcu_numero' => 'IF(dcu_numero != "", dcu_numero, "- - -")', 'dcu_rte_numero', 'dcu_rte_nombre', 'dcu_fecha_emision', 'dcu_importe', 'dcu_importe_neto', 'dcu_estado', 'dcu_contiene' => 'CASE WHEN dcu_contiene = 1 THEN "- - -" WHEN dcu_contiene = 2 THEN "LE" ELSE "FN" END', 'dcu_prs_id_propietario', 'dcu_usu_id_propietario', 'dcu_fecha_registro', 'dcu_hora_registro', 'dcu_tipo_regimen'))
             ->joinLeft(array('ds' => TBL_DCN_DOCUMENTO_SUNAT), 'ds.dcs_dcu_id = do.dcu_id', array('dcs_consulta_xml_code', 'dcs_consulta_xml_description'))
             ->joinLeft(array('td' => TBL_DCN_TIPO_DOCUMENTO), 'do.dcu_tdo_id = td.tdo_id', array('tdo_id', 'tdo_nombre', 'tdo_abreviatura'))
-            ->joinLeft(array('dr' => TBL_DCN_DOCUMENTO_REGIMEN), 'dr.dcr_dcu_id = op.op_dcu_id', array('dcr_id', 'detraccion' => 'IF(dr.dcr_tipo_regimen = 2, dr.drc_monto_pct, "- - -")', 'retencion' => 'IF(dr.dcr_tipo_regimen = 3, dr.drc_monto_pct, "- - -")'))
+            ->joinLeft(array('dr' => TBL_DCN_DOCUMENTO_REGIMEN), 'dr.dcr_dcu_id = op.op_dcu_id', array('dcr_id', 'detraccion' => 'IF(dr.dcr_tipo_regimen = 2, dr.drc_monto_pct, "- - -")', 'retencion' => 'IF(dr.dcr_tipo_regimen = 3, dr.drc_monto_pct, "- - -")', 'drc_importe_total'))
             ->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'op.op_pdi_id = pi.pdi_id', array('pdi_numero' => 'IF(pdi_numero != "", pdi_numero, "- - -")'))
             ->joinLeft(array('tm' => TBL_FCT_TIPO_MONEDA), 'do.dcu_tim_id = tm.tim_id', array('tim_id', 'tim_descripcion', 'tim_simbolo', 'tim_terminacion'))
             ->joinLeft(array('dc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'dc.dre_dcu_id = op.op_dcu_id and dc.dre_dcc_id IS NULL', array('dre_id'))
@@ -1004,7 +1008,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                     } else {
                                         $iValFilter = $iFilter->value;
                                     }
-                                } elseif ($iFilter->field == 'f_emision') {
+                                } elseif ($iFilter->field == 'f_emision' || $iFilter->field == 'fvncorden'){ // Excepción para campo del tipo fecha{
                                     if ($iFilter->value != '') {
                                         $fechaFiltro = new DateTime($iFilter->value);
                                         $iValFilter = $fechaFiltro->format('Y-m-d');
@@ -1031,7 +1035,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                 } else {
                                     $valFilter = $filter->value;
                                 }
-                            } elseif ($filter->field == 'f_emision') // Excepción para campo del tipo fecha
+                            } elseif ($filter->field == 'f_emision' || $iFilter->field == 'fvncorden') // Excepción para campo del tipo fecha
                             {
                                 if ($filter->value != '') {
                                     $fechaFiltro = new DateTime($filter->value);
@@ -1068,7 +1072,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                     } else {
                                         $iValFilter = $iFilter->value;
                                     }
-                                } elseif ($iFilter->field == 'f_emision') {
+                                } elseif ($iFilter->field == 'f_emision' || $iFilter->field == 'fvncorden') {
                                     if ($iFilter->value != '') {
                                         $fechaFiltro = new DateTime($iFilter->value);
                                         $iValFilter = $fechaFiltro->format('Y-m-d');
@@ -1093,7 +1097,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                 } else {
                                     $valFilter = $filter->value;
                                 }
-                            } elseif ($iFilter->field == 'f_emision') {
+                            } elseif ($iFilter->field == 'f_emision' || $iFilter->field == 'fvncorden') {
                                 if ($iFilter->value != '') {
                                     $fechaFiltro = new DateTime($iFilter->value);
                                     $iValFilter = $fechaFiltro->format('Y-m-d');
@@ -1165,6 +1169,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
             'serie'             => 'do.dcu_serie',
             'numero'            => 'do.dcu_numero',
             'f_emision'         => 'do.dcu_fecha_emision',
+            'fvncorden'         => 'op.op_fecha_venc',
             'importe'           => 'do.dcu_importe',
             'empresa'           => 'do.dcu_emp_id',
             'area'              => 'ea.ema_area',
@@ -1201,10 +1206,10 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
 
         $sql->select()
             ->from(array('op' => $this->tableName), array('op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'))
-            ->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'do.dcu_id = op.op_dcu_id', array('dcu_id', 'dcu_formateo', 'dcu_nota_dcu_id', 'dcu_anexos', 'dcu_correlativo_libro', 'dcu_codigo_libro', 'dcu_serie' => 'IF(dcu_serie != "", dcu_serie, "- - -")', 'dcu_numero' => 'IF(dcu_numero != "", dcu_numero, "- - -")', 'dcu_rte_numero', 'dcu_rte_nombre', 'dcu_fecha_emision', 'dcu_importe', 'dcu_importe_neto', 'dcu_estado', 'dcu_contiene' => 'CASE WHEN dcu_contiene = 1 THEN "- - -" WHEN dcu_contiene = 2 THEN "LE" ELSE "FN" END', 'dcu_prs_id_propietario', 'dcu_usu_id_propietario', 'dcu_fecha_registro', 'dcu_hora_registro'))
+            ->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'do.dcu_id = op.op_dcu_id', array('dcu_id', 'dcu_formateo', 'dcu_nota_dcu_id', 'dcu_anexos', 'dcu_correlativo_libro', 'dcu_codigo_libro', 'dcu_serie' => 'IF(dcu_serie != "", dcu_serie, "- - -")', 'dcu_numero' => 'IF(dcu_numero != "", dcu_numero, "- - -")', 'dcu_rte_numero', 'dcu_rte_nombre', 'dcu_fecha_emision', 'dcu_importe', 'dcu_importe_neto', 'dcu_estado', 'dcu_contiene' => 'CASE WHEN dcu_contiene = 1 THEN "- - -" WHEN dcu_contiene = 2 THEN "LE" ELSE "FN" END', 'dcu_prs_id_propietario', 'dcu_usu_id_propietario', 'dcu_fecha_registro', 'dcu_hora_registro', 'dcu_tipo_regimen'))
             ->joinLeft(array('ds' => TBL_DCN_DOCUMENTO_SUNAT), 'ds.dcs_dcu_id = do.dcu_id', array('dcs_consulta_xml_code', 'dcs_consulta_xml_description'))
             ->joinLeft(array('td' => TBL_DCN_TIPO_DOCUMENTO), 'do.dcu_tdo_id = td.tdo_id', array('tdo_id', 'tdo_nombre', 'tdo_abreviatura'))
-            ->joinLeft(array('dr' => TBL_DCN_DOCUMENTO_REGIMEN), 'dr.dcr_dcu_id = op.op_dcu_id', array('dcr_id', 'detraccion' => 'IF(dr.dcr_tipo_regimen = 2, dr.drc_monto_pct, "- - -")', 'retencion' => 'IF(dr.dcr_tipo_regimen = 3, dr.drc_monto_pct, "- - -")'))
+            ->joinLeft(array('dr' => TBL_DCN_DOCUMENTO_REGIMEN), 'dr.dcr_dcu_id = op.op_dcu_id', array('dcr_id', 'detraccion' => 'IF(dr.dcr_tipo_regimen = 2, dr.drc_monto_pct, "- - -")', 'retencion' => 'IF(dr.dcr_tipo_regimen = 3, dr.drc_monto_pct, "- - -")', 'drc_importe_total'))
             ->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'op.op_pdi_id = pi.pdi_id', array('pdi_numero' => 'IF(pdi_numero != "", pdi_numero, "- - -")'))
             ->joinLeft(array('tm' => TBL_FCT_TIPO_MONEDA), 'do.dcu_tim_id = tm.tim_id', array('tim_id', 'tim_descripcion', 'tim_simbolo', 'tim_terminacion'))
             ->joinLeft(array('dc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'dc.dre_dcu_id = op.op_dcu_id and dc.dre_dcc_id IS NULL', array('dre_id'))
@@ -1262,7 +1267,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                     } else {
                                         $iValFilter = $iFilter->value;
                                     }
-                                } elseif ($iFilter->field == 'f_emision') {
+                                } elseif ($iFilter->field == 'f_emision' || $iFilter->field == 'fvncorden') {
                                     if ($iFilter->value != '') {
                                         $fechaFiltro = new DateTime($iFilter->value);
                                         $iValFilter = $fechaFiltro->format('Y-m-d');
@@ -1289,7 +1294,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                 } else {
                                     $valFilter = $filter->value;
                                 }
-                            } elseif ($filter->field == 'f_emision') // Excepción para campo del tipo fecha
+                            } elseif ($filter->field == 'f_emision' || $filter->field == 'fvncorden') // Excepción para campo del tipo fecha
                             {
                                 if ($filter->value != '') {
                                     $fechaFiltro = new DateTime($filter->value);
@@ -1326,7 +1331,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                     } else {
                                         $iValFilter = $iFilter->value;
                                     }
-                                } elseif ($iFilter->field == 'f_emision') {
+                                } elseif ($iFilter->field == 'f_emision' || $iFilter->field == 'fvncorden') {
                                     if ($iFilter->value != '') {
                                         $fechaFiltro = new DateTime($iFilter->value);
                                         $iValFilter = $fechaFiltro->format('Y-m-d');
@@ -1351,7 +1356,7 @@ class Documentos_Ds_DcnDocumentoOrdenPago extends Fw_Ds_Ds
                                 } else {
                                     $valFilter = $filter->value;
                                 }
-                            } elseif ($iFilter->field == 'f_emision') {
+                            } elseif ($iFilter->field == 'f_emision' || $iFilter->field == 'fvncorden') {
                                 if ($iFilter->value != '') {
                                     $fechaFiltro = new DateTime($iFilter->value);
                                     $iValFilter = $fechaFiltro->format('Y-m-d');

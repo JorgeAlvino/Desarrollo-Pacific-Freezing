@@ -107,7 +107,7 @@ class Documentos_Fe_VerDocumento
             }
             //comentado provisional
             $rsDocumentoCuentas = $tblDcnDocumentoDcnRemitenteCuenta->getCuentasPorIdDocumento($idDocumento);
-            $rsDcnDocumentoOrdenPagoAcciones = $tblDcnDocumentoOrdenPagoAccion->getAll(['opa_op_id' => $idOrden]);
+            //$rsDcnDocumentoOrdenPagoAcciones = $tblDcnDocumentoOrdenPagoAccion->getAll(['opa_op_id' => $idOrden]);
             //fin
             $rsDcnDocumentoRegimen = $tblDcnDocumentoRegimen->getRow(['dcr_dcu_id' => $idDocumento]);
             $rsDcnDocumentoAcciones = $tblDcnDocumentoAccion->getAll(['dca_dcu_id' => $idDocumento]);
@@ -406,6 +406,8 @@ class Documentos_Fe_VerDocumento
                 $tblOpago = new Documentos_Ds_DcnDocumentoOrdenPago();
                 $rsOrdenPago = $tblOpago->getRow(['op_id' => $idOrden]);
 
+               
+
                 $fechaVencimiento = new DateTime($rsOrdenPago['op_fecha_venc']);
                 $rsOrdenPago['op_fecha_venc_format'] = $fechaVencimiento->format('d/m/Y');
 
@@ -417,7 +419,23 @@ class Documentos_Fe_VerDocumento
                 $fin    = new DateTime($rsPeriodoSemanaIsoSustentoOrden['pdi_fecha_fin']);
                 $volt->rsPeriodoSemanaIsoOrdenInicio = $inicio->format('d/m/Y');
                 $volt->rsPeriodoSemanaIsoOrdenFin = $fin->format('d/m/Y');
+
+                $rsOrdenesPago = $tblOpago->getAll(['op_dcu_id' => $idDocumento]);
+                $rsDcnDocumentoOrdenPagoAcciones = $tblDcnDocumentoOrdenPagoAccion->getAll(['opa_op_id' => $idOrden]);
+
+                // if(count($rsOrdenesPago) > 0){
+                //     foreach($rsOrdenesPago as $itemOrden){
+
+                //         $rsDcnDocumentoOrdenPagoAcciones = $tblDcnDocumentoOrdenPagoAccion->getAll(['opa_op_id' => $itemOrden['op_id']]);
+
+                       
+                        
+                //     }
+                    
+                // }
+
                 if (count($rsDcnDocumentoOrdenPagoAcciones) > 0) {
+
                     foreach ($rsDcnDocumentoOrdenPagoAcciones as $itemAccion) {
                         $rsPersona = $tblUsuario->getUsuarioPersona($itemAccion['opa_usu_id']);
 

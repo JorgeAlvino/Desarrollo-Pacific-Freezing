@@ -638,9 +638,6 @@
 
             <!--TERMINA LA PANTALLA NUEVA-->
         </div>
-
-        <div id="ListadoItem"></div>
-            
     </div>
 
     <div
@@ -664,7 +661,7 @@
 				<div id="seccion_data_adicional">
 					<div>
                         <p><small><strong>Datos adicionales:</strong></small></p>
-                        <div class="ui fluid blue icon button" onclick="modalActualizarInformacionOrden(<?= $rsDcnDocumento['dcu_id'] ?>);"><i class="plus icon"></i>Actualizar Información</div>
+                        <div class="ui fluid blue icon button" onclick="modalActualizarInformacion(<?= $rsDcnDocumento['dcu_id'] ?>);"><i class="plus icon"></i>Actualizar Información</div>
 					</div>
 					
 					 <div class="mdl-cell mdl-cell--12-col mdl-cell--4-col-tablet mdl-cell--4-col-phone">
@@ -698,7 +695,7 @@
                             <?php } ?>
                         </div>
                         <?php } ?>
-                        
+                        <?php if ($tipoUsuario == constant('ID_USUARIO_GERENCIAL') || $tipoUsuario == constant('ID_USUARIO_FINANCIERO')) { ?>
                         <div class="actions">
                             <div class="action-icons">
                                 <i class="material-icons action-icon DA_btnQuitarCuenta" role="button"
@@ -710,7 +707,7 @@
                                     data-id="<?= $itemCuenta['dre_id'] ?>" title="Eliminar la cuenta">delete</i>
                             </div>
                         </div>
-                        
+                        <?php } ?>
                     </div>
                     <?php } ?>
                     <?php } else { ?>
@@ -2209,7 +2206,7 @@
   <button class="mdl-snackbar__action" type="button"></button>
 </div>
 
-<div class="ui large modal" id="modalActualizarInformacionOrden" style="max-height: 100%;">
+<div class="ui large modal" id="modalActualizarInformacion" style="max-height: 100%;">
 	<i class="close icon"></i>
 	<div class="ui inverted dimmer">
 		<div class="ui text loader">Cargando...</div>
@@ -2239,14 +2236,17 @@
                     <div class="required field">
                         <select id="TipoDocumento" class="ui tiny vertically fitted raised segment" name="dcu_type" data-validation="empty" data-error="Seleccione Tipo"></select>
                     </div>
-                     <div class="required field">
-                        <select id="DestinoOperacion" class="ui tiny vertically fitted raised segment" name="dcu_destino" data-validation="empty" data-error="Seleccione Destino Operación"></select>
+                    <div class="required field">
+                        <select id="CuentaDocumento" class="ui tiny vertically fitted raised segment" name="dcu_cnt_id" data-validation="empty" data-error="Seleccione Cuenta"></select>
                     </div>
                 </div>
 
                 <div class="two fields">
                     <div class="required field">
-                        <select id="CuentaContable" class="ui tiny vertically fitted raised segment" name="dcu_cuenta_contable" data-validation="empty" data-error="Seleccione Cuenta Contable"></select>
+                        <select id="CentroCostos" class="ui tiny vertically fitted raised segment" name="dcu_ecc_id" data-validation="empty" data-error="Seleccionar Centro de Costo"></select>
+                    </div>
+                    <div class="required field">
+                        <select id="DestinoOperacion" class="ui tiny vertically fitted raised segment" name="dcu_destino" data-validation="empty" data-error="Seleccione Destino Operación"></select>
                     </div>
                 </div>
 
@@ -2270,200 +2270,6 @@
 	
 </div>
 
-<div class="ui large modal" id="modalRegistroItem" style="max-height: 100%;">
-	<i class="close icon"></i>
-	<div class="ui inverted dimmer">
-		<div class="ui text loader">Cargando...</div>
-	</div>
-    <div class="header">
-       Modificar Item
-    </div>
-	<div class="scrolling content" style="scrollbar-gutter: stable; max-width: none;">
-
-
-
-        <!--<div class="ui raised horizontal fluid card">
-            <div class="content">
-                <div class="ui right floated green small label">Activo</div>
-                <div class="header" id="itemHeader">Small Header</div>
-                <div class="description">
-                    <div class="ui blue basic label" id="itemUnidad">Unidad: </div>
-                    <div class="ui blue basic label" id="ItemCantidad">Cantidad: </div>
-                </div>
-            </div>
-            <div class="extra content">
-                <span class="left floated like">
-
-                    <div class="ui labels">
-                        <div class="ui basic teal icon label" id="itemPrecioUnitario"><i class="dollar sign icon"></i> Precio Unitario: </div>
-                        <div class="ui basic teal icon label" id="itemValorUnitario"><i class="dollar sign icon"></i> Valor Unitario: </div>
-                        <div class="ui basic teal icon label" id="itemValorVenta"><i class="dollar sign icon"></i> Valor Venta: </div>
-                    </div>
-              
-                </span>
-
-                <span class="right floated star">
-
-                    <div class="ui labels">
-                        <div class="ui basic teal icon label" id="itemIgv"><i class="percent icon"></i> IGV: </div>
-                        <div class="ui basic teal label" id="itemTipoAfectacion">Tipo Afectación: </div>
-                    </div>
-
-                </span>
-            </div>
-        </div>-->
-
-        <h5 class="ui horizontal left aligned divider header" style="background: transparent;">
-            <i class="caret square down outline icon"></i>
-            Actualizar Datos
-        </h5>
-
-        <form class="ui form" id="formActualizarItem">
-
-            <input type="hidden" name="dcu_item_id" data-validation="" data-optional="true" data-error="Seleccione Item" placeholder="Item...">
-            <input type="hidden" name="dcu_item__dcu_id" value="<?= $rsDcnDocumento['dcu_id'] ?>" data-validation="empty" data-error="Seleccione Documento" placeholder="Documento...">
-
-            <div class="required field">
-                <label>Descripción</label>
-                <div class="ui fluid input">
-                    <input type="text" name="dcu_item_descripcion" data-validation="empty" placeholder="Descripción...">
-                </div>
-            </div>
-
-            <div class="two fields">
-                <div class="required field">
-                    <label>Unidad</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_unidad" data-validation="empty" placeholder="Unidad...">
-                    </div>
-                </div>
-                <div class="required field">
-                    <label>Cantidad</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_cantidad" data-validation="empty" placeholder="Cantidad...">
-                    </div>
-                </div>
-            </div>
-
-            <div class="three fields">
-                <div class="required field">
-                    <label>Valor Unitario</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_valor_unitario" data-validation="empty" placeholder="Valor Unitario...">
-                    </div>
-                </div>
-                <div class="required field">
-                    <label>Precio Unitario</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_precio_unitario" data-validation="empty" placeholder="Precio Unitario...">
-                    </div>
-                </div>
-                <div class="required field">
-                    <label>Valor Venta</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_valor_venta" data-validation="empty" placeholder="Valor Venta...">
-                    </div>
-                </div>
-            </div>
-
-            <div class="two fields">
-                <div class="required field">
-                    <label>IGV</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_igv" data-validation="empty" placeholder="IGV...">
-                    </div>
-                </div>
-                <div class="required field">
-                    <label>Tipo Afectación IGV</label>
-                    <div class="ui fluid input">
-                        <input type="text" name="dcu_item_tipo_afectacion" data-validation="empty" placeholder="Tipo Afectación IGV...">
-                    </div>
-                </div>
-            </div>
-
-             <h5 class="ui horizontal left aligned divider header" style="background: transparent;">
-                <i class="caret square down outline icon"></i>
-                Asignar Datos
-            </h5>
-
-            <div class="two fields">
-                <div class="required field">
-                    <select id="CuentaDocumento" class="ui tiny vertically fitted raised segment" name="dcu_item__cnt_id" data-validation="empty" data-error="Seleccione Cuenta"></select>
-                </div>
-                <div class="required field">
-                    <select id="CentroCostos" class="ui tiny vertically fitted raised segment" name="dcu_item__ecc_id" data-validation="empty" data-error="Seleccionar Centro de Costo"></select>
-                </div>
-            </div>
-
-            <div class="field">
-                <button type="submit" class="ui fluid blue right labeled icon button"> <i class="plus icon"></i> Actualizar Datos </button>
-            </div>
-
-        </form>
-
-	</div>
-	<div class="actions">
-		<div class="left actions">
-			<div class="ui red cancel inverted button">
-				<i class="times icon"></i>Cerrar
-			</div>
-		</div>
-	</div>
-	
-</div>
-
-<div class="ui large modal" id="modalVerItem" style="max-height: 100%;">
-	<i class="close icon"></i>
-	<div class="ui inverted dimmer">
-		<div class="ui text loader">Cargando...</div>
-	</div>
-    <div class="header">
-       Ver Item
-    </div>
-	<div class="scrolling content" style="scrollbar-gutter: stable; max-width: none;">
-
-        <div class="ui raised horizontal fluid card">
-            <div class="content">
-                <div class="ui right floated green small label">Activo</div>
-                <div class="header" id="itemHeader">Small Header</div>
-                <div class="description">
-                    <div class="ui blue basic label" id="itemUnidad">Unidad: </div>
-                    <div class="ui blue basic label" id="ItemCantidad">Cantidad: </div>
-                </div>
-            </div>
-            <div class="extra content">
-                <span class="left floated like">
-
-                    <div class="ui labels">
-                        <div class="ui basic teal icon label" id="itemPrecioUnitario"><i class="dollar sign icon"></i> Precio Unitario: </div>
-                        <div class="ui basic teal icon label" id="itemValorUnitario"><i class="dollar sign icon"></i> Valor Unitario: </div>
-                        <div class="ui basic teal icon label" id="itemValorVenta"><i class="dollar sign icon"></i> Valor Venta: </div>
-                    </div>
-              
-                </span>
-
-                <span class="right floated star">
-
-                    <div class="ui labels">
-                        <div class="ui basic teal icon label" id="itemIgv"><i class="percent icon"></i> IGV: </div>
-                        <div class="ui basic teal label" id="itemTipoAfectacion">Tipo Afectación: </div>
-                    </div>
-
-                </span>
-            </div>
-        </div>
-
-	</div>
-	<div class="actions">
-		<div class="left actions">
-			<div class="ui red cancel inverted button">
-				<i class="times icon"></i>Cerrar
-			</div>
-		</div>
-	</div>
-	
-</div>
-
 
 
 <script type="text/javascript">
@@ -2476,73 +2282,6 @@
    
 
     var startPage = function() {
-
-        TableKendo({
-            variable: 'Item',
-            input: $("#ListadoItem" ),
-            height: "500px",
-            url: '/documentos/wsg/procesos-listado-documento/listado-item',
-            template: '<?php if ($tipoUsuario == constant('ID_USUARIO_CONTADOR')) { ?> <a class="ui blue icon label" onclick="modalRegistroItem();"><i class="plus icon"></i> Nuevo Item</a>'+
-                      '<a class="ui looping pulsating transition green icon label" onclick="ExcelKendoGrid('+ "'Item'" + ');"><i class="file excel icon"></i> Listado Excel</a> <?php } ?>',
-            parameterMap: function(options){
-                
-                let params = JSON.stringify($.makeArray(options));
-                
-                options = {};
-                
-                return options;
-            },
-            fields: {
-                id: 'dcu_item_id',
-                fields: {
-                }
-            },
-            columns: [
-                {
-                    title: "",
-                    headerTemplate: '<div class="ui fluid grey top attached label" style="height: 100%;"></div>',
-                    headerAttributes: { style: "text-align: center;"},
-                    sticky: true, stickable: true,
-                    columns: [
-                        {
-                            field: "", title: "", width: 200, attributes:{ style: "text-align: center;"}, headerAttributes: { style: "text-align: center;" },
-                            headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Acciones</div>',
-                            template: '<?php if ($tipoUsuario == constant('ID_USUARIO_CONTADOR')) { ?>'+
-                                      '<a class="ui blue icon label" data-content="Editar" data-variation="tiny blue" data-position="left center" onclick="modalEditarItem(#= dcu_item_id #);"><i class="edit outline icon"></i></a>'+
-                                      '<?php } ?>'+
-                                      '<a class="ui green icon label" data-content="Ver" data-variation="tiny green" data-position="left center" onclick="modalVerItem(#= dcu_item_id #);"><i class="eye icon"></i></a>',
-                            hidden: false, sortable: false, filterable: false
-                        }
-                    ]
-                },
-                {
-                    title: "Listado Items",
-                    headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Listado Items</div>',
-                    headerAttributes: { style: "background: white; text-align: center; color: blue;"},
-                    columns: [
-                        {
-                            field: "dcu_item_descripcion", title: 'Descripción', width: 300, attributes:{ style: "text-align: center;" },
-                            headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Descripción</div>',
-                            hidden: false, sortable: false, filterable: true
-                        },
-                        { 
-                            field: "", title: 'Considerar Excel',width: 150, attributes:{ style: " text-align: center;" },
-                            headerAttributes: { style: "text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Considerar Excel</div>',
-                            template: '<div class="ui teal fitted toggle checkbox" onchange="CambiarEstadoItem($(this),#= dcu_item_id #);"><input type="checkbox" # if (dcu_item_estado == "Activo") { # checked # } # ><label></label></div>',
-                            hidden: false, sortable: false, filterable: false
-                        }
-                    ]
-                    
-                }
-            ],
-            dataBound: function (e) {
-                UpdateMDL();
-
-                $('.label.icon').popup();
-                
-            }
-            
-        });
 
     	// -------------- Datos Session - Modulo ---------------------- //
   		$("#Session_Permiso").text('<?= $SessionPermiso ?>');
@@ -4873,11 +4612,9 @@
 
  /* -------- */
 
- 
-
     function modalFuncionalidadActualizarInformacion(){
 
-		$("#modalActualizarInformacionOrden #menuRegistro .item").tab({
+		$("#modalActualizarInformacion #menuRegistro .item").tab({
 			ignoreFirstLoad: false,
             autoTabActivation: 'ActualizarInformacion',
 			onFirstLoad: function(tabPath, parameterArray, historyEvent){
@@ -4887,13 +4624,13 @@
 				switch(tabPath){
 					case 'ActualizarInformacion':
 
-                        FormValidation({ form: $('#modalActualizarInformacionOrden #formActualizarInformacion'), url: '/documentos/wsg/procesos-documento-starsoft/registro-datos', table: 'Documento', modal: $("#modalActualizarInformacionOrden"),
-                        rules: { type: { identifier  : 'dcu_type', rules: [ { type   : 'empty' } ] },  destino: { identifier  : 'dcu_destino', rules: [ { type   : 'empty' } ] } }, closeModal: true, clear: true });
+                        FormValidation({ form: $('#modalActualizarInformacion #formActualizarInformacion'), url: '/documentos/wsg/procesos-documento-starsoft/registro-datos', table: 'Documento', modal: $("#modalActualizarInformacion"),
+                        rules: { type: { identifier  : 'dcu_type', rules: [ { type   : 'empty' } ] }, cuenta: { identifier  : 'dcu_cnt_id', rules: [ { type   : 'empty' } ] }, destino: { identifier  : 'dcu_destino', rules: [ { type   : 'empty' } ] } }, closeModal: true, clear: true });
 
-                        kendoDropDownList({ input: $("#modalActualizarInformacionOrden #TipoDocumento"), text: 'texto', value: 'value', dataSource: [{texto: 'Bienes', value: 1}, {texto: 'Servicio', value: 2 }], option: "-Seleccione-", label: "Tipo Documento"});
-                        kendoDropDownList({ input: $("#modalActualizarInformacionOrden #DestinoOperacion"), text: 'texto', value: 'value', dataSource:[{texto: 'OP. GRAV. DEST. GRAV.', value: '001'},{texto: 'OP. GRAV. DEST. MIXTO', value: '002'},{texto: 'OP. GRAV. DEST. NO GRA', value: '003'}, {texto: 'OPER. NO GRAVADAS', value: '004'}, {texto: 'IMPORTACIÓN', value: '005'}] , option: "-Seleccione-", label: "Destino Operación" });
-
-                        kendoDropDownList({ input: $("#modalActualizarInformacionOrden #CuentaContable"), text: 'doc_cunt_cnt_descripcion', value: 'doc_cunt_cnt_id', url: '/documentos/wsg/procesos-documento-starsoft/listado-datos', table: 'DocumentoCuentaContable' , option: "-Seleccione-", label: "Cuenta Contable" });
+                        kendoDropDownList({ input: $("#modalActualizarInformacion #TipoDocumento"), text: 'texto', value: 'value', dataSource: [{texto: 'Bienes', value: 1}, {texto: 'Servicio', value: 2 }], option: "-Seleccione-", label: "Tipo Documento"});
+                        kendoDropDownList({ input: $("#modalActualizarInformacion #CuentaDocumento"), text: 'cnt_descripcion', value: 'cnt_id', url: '/documentos/wsg/procesos-documento-starsoft/listado-datos', table: 'Cuenta' , option: "-Seleccione-", label: "Cuenta Documento" });
+						kendoDropDownList({ input: $("#modalActualizarInformacion #CentroCostos"), text: 'ecc_descripcion', value: 'ecc_id', url: '/documentos/wsg/procesos-documento-starsoft/listado-datos', table: 'CentroCosto', option: "-Seleccione-", label: "Centro Costos" });
+                        kendoDropDownList({ input: $("#modalActualizarInformacion #DestinoOperacion"), text: 'texto', value: 'value', dataSource:[{texto: 'OP. GRAV. DEST. GRAV.', value: '001'},{texto: 'OP. GRAV. DEST. MIXTO', value: '002'},{texto: 'OP. GRAV. DEST. NO GRA', value: '003'}, {texto: 'OPER. NO GRAVADAS', value: '004'}, {texto: 'IMPORTACIÓN', value: '005'}] , option: "-Seleccione-", label: "Destino Operación" });
 
 					break;
 					
@@ -4903,7 +4640,7 @@
 
 	}
 
-    function modalActualizarInformacionOrden(id){
+    function modalActualizarInformacion(id){
 		
 		// let loading = $('#ContenedorPrincipalVentas').dimmer({
 		// 	closable: true,
@@ -4932,41 +4669,50 @@
 			
 			if(jsn.status == 2){
 				
-				$("#modalActualizarInformacionOrden").modal({
+				$("#modalActualizarInformacion").modal({
 					autofocus: false,
 					closable: false,
 					onShow: function(){
 
 						modalFuncionalidadActualizarInformacion();
 
-                        $("#modalActualizarInformacionOrden input[name='dcu_id']").val(_idDocumento);
+                         //console.log($("#modalActualizarInformacion #menuRegistro .item").tab('get path'));
+
+                        $("#modalActualizarInformacion input[name='dcu_id']").val(_idDocumento);
 
                         if(jsn.datosDocumento['dcu_type']){
 
-                            let type =  $('#modalActualizarInformacionOrden #formActualizarInformacion select[name="dcu_type"]').data("kendoDropDownList");
+                            let type =  $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_type"]').data("kendoDropDownList");
 
                             type.value(jsn.datosDocumento['dcu_type']);
 
                         }
 
+                        if(jsn.datosDocumento['cnt_id']){
+
+                            let cuenta = $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_cnt_id"]').data("kendoDropDownList");
+
+                            cuenta.dataSource.add({ cnt_descripcion: jsn.datosDocumento['cnt_descripcion'], cnt_id: jsn.datosDocumento['cnt_id']});
+
+                            cuenta.value(jsn.datosDocumento['cnt_id']);
+
+                        }
+
                         if(jsn.datosDocumento['dcu_destino']){
 
-                            let destino = $('#modalActualizarInformacionOrden #formActualizarInformacion select[name="dcu_destino"]').data("kendoDropDownList");
+                            let destino = $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_destino"]').data("kendoDropDownList");
 
                             destino.value(jsn.datosDocumento['dcu_destino']);
 
                         }
 
-                        if(jsn.datosDocumento['dcu_cuenta_contable']){
+                        if(jsn.datosDocumento['dcu_ecc_id']){
 
-                            let cuentaContable = $('#modalActualizarInformacionOrden #formActualizarInformacion select[name="dcu_cuenta_contable"]').data("kendoDropDownList");
+                            let centroCosto = $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_ecc_id"]').data("kendoDropDownList");
 
-                            if(!cuentaContable.dataSource.data().some(item => item.value === jsn.datosDocumento['dcu_cuenta_contable'])){
+                            centroCosto.dataSource.add({ ecc_descripcion: jsn.datosDocumento['ecc_descripcion'], ecc_id: jsn.datosDocumento['ecc_id']});
 
-                                cuentaContable.dataSource.add({ doc_cunt_cnt_descripcion: jsn.datosDocumento['doc_cunt_cnt_descripcion'], doc_cunt_cnt_id: jsn.datosDocumento['doc_cunt_cnt_id']});
-                                cuentaContable.value(jsn.datosDocumento['doc_cunt_cnt_id']);
-
-                            }  
+                            centroCosto.value(jsn.datosDocumento['ecc_id']);
 
                         }
 
@@ -4975,18 +4721,23 @@
 						
 						$(this).find('#formActualizarInformacion').form('clear');
 
-                        $("#modalActualizarInformacionOrden #menuRegistro .item").tab('cache remove', 'ActualizarInformacion');
+                        $("#modalActualizarInformacion #menuRegistro .item").tab('cache remove', 'ActualizarInformacion');
 
-                        let type =  $('#modalActualizarInformacionOrden #formActualizarInformacion select[name="dcu_type"]').data("kendoDropDownList");
+                        let type =  $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_type"]').data("kendoDropDownList");
                         type.value(-1);
 
-                        let destino = $('#modalActualizarInformacionOrden #formActualizarInformacion select[name="dcu_destino"]').data("kendoDropDownList");
+                        let cuenta = $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_cnt_id"]').data("kendoDropDownList");
+
+                        cuenta.value(-1);
+
+                        let destino = $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_destino"]').data("kendoDropDownList");
 
                         destino.value(-1);
 
-                        let cuentaContable = $('#modalActualizarInformacionOrden #formActualizarInformacion select[name="dcu_cuenta_contable"]').data("kendoDropDownList");
+                        let centroCosto = $('#modalActualizarInformacion #formActualizarInformacion select[name="dcu_ecc_id"]').data("kendoDropDownList");
 
-					    cuentaContable.value(-1);
+                        centroCosto.value(-1);
+
 						
 					},
 					onApprove: function(e){
@@ -4999,279 +4750,6 @@
 			}
 			
 			//loading.dimmer('hide');
-			
-		});
-		
-	}
-
-    function modalFuncionalidadItem(){
-
-        kendoDropDownList({ input: $("#modalRegistroItem #CuentaDocumento"), text: 'cnt_descripcion', value: 'cnt_id', url: '/documentos/wsg/procesos-documento-starsoft/listado-datos', table: 'Cuenta' , option: "-Seleccione-", label: "Cuenta Documento" });
-        kendoDropDownList({ input: $("#modalRegistroItem #CentroCostos"), text: 'ecc_descripcion', value: 'ecc_id', url: '/documentos/wsg/procesos-documento-starsoft/listado-datos', table: 'CentroCosto', option: "-Seleccione-", label: "Centro Costos" });
-
-        FormValidation({ form: $('#modalRegistroItem #formActualizarItem'), url: '/documentos/wsg/procesos-listado-documento/registro-item', modal: $("#modalRegistroItem"), grid: $("#ListadoItem"), 
-        clear: true, rules: { cuenta: { identifier  : 'dcu_item__cnt_id', rules: [ { type   : 'empty' } ] }, centroCosto: { identifier  : 'dcu_item__ecc_id', rules: [ { type   : 'empty' } ] } } });
-
-    }
-
-    function modalRegistroItem(){
-		
-		$("#modalRegistroItem").dimmer('show');
-		
-		$("#modalRegistroItem").modal({
-			autofocus: false,
-			closable: false,
-			onShow: function(){
-				
-				modalFuncionalidadItem();
-
-			},
-			onVisible: function(){
-				
-				$("#modalRegistroItem").dimmer('hide');
-				
-			},
-			onApprove: function(){
-
-				return false;
-
-			}
-			
-		}).modal('show');
-		
-	}
-
-    function modalEditarItem(id){
-
-        let loading = $('#ContenedorPrincipalVentas').dimmer({
-			closable: true,
-			displayLoader: true,
-			loaderVariation: 'slow blue medium elastic',
-			loaderText: 'Cargando...'
-		}).dimmer('show');
-
-        $.ajax({
-			method: 'post',
-			url: '/documentos/wsg/procesos-listado-documento/seleccionar-item',
-			data: { id: id }
-		}).done(function(jsn){
-			
-			$.toast({
-				class: (jsn.status == 1) ? 'error' : 'success',
-				message: (jsn.status == 1) ? jsn.error : jsn.success,
-				displayTime: 5000,
-				showProgress: 'bottom',
-				classProgress: 'black'
-			});
-			
-			if(jsn.status == 1){
-				
-			}
-			
-			if(jsn.status == 2){
-				
-				$("#modalRegistroItem").modal({
-					autofocus: false,
-					closable: false,
-					onShow: function(){
-
-                        $("#modalRegistroItem").dimmer('show');
-
-                        modalFuncionalidadItem();
-
-                        $(this).find('#formActualizarItem').form('clear');
-
-						let formActualizarItems = $(this).find('#formActualizarItem').serializeArray(); // obtiene todos inputs y values que tengan asignado un name
-
-						$.each(formActualizarItems, function(index, element){
-			
-							$('#modalRegistroItem #formActualizarItem').form('set value', element.name, jsn.datos[element.name]);
-
-						});
-
-                        if(jsn.datos['dcu_item__cnt_id']){
-
-                            let Cuenta = $('#modalRegistroItem #formActualizarItem select[name="dcu_item__cnt_id"]').data("kendoDropDownList");
-
-                            if(!Cuenta.dataSource.data().some(item => item.value === jsn.datos['dcu_item__cnt_id'])){
-
-                                Cuenta.dataSource.add({ cnt_descripcion: jsn.datos['cnt_descripcion'], cnt_id: jsn.datos['cnt_id']});
-                                Cuenta.value(jsn.datos['cnt_id']);
-
-                            }  
-
-                        }
-
-                        if(jsn.datos['dcu_item__ecc_id']){
-
-                            let centroCosto = $('#modalRegistroItem #formActualizarItem select[name="dcu_item__ecc_id"]').data("kendoDropDownList");
-
-                            if(!centroCosto.dataSource.data().some(item => item.value === jsn.datos['dcu_item__ecc_id'])){
-
-                                centroCosto.dataSource.add({ ecc_descripcion: jsn.datos['ecc_descripcion'], ecc_id: jsn.datos['ecc_id']});
-                                centroCosto.value(jsn.datos['ecc_id']);
-
-                            }  
-
-                        }
-
-					},
-					onVisible: function(){
-
-						$("#modalRegistroItem").dimmer('hide');
-					},
-					onHide: function(){
-						
-						$("#modalRegistroItem").dimmer('show');
-
-					},
-					onHidden: function(){
-
-                        modalLimpiarItem();
-
-					},
-					onApprove: function(e){
-						
-						return false;
-					}
-				}).modal('show');
-				
-			}
-			
-			loading.dimmer('hide');
-			
-		});
-
-    }
-
-    function modalLimpiarItem(){
-
-		$("#modalRegistroItem").dimmer('hide');
-
-		//----- form principal del contrato ----//
-		
-		$('#modalRegistroItem #formActualizarItem').form('clear');
-		$('#modalRegistroItem #formActualizarItem').form('set as clean');
-
-        $('#modalRegistroItem #formActualizarItem input[name="dcu_item__dcu_id"]').val(_idDocumento);
-
-        $("#modalRegistroItem #formActualizarItem #CuentaDocumento").data('kendoDropDownList').destroy();
-        $("#modalRegistroItem #formActualizarItem #CuentaDocumento").closest('.field').find('label').remove();
-
-        $("#modalRegistroItem #formActualizarItem #CentroCostos").data('kendoDropDownList').destroy();
-        $("#modalRegistroItem #formActualizarItem #CentroCostos").closest('.field').find('label').remove();
-
-	}
-
-    function modalVerItem(id){
-
-        let loading = $('#ContenedorPrincipalVentas').dimmer({
-			closable: true,
-			displayLoader: true,
-			loaderVariation: 'slow blue medium elastic',
-			loaderText: 'Cargando...'
-		}).dimmer('show');
-
-        $.ajax({
-			method: 'post',
-			url: '/documentos/wsg/procesos-listado-documento/seleccionar-item',
-			data: { id: id }
-		}).done(function(jsn){
-			
-			$.toast({
-				class: (jsn.status == 1) ? 'error' : 'success',
-				message: (jsn.status == 1) ? jsn.error : jsn.success,
-				displayTime: 5000,
-				showProgress: 'bottom',
-				classProgress: 'black'
-			});
-			
-			if(jsn.status == 1){
-				
-			}
-			
-			if(jsn.status == 2){
-				
-				$("#modalVerItem").modal({
-					autofocus: false,
-					closable: false,
-					onShow: function(){
-
-                        $("#modalVerItem").dimmer('show');
-
-                        $("#modalVerItem #itemHeader").text(jsn.datos.dcu_item_descripcion);
-                        $("#modalVerItem #itemUnidad").text('Unidad: ' + jsn.datos.dcu_item_unidad);
-                        $("#modalVerItem #ItemCantidad").text('Cantidad: ' + jsn.datos.dcu_item_cantidad);
-
-                        $("#modalVerItem #itemPrecioUnitario").html('<i class="dollar sign icon"></i> Precio Unitario: ' + jsn.datos.dcu_item_precio_unitario);
-                        $("#modalVerItem #itemValorUnitario").html('<i class="dollar sign icon"></i> Valor Unitario: ' + jsn.datos.dcu_item_valor_unitario);
-                        $("#modalVerItem #itemValorVenta").html('<i class="dollar sign icon"></i> Valor Venta: ' + jsn.datos.dcu_item_valor_venta);
-
-                        $("#modalVerItem #itemIgv").html('<i class="percent icon"></i> IGV: ' + jsn.datos.dcu_item_igv);
-                        $("#modalVerItem #itemTipoAfectacion").text('Tipo Afectación: ' + jsn.datos.dcu_item_tipo_afectacion);
-
-					},
-					onVisible: function(){
-
-						$("#modalVerItem").dimmer('hide');
-					},
-					onHide: function(){
-						
-						$("#modalVerItem").dimmer('show');
-
-					},
-					onHidden: function(){
-
-					},
-					onApprove: function(e){
-						
-						return false;
-					}
-				}).modal('show');
-				
-			}
-			
-			loading.dimmer('hide');
-
-        });
-    }
-
-    function CambiarEstadoItem(_checkbox, _id){
-		
-		_checkbox.checkbox('set disabled');
-		
-		$.ajax({
-			method: 'POST',
-			url: '/documentos/wsg/procesos-listado-documento/cambiar-estado',
-			data: {id: _id , estado : _checkbox.find('input').prop('checked') }
-			
-		}).done(function(jsn){
-			
-			if(jsn.status == 1){
-				
-				$.toast({
-					class: 'error',
-					message: jsn.error,
-					showProgress: 'bottom',
-					classProgress: 'black'
-				});
-				
-				_checkbox.find('input').prop('checked', !_checkbox.find('input').prop('checked'));
-				
-			}
-			
-			if(jsn.status == 2){
-				
-				$.toast({
-					class: 'success',
-					message: jsn.success,
-					showProgress: 'bottom',
-					classProgress: 'black'
-				});
-				
-			}
-			
-			_checkbox.checkbox('set enabled');
 			
 		});
 		
@@ -5525,160 +5003,6 @@
 		});
 
 	}
-
-    function ExcelKendoGrid(variable){
-		
-		$("#Listado"+variable).data("kendoGrid").saveAsExcel();
-		
-	}
-	
-	function TableKendo(data){
-		
-		if ($("#Listado"+data.variable).data("kendoGrid")) {
-			console.log('Ya existe el Kendo Grid '+ data.variable);
-			return false;
-			
-		}
-		
-		kendo.culture("es-PE");
-		
-		data.input.kendoGrid({
-			autoBind: (data.autoBind !== '') ? data.autoBind : true,
-			toolbar: (data.template) ? [{ template: data.template }] : '',
-			excel: {
-				allPages: true,
-				filterable: true,
-				filename: "Name.xlsx" 
-				
-			},
-			excelExport: function(e) {
-				var sheet = e.workbook.sheets[0];
-				sheet.title = 'Registros '+data.variable;
-				
-			},
-			dataSource: new kendo.data.DataSource({
-				transport: {
-					read: {
-						url: data.url,
-						dataType: "jsonp",
-						type:'post'
-						
-					},
-					parameterMap: data.parameterMap
-				},
-				pageSize: 50,//100
-				serverPaging: true,
-				serverFiltering: true,
-				serverSorting: true,
-				schema: {
-					data: 'data',
-					total: 'count',
-					model: data.fields
-				},
-			}),
-			detailInit: (data.detailInit) ? data.detailInit : '',
-			columns: data.columns,
-			height: data.height,
-			filterable: {
-				messages: {
-					info: "Filtrar Lista:", // sets the text on top of the Filter menu
-					filter: "Filtrar", // sets the text for the "Filter" button
-					clear: "Limpiar", // sets the text for the "Clear" button
-					isTrue: "custom is true", // sets the text for "isTrue" radio button
-					isFalse: "custom is false", // sets the text for "isFalse" radio button
-					and: "Y",
-					or: "O"
-					
-				},
-				operators: {
-					string: {
-						eq: "Igual a",
-						neq: "No es igual a",
-						startswith: "Empieza con",
-						contains: "Contiene",
-						endswith: "Termina con"
-						
-					},
-					number: {
-						eq: "Igual a",
-						neq: "No es igual a",
-						gte: "Es mayor o igual a",
-						gt: "Es mayor que",
-						lte: "Es menor o igual que",
-						lt: "Es menor que"
-						
-					},
-					date: {
-						eq: "Es igual a",
-						neq: "No es igual a",
-						gte: "Es después o igual a",
-						gt: "Es después",
-						lte: "Es anterior o igual a",
-						lt: "Es anterior a"
-						
-					},
-					enums: {
-						eq: "Es igual a",
-						neq: "No es igual a"
-						
-					}
-					
-				}
-				
-			},
-			groupable: (data.groupable) ? { messages: { empty: "Arrastre o Seleccione" } } : false,
-			scrollable: {
-				endless: true
-			},
-			sortable: {
-				mode: "multiple",
-				allowUnsort: true
-			},
-			pageable: {
-				refresh: true,
-				previousNext: false,
-				numeric: false,
-				messages: {
-					display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
-					empty: '<div class="ui basic red label">No se encontraron registros</div>'	
-				}
-			},
-			columnMenu: {
-				autoSize: true,
-				componentType: "modern",
-				messages: {
-					columns: "Elegir Columnas",
-					filter: "Filtros",
-					apply: "Aplicar",
-					reset: "Limpiar",
-					sortAscending: "Orden Ascendente (asc)",
-					sortDescending: "Orden Descendente (desc)",
-					and: "Y",
-					or: "O"
-					
-				}
-				
-			},
-			reorderable: (data.reorderable) ?  { rows : { clickMoveClick: true } } : false,
-			rowReorder: function(e) {
-
-				$.toast({
-					message: 'Reordenaste una fila',
-					class : 'teal',
-					className: {
-						toast: 'ui message'
-					}
-				});
-			
-			},
-			dataBound: data.dataBound
-			
-		}).data("kendoGrid");
-		
-		data.input.find('table').css('min-width', '100%');
-		data.input.find('.k-toolbar-item').css('width', '100%');
-		
-	} // Kendo Ui - Jquery
 
 </script>
 

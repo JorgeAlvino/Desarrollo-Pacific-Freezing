@@ -309,7 +309,17 @@
                 <div class="mdl-cell mdl-cell--2-col mdl-cell--4-col-tablet mdl-cell--4-col-phone">
                     <p><small><strong>IMPORTE TOTAL:</strong></small></p>
                     <p id="label_importe_total">{{ rsTipoMoneda['tim_simbolo'] }}
-                        <span>{{ rsDcnDocumento['dcu_importe'] }}</span>
+
+                    {% if rsDcnDocumentoRegimen['dcr_tipo_regimen'] > 1 %}   
+
+                        <span>{{ rsDcnDocumentoRegimen['drc_importe_total'] }}</span>  
+
+                    {% else %}
+
+                        <span>{{ rsDcnDocumento['op_importe'] }}</span>
+
+                    {% endif %}              
+                        
                     </p>
                 </div>
 

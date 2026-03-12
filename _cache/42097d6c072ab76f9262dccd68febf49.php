@@ -1219,7 +1219,7 @@
 						
 						if (!$("#ListadoListado").data("kendoGrid")) {
 							
-							//SeleccionarSemana(new Date());
+							SeleccionarSemana(new Date());
 							
 						}
 						
@@ -3360,7 +3360,7 @@
 	function AjustesReserva(id, table){
 		
 		$('#ModalRegistroReserva').dimmer({
-			closable: true,
+			closable: false,
 			transition: {
 				showMethod   : 'scale',
 				showDuration : 0,

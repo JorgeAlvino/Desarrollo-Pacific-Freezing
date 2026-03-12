@@ -586,7 +586,7 @@ class Select
         
       }else{
 
-			  $record = $this->_cnx->fetchOne($this->_sql, PHALCON_DB_FETCH_OBJ, $this->_valWheres);
+			  $record = $this->_cnx->fetchOne($this->_sql, Phalcon\Db::FETCH_OBJ, $this->_valWheres);
       }
 
 			if($record)
@@ -661,7 +661,7 @@ class Select
         
       }else{
 
-			  $recordSet = $this->_cnx->fetchAll($this->_sql, PHALCON_DB_FETCH_OBJ, $this->_valWheres);
+			  $recordSet = $this->_cnx->fetchAll($this->_sql, Phalcon\Db::FETCH_OBJ, $this->_valWheres);
       }
 
 			return $recordSet;

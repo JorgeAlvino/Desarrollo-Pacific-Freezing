@@ -673,6 +673,8 @@
 				<div class="mdl-cell mdl-cell--2-col mdl-cell--4-col-tablet mdl-cell--4-col-phone">
 					<p><small><strong>IMPORTE FACTURA:</strong></small></p>
 					<p>{{ rsTipoMoneda['tim_simbolo'] }} {{ rsDcnDocumento['dcu_importe_neto'] }}</p>
+
+					<!-- <p>{{ rsTipoMoneda['tim_simbolo'] }} {% if rsOrdenPago['op_importe'] %} {{ rsOrdenPago['op_importe'] }} {% else %} {{ rsDcnDocumento['dcu_importe_neto'] }} {% endif %}</p> -->
 					<!--<p>{{ rsTipoMoneda['tim_simbolo'] }} {{ rsOrdenPago['op_importe'] }}</p>-->
 				</div>
 				<!--FINNN-->

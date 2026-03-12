@@ -562,7 +562,7 @@
 				event.preventDefault(); // Prevenir el envío del formulario
 
 				let loading = objeto.modal.dimmer({
-					closable: true,
+					closable: false,
 					displayLoader: true,
 					loaderVariation: 'slow blue medium elastic',
 					loaderText: 'Cargando...'
@@ -589,7 +589,8 @@
 					
 					if(jsn.status == 2){
 						
-						(!objeto.closeModal && objeto.closeModal != false) ?  objeto.modal.modal('hide') : '';
+						(objeto.closeModal === true) ?  objeto.modal.modal('hide') : '';
+						
 						(objeto.grid && objeto.grid.data('kendoGrid')) ? objeto.grid.data('kendoGrid').dataSource.read() : ''; 
 						(objeto.view && objeto.view.data('kendoListView')) ? objeto.view.data('kendoListView').dataSource.read() : ''; 
 						(!objeto.clear && objeto.clear != false) ? objeto.form.form('clear') : '';

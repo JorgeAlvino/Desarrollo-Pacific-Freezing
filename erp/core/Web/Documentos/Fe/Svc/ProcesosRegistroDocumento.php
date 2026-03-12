@@ -473,6 +473,7 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 							exit();
 						}
 					}
+				
 					
 					//---------------------------------------------------------------------------------------------------------------------------------------
 
@@ -522,8 +523,6 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 						$frmDocumento['emisor'] = $rsEmpresa->data;
 					}
 
-					//$frmDocumento['emisor']['estado'] = 2;
-
 					echo json_encode(['status' => 2, 'documento' => $frmDocumento, 'tipo_documento' => 1]);
 					exit();
 				} elseif ($_POST['idTipoDocumento'] == 11) { // RECIBO POR HONORARIO ELECTRÓNICO
@@ -565,7 +564,7 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 					$personaEmpresa = new Personas_Ds_PersonaEmpresa();
 
-					if (!$personaEmpresa->validarPersonaEmpresaRuc($rsDocumento->getReceptor()->getNumDoc())) {
+					if (!$personaEmpresa->validarPersonaEmpresaRuc(trim($rsDocumento->getReceptor()->getNumDoc()))) {
 						echo json_encode(['status' => 1, 'error' => 'El documento cargado no corresponde a alguna empresa asignada.', 'data' => $rsDocumento->getReceptor()]);
 
 						exit();
@@ -657,14 +656,14 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 					$tblEmpresa = new Empresas_Ds_Empresa();
 
-					if (!$tblEmpresa->validarEmpresaRuc($rsDocumento->getClient()->getNumDoc())) {
+					if (!$tblEmpresa->validarEmpresaRuc(trim($rsDocumento->getClient()->getNumDoc()))) {
 						echo json_encode(['status' => 1, 'error' => 'El documento cargado no corresponde a ninguna empresa asociada al sistema.']);
 						exit();
 					}
 
 					$personaEmpresa = new Personas_Ds_PersonaEmpresa();
 
-					if (!$personaEmpresa->validarPersonaEmpresaRuc($rsDocumento->getClient()->getNumDoc())) {
+					if (!$personaEmpresa->validarPersonaEmpresaRuc(trim($rsDocumento->getClient()->getNumDoc()))) {
 						echo json_encode(['status' => 1, 'error' => 'El documento cargado no corresponde a alguna empresa asignada.', 'data' => $rsDocumento->getClient()]);
 						exit();
 					}
@@ -773,7 +772,15 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 					$frmDocumento['file'] = $fileInfo['file'];
 
-					$rsEmpresa = ruc($rsDocumento->getCompany()->getRuc());
+					try {
+
+						$rsEmpresa = ruc($rsDocumento->getCompany()->getRuc());
+
+					}catch(Exception $e) {
+						echo json_encode(['status' => 1, 'error' => 'Error al procesar el documento: ' . $e->getMessage()]);
+
+						exit();
+					}
 
 					if ($rsEmpresa !== FALSE) {
 						$frmDocumento['emisor'] = $rsEmpresa->data;
@@ -2714,52 +2721,52 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 
 		/** Validación de semana de programación **/
-		if ($_POST['RD_iptIdFondoDetalle'] != '') // VIA FONDOS
-		{
-			$time = time();
-			$rsDias = array("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado");
-			$dia = $rsDias[date("w")]; // Variable que almacena el día actual en el servidor
-			$hora = date("H:i:s", $time); // Variable que almacena la hora actual en el servidor
+		// if ($_POST['RD_iptIdFondoDetalle'] != '') // VIA FONDOS
+		// {
+		// 	$time = time();
+		// 	$rsDias = array("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado");
+		// 	$dia = $rsDias[date("w")]; // Variable que almacena el día actual en el servidor
+		// 	$hora = date("H:i:s", $time); // Variable que almacena la hora actual en el servidor
 
-			if ($dia == 'sábado') {
-				if ($hora >= '18:00:00') {
-					$error['error_semana_programacion'] = 'Solo se puede adjuntar documentos hasta antes del sabado a las 6:00 PM. Intente la otra semana.';
-				}
-			} elseif ($dia == 'domingo') {
-				$error['error_semana_programacion'] = 'Solo se puede adjuntar documentos hasta antes del sabado a las 6:00 PM. Intente la otra semana.';
-			}
-		} else // VIA DOCUMENTOS
-		{
-			if (
-				$_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_CREDITO_ELECTRONICA && $_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_CREDITO_MANUAL &&
-				$_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_DEBITO_ELECTRONICA && $_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_DEBITO_MANUAL && 
-				 $_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_FACTURA_NO_DOMICILIADA_POR_REGULARIZAR
-			) {
-				if ($_POST['RD_iptPeriodoSemana'] == 0) {
-					$error['RD_iptPeriodoSemana'] = 'Seleccione una semana de programacion';
-				} else {
-					$tblPeriodoSemanaIso = new Main_Ds_PeriodoSemanaIso();
-					//esto iba en rpoduccion
-					//$rsSiguienteSemana = $tblPeriodoSemanaIso->getPeriodoSemanaSiguiente($_POST['RD_iptPeriodoSemana']);
-					$rsSiguienteSemana = $tblPeriodoSemanaIso->getPeriodoSemanaActualyPosteriores($_POST['RD_iptPeriodoSemana']);
+		// 	if ($dia == 'sábado') {
+		// 		if ($hora >= '18:00:00') {
+		// 			$error['error_semana_programacion'] = 'Solo se puede adjuntar documentos hasta antes del sabado a las 6:00 PM. Intente la otra semana.';
+		// 		}
+		// 	} elseif ($dia == 'domingo') {
+		// 		$error['error_semana_programacion'] = 'Solo se puede adjuntar documentos hasta antes del sabado a las 6:00 PM. Intente la otra semana.';
+		// 	}
+		// } else // VIA DOCUMENTOS
+		// {
+		// 	if (
+		// 		$_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_CREDITO_ELECTRONICA && $_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_CREDITO_MANUAL &&
+		// 		$_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_DEBITO_ELECTRONICA && $_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_NOTA_DEBITO_MANUAL && 
+		// 		 $_POST['RD_iptTipoDocumento'] != ID_TIPO_DOC_FACTURA_NO_DOMICILIADA_POR_REGULARIZAR
+		// 	) {
+		// 		if ($_POST['RD_iptPeriodoSemana'] == 0) {
+		// 			$error['RD_iptPeriodoSemana'] = 'Seleccione una semana de programacion';
+		// 		} else {
+		// 			$tblPeriodoSemanaIso = new Main_Ds_PeriodoSemanaIso();
+		// 			//esto iba en rpoduccion
+		// 			//$rsSiguienteSemana = $tblPeriodoSemanaIso->getPeriodoSemanaSiguiente($_POST['RD_iptPeriodoSemana']);
+		// 			$rsSiguienteSemana = $tblPeriodoSemanaIso->getPeriodoSemanaActualyPosteriores($_POST['RD_iptPeriodoSemana']);
 
-					$time = time();
-					$rsDias = array("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado");
-					$dia = $rsDias[date("w")]; // Variable que almacena el día actual en el servidor
-					$hora = date("H:i:s", $time); // Variable que almacena la hora actual en el servidor
+		// 			$time = time();
+		// 			$rsDias = array("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado");
+		// 			$dia = $rsDias[date("w")]; // Variable que almacena el día actual en el servidor
+		// 			$hora = date("H:i:s", $time); // Variable que almacena la hora actual en el servidor
 
-					if ($rsSiguienteSemana['siguiente_semana'] == $_POST['RD_iptPeriodoSemana']) {
-						if ($dia == 'viernes') {
-							if ($hora >= '18:00:00') {
-								$error['error_semana_programacion'] = 'Solo se puede asignar la siguiente semana hasta antes del viernes a las 6:00 PM. Por favor, Seleccione otra semana.';
-							}
-						} elseif ($dia == 'sábado' || $dia == 'domingo') {
-							$error['error_semana_programacion'] = 'Solo se puede asignar la siguiente semana hasta antes del viernes a las 6:00 PM. Por favor, Seleccione otra semana.';
-						}
-					}
-				}
-			}
-		}
+		// 			if ($rsSiguienteSemana['siguiente_semana'] == $_POST['RD_iptPeriodoSemana']) {
+		// 				if ($dia == 'viernes') {
+		// 					if ($hora >= '18:00:00') {
+		// 						$error['error_semana_programacion'] = 'Solo se puede asignar la siguiente semana hasta antes del viernes a las 6:00 PM. Por favor, Seleccione otra semana.';
+		// 					}
+		// 				} elseif ($dia == 'sábado' || $dia == 'domingo') {
+		// 					$error['error_semana_programacion'] = 'Solo se puede asignar la siguiente semana hasta antes del viernes a las 6:00 PM. Por favor, Seleccione otra semana.';
+		// 				}
+		// 			}
+		// 		}
+		// 	}
+		// }
 
 		if (count($error) > 0) {
 			echo json_encode(['status' => 1, 'error' => $error]);
