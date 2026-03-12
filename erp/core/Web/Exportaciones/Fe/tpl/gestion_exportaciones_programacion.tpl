@@ -216,7 +216,8 @@
 																	switch(element.flu_acc__acc_id){
 																		case '1':
 																		case '2':
-																			actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){ modalProgramacion(dataItem.ven_prog_id) } });
+																			//actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){ modalProgramacion(dataItem.ven_prog_id) } });
+																			actions.push({ template: '<span class="k-fab-item-text">Ver</span> <a class="ui violet icon label"><i class="eye icon"></i></a>', click: function(){ modalProgramacion(dataItem.ven_prog_id) } });
 																			break;
 																		default:
 																			actions.push({ template: '<span class="k-fab-item-text">'+ element.acc_nombre +'</span> <a class="ui '+ element.acc_color +' icon label"><i class="'+ ( element.acc_icon || 'hand point up outline') +' icon"></i></a>', click: function(){
@@ -309,7 +310,8 @@
 											options = {};
 											options.params = params;
 											options.table = 'ProgramacionOrdenProduccion';
-											options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo: true, localidad_llenado: true, exportaciones_main: true});
+											options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo: true, archivo_empresa_comprador: true, localidad_llenado: true, exportaciones_main: true});
+											//options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo: true, localidad_llenado: true, exportaciones_main: true});
 											
 											return options;
 										},
@@ -775,18 +777,13 @@
 														headerAttributes: { style: "background: white; text-align: center; color: blue;"},
 														columns: [
 															{
-																field: "exp_nav_empresa", title: 'Empresa', width: 300, attributes:{ style: "text-align: center;" },
-																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Empresa</div>',
+																field: "exp_nav_empresa", title: 'Naviera - Empresa', width: 300, attributes:{ style: "text-align: center;" },
+																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Naviera - Empresa</div>',
 																hidden: false, sortable: false, filterable: true
 															},
 															{
-																field: "exp_nav_barco", title: 'Barco', width: 300, attributes:{ style: "text-align: center;" },
-																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Barco</div>',
-																hidden: false, sortable: false, filterable: true
-															},
-															{
-																field: "exp_nav_numero", title: 'Número', width: 200, attributes:{ style: "text-align: center;" },
-																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Número</div>',
+																field: "exp_nav_barco", title: 'Nave - Barco', width: 300, attributes:{ style: "text-align: center;" },
+																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Nave - Barco</div>',
 																hidden: false, sortable: false, filterable: true
 															}
 														]
@@ -1770,7 +1767,7 @@
 												options = {};
 												options.params = params;
 												options.table = 'ProgramacionOrdenProduccion';
-												options.joins =  JSON.stringify({ orden_produccion: true, archivo: true, localidad_llenado: true, exportaciones_main: true});
+												options.joins =  JSON.stringify({ orden_produccion: true, archivo: true, localidad_llenado: true, archivo_empresa_comprador: true, exportaciones_main: true});
 												
 												return options;
 											}
@@ -2026,9 +2023,14 @@
 								id: 'spreadsheetProgramacion',
 								spreadsheet: {
 									sheetsbar: false,
+									excel: {
+										fileName: 'excelProgramacion.xlsx',
+										// forceProxy: true,
+										// proxyURL: "/save"
+									},
 									toolbar: {
 										home: [
-											'exportAs', 
+											'exportAs',
 											{
 												type: "button",
 												showText: "both",
@@ -2167,10 +2169,10 @@
 												content : 'Nave'
 											},
 											autoBind: false,
-											dataTextField: 'exp_nav_numero',
+											dataTextField: 'exp_nav_barco',
 											dataValueField: 'exp_nav_id',
-											template: '#= exp_nav_empresa # / #= exp_nav_barco # #= exp_nav_numero #',
-											valueTemplate: '#= exp_nav_empresa # / #= exp_nav_barco # #= exp_nav_numero #',
+											template: '#= exp_nav_empresa # / #= exp_nav_barco #',
+											valueTemplate: '#= exp_nav_empresa # / #= exp_nav_barco #',
 											dataSource: {
 												transport: {
 													read: {
@@ -2186,6 +2188,7 @@
 														return options;
 													}
 												},
+												filter: { field: "exp_nav__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 												pageSize: 20,
 												schema: {
 													model: {
@@ -2204,7 +2207,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' }
+												// { type: 'empty' }
 											]
 										}
 									},
@@ -2220,7 +2223,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' },
+												// { type: 'empty' },
 												{ type: 'maxLength[200]' }
 											]
 										}
@@ -2231,7 +2234,7 @@
 							},
 							{
 								type: 'fields',
-								count: 'two',
+								count: 'three',
 								fields: [
 									{
 										type: 'textbox',
@@ -2245,12 +2248,110 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' },
+												// { type: 'empty' },
 												{ type: 'maxLength[200]' }
 											]
 										}
 
 									},
+									{
+										type: 'date',
+										name: 'ven_prog_ord_prod_plazo_cancelacion',
+										id: 'datePlazoCancelacion',
+										label: 'Plazo Cancelación',
+										date: {
+											label: {
+												content: 'Plazo Cancelación'
+											},
+											componentType: 'modern',
+											fillMode: 'outline',
+											format: '{0:d}',
+											dateInput: false,
+											autoFill: true
+										},
+										validation: {
+											rules: [
+												// { type: 'empty' },
+												// {
+												// 	type: 'regExp',
+												// 	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
+												// 	prompt: 'Formato inválido (DD/MM/YYYY)'
+												// }
+											]
+										}
+									},
+									{
+										type: 'checkboxgroup',
+										name: 'ven_prog_ord_prod_plazo_cancelacion_vencido',
+										label: 'Vencido Plazo Cancelación',
+										checkboxgroup: {
+											inputName: 'ven_prog_ord_prod_plazo_cancelacion_vencido',
+											layout: "horizontal",
+											items: [
+												{ value: 1, label: 'Vencido' }
+											],
+											change: function(e){
+
+												// let uiModal = $("#modalProgramacionOrdenProduccion");
+
+												// uiModal.dimmer('show');
+
+												// if(e.target[0].defaultValue == 1){
+
+												// 	$.ajax({
+												// 		method: 'post',
+												// 		url: '/ventas/wsg/procesos-venta/registro-datos',
+												// 		data: { table: 'Archivo', datos: JSON.stringify({ ven_arc_id: id, ven_arc_vendedor_ignore: e.target[0].checked })}
+												// 	}).done(function(jsn){
+
+												// 		uiModal.dimmer('hide');
+
+												// 		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+												// 	});
+
+												// }
+
+												// if(e.target[0].defaultValue == 2){
+
+												// 	$.ajax({
+												// 		method: 'post',
+												// 		url: '/ventas/wsg/procesos-venta/registro-datos',
+												// 		data: { table: 'Archivo', datos: JSON.stringify({ 
+												// 			ven_arc_id: id, 
+												// 			ven_arc_vendedor_nombre: null, 
+												// 			ven_arc_vendedor_tipo_identificacion: null,
+												// 			ven_arc_vendedor_numero_identificacion: null,
+												// 			ven_arc_vendedor_direccion: null,
+												// 			ven_arc_vendedor_telefono: null,
+												// 			ven_arc_vendedor_contacto: null,
+												// 			ven_arc_vendedor_correo: null,
+												// 			ven_arc_vendedor_segundo_contacto: null,
+												// 			ven_arc_vendedor_segundo_correo: null,
+												// 			ven_arc_vendedor_po_uc: null,
+												// 			ven_arc_vendedor_codigo_postal: null
+												// 		})}
+												// 	}).done(function(jsn){
+
+												// 		e.target[0].checked = false;
+
+												// 		uiModal.dimmer('hide');
+
+												// 		uiModal.find("#viewerPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?Archivo=" + jsn.id);
+
+												// 	});
+
+												// }
+
+											}
+										}
+									}
+								]
+							},
+							{
+								type: 'fields',
+								count: 'three',
+								fields: [
 									{
 										type: 'select',
 										id: 'selectST',
@@ -2277,6 +2378,7 @@
 														return options;
 													}
 												},
+												filter: { field: "exp_st__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 												pageSize: 20,
 												schema: {
 													model: {
@@ -2293,39 +2395,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' }
-											]
-										}
-									}
-								]
-							},
-							{
-								type: 'fields',
-								count: 'three',
-								fields: [
-									{
-										type: 'date',
-										name: 'ven_prog_ord_prod_plazo_cancelacion',
-										id: 'datePlazoCancelacion',
-										label: 'Plazo Cancelación',
-										date: {
-											label: {
-												content: 'Plazo Cancelación'
-											},
-											componentType: 'modern',
-											fillMode: 'outline',
-											format: '{0:d}',
-											dateInput: true,
-											autoFill: true
-										},
-										validation: {
-											rules: [
-												{ type: 'empty' },
-												{
-													type: 'regExp',
-													value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-													prompt: 'Formato inválido (DD/MM/YYYY)'
-												}
+												// { type: 'empty' }
 											]
 										}
 									},
@@ -2341,17 +2411,17 @@
 											componentType: 'modern',
 											fillMode: 'outline',
 											format: '{0:d}',
-											dateInput: true,
+											dateInput: false,
 											autoFill: true
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' },
-												{
-													type: 'regExp',
-													value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-													prompt: 'Formato inválido (DD/MM/YYYY)'
-												}
+												// { type: 'empty' },
+												// {
+												// 	type: 'regExp',
+												// 	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
+												// 	prompt: 'Formato inválido (DD/MM/YYYY)'
+												// }
 											]
 										}
 									},
@@ -2367,17 +2437,17 @@
 											componentType: 'modern',
 											fillMode: 'outline',
 											format: '{0:d}',
-											dateInput: true,
+											dateInput: false,
 											autoFill: true
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' },
-												{
-													type: 'regExp',
-													value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-													prompt: 'Formato inválido (DD/MM/YYYY)'
-												}
+												// { type: 'empty' },
+												// {
+												// 	type: 'regExp',
+												// 	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
+												// 	prompt: 'Formato inválido (DD/MM/YYYY)'
+												// }
 											]
 										}
 									}
@@ -2400,17 +2470,17 @@
 											componentType: 'modern',
 											fillMode: 'outline',
 											format: '{0:d}',
-											dateInput: true,
+											dateInput: false,
 											autoFill: true
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' },
-												{
-													type: 'regExp',
-													value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-													prompt: 'Formato inválido (DD/MM/YYYY)'
-												}
+												// { type: 'empty' },
+												// {
+												// 	type: 'regExp',
+												// 	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
+												// 	prompt: 'Formato inválido (DD/MM/YYYY)'
+												// }
 											]
 										}
 									},
@@ -2426,17 +2496,17 @@
 											componentType: 'modern',
 											fillMode: 'outline',
 											format: '{0:d}',
-											dateInput: true,
+											dateInput: false,
 											autoFill: true
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' },
-												{
-													type: 'regExp',
-													value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
-													prompt: 'Formato inválido (DD/MM/YYYY)'
-												}
+												// { type: 'empty' },
+												// {
+												// 	type: 'regExp',
+												// 	value: /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[0-2])\/\d{4}$/,
+												// 	prompt: 'Formato inválido (DD/MM/YYYY)'
+												// }
 											]
 										}
 									},
@@ -2466,6 +2536,7 @@
 														return options;
 													}
 												},
+												filter: { field: "exp_agn__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 												pageSize: 20,
 												schema: {
 													model: {
@@ -2482,7 +2553,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' }
+												// { type: 'empty' }
 											]
 										}
 									}
@@ -2519,6 +2590,7 @@
 														return options;
 													}
 												},
+												filter: { field: "exp_cntr__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 												pageSize: 20,
 												schema: {
 													model: {
@@ -2535,7 +2607,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' }
+												// { type: 'empty' }
 											]
 										}
 									},
@@ -2565,6 +2637,7 @@
 														return options;
 													}
 												},
+												filter: { field: "exp_cntr__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 												pageSize: 20,
 												schema: {
 													model: {
@@ -2581,7 +2654,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' }
+												// { type: 'empty' }
 											]
 										}
 									},
@@ -2611,11 +2684,13 @@
 														return options;
 													}
 												},
+												filter: { field: "exp_pqt__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} },
 												pageSize: 20,
 												schema: {
 													model: {
 														id: 'exp_pqt_id',
 														fields: {
+															exp_pqt__edo_id: { type: 'enums' },
 															exp_pqt_descripcion: { type: 'string' }
 														}
 													}
@@ -2627,7 +2702,7 @@
 										},
 										validation: {
 											rules: [
-												{ type: 'empty' }
+												// { type: 'empty' }
 											]
 										}
 									}
@@ -3043,10 +3118,7 @@
 		let ModalProgramacionOrdenProduccionMain = modalRegistro({
             modal: {
 				id: 'ModalProgramacionOrdenProduccionMain',
-                title: {
-                    icon: 'file excel',
-                    content: 'Programación Orden Producción Main'
-                },
+				title: false,
 				blurring: true,
 				closable: false,
 				detachable: false,
@@ -3059,267 +3131,587 @@
 
 					modal.css('height', '90%');
 					modal.find('.content').css('height', 'calc(100% - 75px)');
-					modal.find('.content').css('max-height', '100%');
+					modal.find('.content').css('min-height', '100%');
 
 				},
                 content: [
 					{
-                        type: 'expansion',
-                        id: 'expansionGuiaOrdenProduccion',
-						expansion: {
-							disabled: (id) ? false : true,
-							subtitle: 'Modificar',
-							title: 'Modificar Datos del Main',
-						},
-                        content: [
-							{
-								type: 'multiselect',
-								id: 'selectCamposEditar',
-								name: '',
-								multiselect: {
-									label: {
-										content : 'Elegir Campos a Editar'
-									},
-									autoBind: false,
-									dataTextField: 'name',
-									dataValueField: 'id',
-									dataSource: {
-										data: [
-											{ id: 1, name: 'Shipper', field:  'exp_prog_ord_prod_m_shipper' },
-											{ id: 2, name: 'Customer', field: 'exp_prog_ord_prod_m_customer' },
-											{ id: 3, name: 'Sales Contract No.', field: 'exp_prog_ord_prod_m_numero_contrato'  },
-											{ id: 4, name: 'Orden de Embarque', field: 'exp_prog_ord_prod_m_orden_embarque' },
-											{ id: 5, name: 'Shipping Line', field: 'exp_prog_ord_prod_m_shipping_line'},
-											{ id: 6, name: 'Booking No.', field: 'exp_prog_ord_prod_m_booking' },
-											{ id: 7, name: 'Name of Vessel', field: 'exp_prog_ord_prod_m_vessel'},
-											{ id: 8, name: 'Voyage No.', field: 'exp_prog_ord_prod_m_voyage'},
-											{ id: 9, name: 'Date of Shipment', field: 'exp_prog_ord_prod_m_date_shipment', editor: 'DatePicker' },
-											{ id: 10, name: 'Port of Discharge', field: 'exp_prog_ord_prod_m_port_discharge' },
-											{ id: 11, name: 'ETA Destino', field: 'exp_prog_ord_prod_m_eta_destino', editor: 'DatePicker' },
-											{ id: 12, name: 'AWB/OBL Number', field: 'exp_prog_ord_prod_m_AWB_OBL'},
-											{ id: 13, name: 'Invoice No.', field: 'exp_prog_ord_prod_m_numero_invoice' },
-											{ id: 14, name: 'Invoice Date', field: 'exp_prog_ord_prod_m_date_invoice', editor: 'DatePicker' },
-											{ id: 15, name: 'Price Terms', field: 'exp_prog_ord_prod_m_price_terms'},
-											{ id: 16, name: 'Payment Terms', field: 'exp_prog_ord_prod_m_payment_terms'},
-											{ id: 17, name: 'Type of Packaging', field: 'exp_prog_ord_prod_m_type_packaging'}
-										],
-									},
-									filter: 'contains',
-									fillMode: 'flat',
-									rounded: 'large',
-									select: function(e){
-
-										let item = e.dataItem;
-
-										let modal = $("#ModalProgramacionOrdenProduccionMain");
-
-										let form = modal.find("#formGuiaOrdenProduccion").getKendoForm();
-
-										let items = form.options.items;
-
-										let data = form.options.formData;
-
-										let field = {
-											field: item.field,
-											label: item.name,
-											editor: item.editor
-										};
-
-										switch(item.editor){
-											case 'TextBox':
-
-												field.editorOptions = {
-														fillMode: 'outline',
-														placeholder: item.name
-													};
-
-												break;
-											case 'DatePicker':
-
-												field.editorOptions = {
-														fillMode: 'outline',
-														componentType: 'modern',
-														format: 'dd/MM/yyyy',
-														dateInput: true,
-														culture: 'es-ES',
-														autoFill: true
-													};
-
-												field.validation = {
-														date: { message: 'Es una fecha Invalida'}
-													};
-
-												break;
-											default:
-
-												field.editorOptions = {
-														fillMode: 'outline',
-														placeholder: item.name
-													};
-
-												break;
-										}
-
-										items.push(field);
-
-										form.setOptions({
-											buttonsTemplate: items.length <= 0 ? '' : null,
-											items: items,
-											formData: items.length <= 0 ? {} : { ...form.options.formData, ...{ [item.field]: datosDB[item.field] }}
-										});
-										
-										
-									},
-									deselect: function(e){
-
-										let item = e.dataItem;
-
-										let modal = $("#ModalProgramacionOrdenProduccionMain");
-
-										let form = modal.find("#formGuiaOrdenProduccion").getKendoForm();
-
-										let items = form.options.items;
-
-										delete form.options.formData[item.field];
-
-										items = items.filter(i => i.field !== item.field);
-
-										form.setOptions({
-											buttonsTemplate: items.length <= 0 ? '' : null,
-											items: items,
-											formData: items.length <= 0 ? {} : form.options.formData
-										});
-									}
+						type: 'toolBar',
+						id: 'toolbarGuia',
+						toolBar: {
+							items: [
+								{
+									template: '<h5 class="ui header"><i class="file excel icon"></i><div class="content">Programación Orden Producción Main<div class="sub header">Detalles de registro</div></div</h5>'
 								},
-								validation: {
-									rules: [
-										{ type: 'empty' }
-									]
-								}
-							},
+								{ type: "separator" }
+							],
+							size: 'small'
+						}
+					},
+					{
+						type: 'segments',
+						class: 'horizontal equal width fitted basic',
+						id: 'segmentContentModal',
+						content: [
 							{
-								type: 'divider',
-								class: 'horizontal tiny',
-							},
-							{
-								type: 'kendoForm',
-								id: 'formGuiaOrdenProduccion',
-								kendoForm: {
-									formData: datosDB,
-									layout: 'grid',
-									grid: {
-										cols: 2,
-										gutter: 10
-									},
-									buttonsTemplate: '',
-									submit: function(e){
-										e.preventDefault();
-									
-										let uiModal = $("#ModalProgramacionOrdenProduccionMain");
+								type: 'segment',
+								class: 'fitted ' + ((!id) ? 'disabled': ''),
+								content: [
+									{
+										type: 'expansion',
+										id: 'expansionGuiaOrdenProduccion',
+										expansion: {
+											disabled: (id) ? false : true,
+											subtitle: 'Modificar',
+											title: 'Modificar Datos del Main',
+										},
+										content: [
+											{
+												type: 'multiselect',
+												id: 'selectCamposEditar',
+												name: '',
+												multiselect: {
+													label: {
+														content : 'Elegir Campos a Editar'
+													},
+													autoBind: false,
+													dataTextField: 'name',
+													dataValueField: 'id',
+													dataSource: {
+														data: [
+															{ id: 1, name: 'Shipper', field:  'exp_prog_ord_prod_m_shipper' },
+															{ id: 2, name: 'Customer', field: 'exp_prog_ord_prod_m_customer' },
+															{ id: 3, name: 'Sales Contract No.', field: 'exp_prog_ord_prod_m_numero_contrato'  },
+															{ id: 4, name: 'Orden de Embarque', field: 'exp_prog_ord_prod_m_orden_embarque' },
+															{ id: 5, name: 'Shipping Line', field: 'exp_prog_ord_prod_m_shipping_line'},
+															{ id: 6, name: 'Booking No.', field: 'exp_prog_ord_prod_m_booking' },
+															{ id: 7, name: 'Name of Vessel', field: 'exp_prog_ord_prod_m_vessel'},
+															{ id: 8, name: 'Voyage No.', field: 'exp_prog_ord_prod_m_voyage'},
+															{ id: 9, name: 'Date of Shipment', field: 'exp_prog_ord_prod_m_date_shipment', editor: 'DatePicker' },
+															{ id: 10, name: 'Port of Discharge', field: 'exp_prog_ord_prod_m_port_discharge' },
+															{ id: 11, name: 'ETA Destino', field: 'exp_prog_ord_prod_m_eta_destino', editor: 'DatePicker' },
+															{ id: 12, name: 'AWB/OBL Number', field: 'exp_prog_ord_prod_m_AWB_OBL'},
+															{ id: 13, name: 'Invoice No.', field: 'exp_prog_ord_prod_m_numero_invoice' },
+															{ id: 14, name: 'Invoice Date', field: 'exp_prog_ord_prod_m_date_invoice', editor: 'DatePicker' },
+															{ id: 15, name: 'Price Terms', field: 'exp_prog_ord_prod_m_price_terms'},
+															{ id: 16, name: 'Payment Terms', field: 'exp_prog_ord_prod_m_payment_terms'},
+															{ id: 17, name: 'Type of Packaging', field: 'exp_prog_ord_prod_m_type_packaging'}
+														],
+													},
+													filter: 'contains',
+													fillMode: 'flat',
+													rounded: 'large',
+													select: function(e){
 
-										uiModal.dimmer('show');
+														let item = e.dataItem;
 
-										// let form = e.sender;
+														let modal = $("#ModalProgramacionOrdenProduccionMain");
 
-										// let field = 'exp_prog_ord_prod_m_shipper';
+														let form = modal.find("#formGuiaOrdenProduccion").getKendoForm();
 
-										// datosDB[field] = e.model[field];
+														let items = form.options.items;
 
-										// let items = form.options.items;
+														let data = form.options.formData;
 
-										// let item = items.find(i => i.field === field);
+														let field = {
+															field: item.field,
+															label: item.name,
+															editor: item.editor
+														};
 
-										// items = items.filter(i => i.field !== field);
+														switch(item.editor){
+															case 'TextBox':
 
-										// items.push(
-										// 	{
-										// 		field: item.field,
-										// 		label: item.label,
-										// 		validation: {
-										// 			...item.validation, ...{ 
-										// 				field:function(input){
-										// 					if (input.is("[name='"+item.field+"']") && input.val() != "") {
-										// 						input.attr("data-field-msg", "Mensaje de duplicidad");
-										// 						return input.val() !== 'shipmet';
-										// 					}
+																field.editorOptions = {
+																		fillMode: 'outline',
+																		placeholder: item.name
+																	};
 
-										// 					return true;
+																break;
+															case 'DatePicker':
 
-										// 				}
-										// 			}
-										// 		},
-										// 		editorOptions: item.editorOptions
-										// 	}
-										// );
+																field.editorOptions = {
+																		fillMode: 'outline',
+																		componentType: 'modern',
+																		format: 'dd/MM/yyyy',
+																		dateInput: true,
+																		culture: 'es-ES',
+																		autoFill: true
+																	};
 
-										// form.setOptions({
-										// 	items: items,
-										// 	formData: datosDB
-										// });
+																field.validation = {
+																		date: { message: 'Es una fecha Invalida'}
+																	};
 
-										// form.validate();
+																break;
+															default:
 
-										$.ajax({
-											method: 'post',
-											url: 'exportaciones/wsg/procesos-exportaciones/registro-datos',
-											data: {table: 'ExportacionesProgramacionOrdenProduccionMain' , datos: JSON.stringify({ ...{ exp_prog_ord_prod_m_id: datosDB['exp_prog_ord_prod_m_id'] },...e.model}) } 
-										}).done(function(jsn){
+																field.editorOptions = {
+																		fillMode: 'outline',
+																		placeholder: item.name
+																	};
 
-											uiModal.dimmer('hide');
-											
-											$.toast({
-												class: (jsn.status == 1) ? 'error' : 'success',
-												message: (jsn.status == 1) ? jsn.error : jsn.success,
-												displayTime: 5000,
-												showProgress: 'bottom',
-												classProgress: 'black'
-											});
+																break;
+														}
 
-											if(jsn.status == 2){
+														items.push(field);
 
-												datosDB = { ...datosDB, ...e.model };
+														form.setOptions({
+															buttonsTemplate: items.length <= 0 ? '' : null,
+															items: items,
+															formData: items.length <= 0 ? {} : { ...form.options.formData, ...{ [item.field]: datosDB[item.field] }}
+														});
+														
+														
+													},
+													deselect: function(e){
 
-												let select = uiModal.find("#selectCamposEditar").data('kendoMultiSelect');
+														let item = e.dataItem;
 
-												select.value([]);
+														let modal = $("#ModalProgramacionOrdenProduccionMain");
 
-												e.sender.setOptions({
-													items: [],
-													formData: {},
-													buttonsTemplate: ''
-												});
+														let form = modal.find("#formGuiaOrdenProduccion").getKendoForm();
 
-												fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + jsn.id)  // Asegúrate de que devuelve el archivo correctamente
-												.then(response => {
+														let items = form.options.items;
 
-													if(response.status == 404){
-														return false;
+														delete form.options.formData[item.field];
+
+														items = items.filter(i => i.field !== item.field);
+
+														form.setOptions({
+															buttonsTemplate: items.length <= 0 ? '' : null,
+															items: items,
+															formData: items.length <= 0 ? {} : form.options.formData
+														});
+													}
+												},
+												validation: {
+													rules: [
+														{ type: 'empty' }
+													]
+												}
+											},
+											{
+												type: 'divider',
+												class: 'horizontal tiny',
+											},
+											{
+												type: 'kendoForm',
+												id: 'formGuiaOrdenProduccion',
+												kendoForm: {
+													formData: datosDB,
+													buttonsTemplate: '',
+													submit: function(e){
+														e.preventDefault();
+													
+														let uiModal = $("#ModalProgramacionOrdenProduccionMain");
+
+														uiModal.dimmer('show');
+
+														$.ajax({
+															method: 'post',
+															url: 'exportaciones/wsg/procesos-exportaciones/registro-datos',
+															data: {table: 'ExportacionesProgramacionOrdenProduccionMain' , datos: JSON.stringify({ ...{ exp_prog_ord_prod_m_id: datosDB['exp_prog_ord_prod_m_id'] },...e.model}) } 
+														}).done(function(jsn){
+
+															uiModal.dimmer('hide');
+															
+															$.toast({
+																class: (jsn.status == 1) ? 'error' : 'success',
+																message: (jsn.status == 1) ? jsn.error : jsn.success,
+																displayTime: 5000,
+																showProgress: 'bottom',
+																classProgress: 'black'
+															});
+
+															if(jsn.status == 2){
+
+																datosDB = { ...datosDB, ...e.model };
+
+																let select = uiModal.find("#selectCamposEditar").data('kendoMultiSelect');
+
+																select.value([]);
+
+																e.sender.setOptions({
+																	items: [],
+																	formData: {},
+																	buttonsTemplate: ''
+																});
+
+																fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + jsn.id)  // Asegúrate de que devuelve el archivo correctamente
+																.then(response => {
+
+																	if(response.status == 404){
+																		return false;
+																	}
+
+																	return response.blob()
+																})  // Convierte la respuesta en un Blob
+																.then(blob => {
+
+																	let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
+																		spreadsheet.fromFile(blob);
+																	})
+																.catch(error => console.error("Error al cargar el archivo:", error));
+
+															}
+															
+														});
+					
 													}
 
-													return response.blob()
-												})  // Convierte la respuesta en un Blob
-												.then(blob => {
-
-													let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
-														spreadsheet.fromFile(blob);
-													})
-												.catch(error => console.error("Error al cargar el archivo:", error));
-
+												}
 											}
-											
-										});
-	
+										]
 									}
 
-								}
+								]
+							},
+							{
+								type: 'segment',
+								class: 'fitted ' + ((!id) ? 'disabled': ''),
+								content: [
+									{
+										type: 'expansion',
+										id: 'expansionGuiaOrdenProduccionProducto',
+										expansion: {
+											disabled: (id) ? false : true,
+											subtitle: 'Modificar',
+											title: 'Modificar Datos de los Productos del Main',
+										},
+										content: [
+											{
+												type: 'select',
+												id: 'selectProductosMain',
+												name: '',
+												select: {
+													label: {
+														content : 'Elegir Producto'
+													},
+													autoBind: false,
+													dataTextField: 'ven_ord_prod_prodc_titulo',
+													dataValueField: 'exp_prog_ord_prod_m_prodc_id',
+													template: '<strong>#= art_codigo #</strong>: <span>#= ven_prod_titulo # # if(ven_prod_talla){ # - #= ven_prod_talla # # } #</span>',
+													valueTemplate: '<strong>#= art_codigo #</strong>: <span>#= ven_prod_titulo # # if(ven_prod_talla){ # - #= ven_prod_talla # # } #</span>',
+													dataSource: {
+														transport: {
+															read: {
+																url: '/exportaciones/wsg/procesos-exportaciones/listado-datos'
+															},
+															parameterMap: function(options){
+																let params = JSON.stringify($.makeArray(options));
+																
+																options = {};
+																options.params = params;
+																options.table = 'ExportacionesProgramacionOrdenProduccionMainProducto';
+																options.joins = JSON.stringify({ programacion_orden_produccion_producto: true, orden_produccion_producto: true, archivo_producto: true, producto: true, articulo: true })
+																
+																return options;
+															}
+														},
+														filter: [
+															{ field: "ven_prog_ord_prod_prodc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO")}} }
+														],
+														pageSize: 20,
+														schema: {
+															model: {
+																id: 'exp_prog_ord_prod_m_prodc_id',
+																fields: {
+																	ven_prog_ord_prod_prodc_id: { type: 'number', editable: false},
+																	ven_prog_ord_prod_prodc__edo_id: { type: 'number' , editable: false },
+																	ven_prog_ord_prod_prodc_cantidad: { type: 'string' },
+																	art_codigo: { type: 'string' },
+																	ven_prod_titulo: { type: 'string' },
+																	ven_prod_talla: { type: 'string' },
+																}
+															}
+														}
+													},
+													filter: 'contains',
+													fillMode: 'flat',
+													rounded: 'large',
+													select: function(e){
+
+														let modal = $("#ModalProgramacionOrdenProduccionMain");
+														let form = modal.find("#formGuiaOrdenProduccionProducto").getKendoForm();
+
+														let item = e.dataItem;
+
+														if(item.exp_prog_ord_prod_m_prodc_id == ''){
+
+															modal.find("#selectProductosMainCamposEditar").data("kendoMultiSelect").value([]);
+
+															form.setOptions({
+																buttonsTemplate: '',
+																items: [],
+																formData: {}
+															});
+
+															return false;
+
+														}
+
+														let data = form.options.formData;
+
+														if(data.exp_prog_ord_prod_m_prodc_product_name) { data.exp_prog_ord_prod_m_prodc_product_name = item.exp_prog_ord_prod_m_prodc_product_name || item.ven_ord_prod_prodc_titulo || item.ven_prod_titulo_op; }
+														if(data.exp_prog_ord_prod_m_prodc_secondary_description){ data.exp_prog_ord_prod_m_prodc_secondary_description = item.exp_prog_ord_prod_m_prodc_secondary_description || item.ven_ord_prod_prodc_descripcion || item.ven_prod_descripcion_op; }
+														if(data.exp_prog_ord_prod_m_prodc_measure_unit){ data.exp_prog_ord_prod_m_prodc_measure_unit = item.exp_prog_ord_prod_m_prodc_measure_unit || item.ven_ord_prod_prodc_unidad_cantidad; }
+														if(data.exp_prog_ord_prod_m_prodc_container_nro){ data.exp_prog_ord_prod_m_prodc_container_nro = item.exp_prog_ord_prod_m_prodc_container_nro || item.prod_prog_ord_prod_gui_fcl_xml; }
+														if(data.exp_prog_ord_prod_m_prodc_seal_number){ data.exp_prog_ord_prod_m_prodc_seal_number = item.exp_prog_ord_prod_m_prodc_seal_number || item.prod_prog_ord_prod_gui_linea_xml; }
+														if(data.exp_prog_ord_prod_m_prodc_qty_count){ data.exp_prog_ord_prod_m_prodc_qty_count = item.exp_prog_ord_prod_m_prodc_qty_count || item.prod_prog_ord_prod_gui_prodc_bultos_codigo; }
+														if(data.exp_prog_ord_prod_m_prodc_net_weight){ data.exp_prog_ord_prod_m_prodc_net_weight = item.exp_prog_ord_prod_m_prodc_net_weight || item.prod_prog_ord_prod_gui_prodc_peso_codigo; }
+														if(data.exp_prog_ord_prod_m_prodc_gross_weight){ data.exp_prog_ord_prod_m_prodc_gross_weight = item.exp_prog_ord_prod_m_prodc_gross_weight || item.prod_prog_ord_prod_gui_peso_bruto_xml; }
+														if(data.exp_prog_ord_prod_m_prodc_unit_price){ data.exp_prog_ord_prod_m_prodc_unit_price = item.exp_prog_ord_prod_m_prodc_unit_price || item.ven_arc_prod_precio; }
+
+														form.setOptions({
+															formData: data
+														});
+														
+													},
+													deselect: function(e){
+
+													}
+												}
+											},
+											{
+												type: 'divider',
+												class: 'horizontal tiny',
+											},
+											{
+												type: 'multiselect',
+												id: 'selectProductosMainCamposEditar',
+												name: '',
+												multiselect: {
+													label: {
+														content : 'Elegir Campos a Editar del Producto Seleccionado'
+													},
+													autoBind: false,
+													dataTextField: 'name',
+													dataValueField: 'id',
+													dataSource: {
+														data: [
+															{ id: 1, name: 'Product Name', field:  'exp_prog_ord_prod_m_prodc_product_name'},
+															{ id: 2, name: 'Secondary Description', field: 'exp_prog_ord_prod_m_prodc_secondary_description', editor: 'Editor'},
+															{ id: 3, name: 'Measure Unit', field: 'exp_prog_ord_prod_m_prodc_measure_unit'  },
+															{ id: 4, name: 'Container No.', field: 'exp_prog_ord_prod_m_prodc_container_nro' },
+															{ id: 5, name: 'Seal Number', field: 'exp_prog_ord_prod_m_prodc_seal_number'},
+															{ id: 6, name: 'Qty Count', field: 'exp_prog_ord_prod_m_prodc_qty_count', editor: 'NumericTextBox'},
+															{ id: 7, name: 'Net Weight', field: 'exp_prog_ord_prod_m_prodc_net_weight', editor: 'NumericTextBox'},
+															{ id: 8, name: 'Gross Weight', field: 'exp_prog_ord_prod_m_prodc_gross_weight', editor: 'NumericTextBox'},
+															{ id: 9, name: 'Unit Price', field: 'exp_prog_ord_prod_m_prodc_unit_price', editor: 'NumericTextBox'},
+															{ id: 10, name: 'Amount', field: 'exp_prog_ord_prod_m_prodc_amount', editor: 'NumericTextBox'}
+														],
+													},
+													filter: 'contains',
+													fillMode: 'flat',
+													rounded: 'large',
+													select: function(e){
+
+														let modal = $("#ModalProgramacionOrdenProduccionMain");
+
+														let selectProducto = modal.find("#selectProductosMain").data("kendoDropDownList");
+
+														if(!selectProducto.value()){
+
+															e.preventDefault();
+
+															console.log('Seleccionar el Producto');
+
+															return false;
+															
+														}
+
+														let datos = selectProducto.dataItem();
+
+														datos.exp_prog_ord_prod_m_prodc_product_name = datos.exp_prog_ord_prod_m_prodc_product_name || datos.ven_ord_prod_prodc_titulo || datos.ven_prod_titulo_op;
+														datos.exp_prog_ord_prod_m_prodc_secondary_description = datos.exp_prog_ord_prod_m_prodc_secondary_description || datos.ven_ord_prod_prodc_descripcion || datos.ven_prod_descripcion_op;
+														datos.exp_prog_ord_prod_m_prodc_measure_unit = datos.exp_prog_ord_prod_m_prodc_measure_unit || datos.ven_ord_prod_prodc_unidad_cantidad;
+														datos.exp_prog_ord_prod_m_prodc_container_nro = datos.exp_prog_ord_prod_m_prodc_container_nro || datos.prod_prog_ord_prod_gui_fcl_xml;
+														datos.exp_prog_ord_prod_m_prodc_seal_number = datos.exp_prog_ord_prod_m_prodc_seal_number || datos.prod_prog_ord_prod_gui_linea_xml;
+														datos.exp_prog_ord_prod_m_prodc_qty_count = datos.exp_prog_ord_prod_m_prodc_qty_count || datos.prod_prog_ord_prod_gui_prodc_bultos_codigo;
+														datos.exp_prog_ord_prod_m_prodc_net_weight = datos.exp_prog_ord_prod_m_prodc_net_weight || datos.prod_prog_ord_prod_gui_prodc_peso_codigo;
+														datos.exp_prog_ord_prod_m_prodc_gross_weight = datos.exp_prog_ord_prod_m_prodc_gross_weight || datos.prod_prog_ord_prod_gui_peso_bruto_xml;
+														datos.exp_prog_ord_prod_m_prodc_unit_price = datos.exp_prog_ord_prod_m_prodc_unit_price || datos.ven_arc_prod_precio;
+
+														let item = e.dataItem;
+
+														let form = modal.find("#formGuiaOrdenProduccionProducto").getKendoForm();
+
+														let items = form.options.items;
+
+														let data = form.options.formData;
+
+														let field = {
+															field: item.field,
+															label: item.name,
+															editor: item.editor
+														};
+
+														switch(item.editor){
+															case 'NumericTextBox':
+
+																field.editorOptions = {
+																		fillMode: 'outline',
+																		placeholder: item.name
+																	};
+
+																break;
+															case 'Editor':
+
+																field.editorOptions = {
+																		tools: [
+																			[ "undo", "redo"],
+																		],
+																		placeholder: item.name
+																	};
+
+																break;
+															default:
+
+																field.editorOptions = {
+																		fillMode: 'outline',
+																		placeholder: item.name
+																	};
+
+																break;
+														}
+
+														items.push(field);
+
+														form.setOptions({
+															buttonsTemplate: items.length <= 0 ? '' : null,
+															items: items,
+															formData: items.length <= 0 ? {} : { ...form.options.formData, ...{ [item.field]: datos[item.field] }}
+														});
+														
+													},
+													deselect: function(e){
+
+														let item = e.dataItem;
+
+														let modal = $("#ModalProgramacionOrdenProduccionMain");
+
+														let form = modal.find("#formGuiaOrdenProduccionProducto").getKendoForm();
+
+														let items = form.options.items;
+
+														delete form.options.formData[item.field];
+
+														items = items.filter(i => i.field !== item.field);
+
+														form.setOptions({
+															buttonsTemplate: items.length <= 0 ? '' : null,
+															items: items,
+															formData: items.length <= 0 ? {} : form.options.formData
+														});
+
+													}
+												}
+											},
+											{
+												type: 'divider',
+												class: 'horizontal tiny',
+											},
+											{
+												type: 'kendoForm',
+												id: 'formGuiaOrdenProduccionProducto',
+												kendoForm: {
+													//formData: datosDB,
+													buttonsTemplate: '',
+													submit: function(e){
+														e.preventDefault();
+													
+														let uiModal = $("#ModalProgramacionOrdenProduccionMain");
+
+														let selectProducto = uiModal.find("#selectProductosMain").data("kendoDropDownList");
+
+														let selectValue = selectProducto.value();
+
+														console.log(selectValue);
+
+														if(!selectValue){
+
+															console.log('Seleccionar el Producto');
+
+															return false;
+															
+														}
+
+														selectProducto.enable(false);
+
+														uiModal.dimmer('show');
+
+														$.ajax({
+															method: 'post',
+															url: 'exportaciones/wsg/procesos-exportaciones/registro-datos',
+															data: {table: 'ExportacionesProgramacionOrdenProduccionMainProducto' , datos: JSON.stringify({ ...{ exp_prog_ord_prod_m_prodc_id: selectValue },...e.model}) } 
+														}).done(function(jsn){
+
+															uiModal.dimmer('hide');
+															
+															$.toast({
+																class: (jsn.status == 1) ? 'error' : 'success',
+																message: (jsn.status == 1) ? jsn.error : jsn.success,
+																displayTime: 5000,
+																showProgress: 'bottom',
+																classProgress: 'black'
+															});
+
+															if(jsn.status == 2){
+
+																let multiselect = uiModal.find("#selectProductosMainCamposEditar").data('kendoMultiSelect');
+
+																selectProducto.select(null);
+
+																multiselect.value([]);
+
+																e.sender.setOptions({
+																	items: [],
+																	formData: {},
+																	buttonsTemplate: ''
+																});
+
+																fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + jsn.exportacionesProgramacionOrdenProduccionMain)  // Asegúrate de que devuelve el archivo correctamente
+																.then(response => {
+
+																	if(response.status == 404){
+																		return false;
+																	}
+
+																	return response.blob()
+																})  // Convierte la respuesta en un Blob
+																.then(blob => {
+
+																	let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
+																		spreadsheet.fromFile(blob);
+																	})
+																.catch(error => console.error("Error al cargar el archivo:", error));
+
+																selectProducto.dataSource.read().then(function(){
+
+																	selectProducto.enable(true);
+																
+																});
+
+
+															}
+															
+														});
+					
+													}
+
+												}
+											}
+										]
+									}
+								]
 							}
-                        ]
-                    },
+						]
+					},
 					{
 						type: 'segment',
-						class: 'blue ',
 						class: 'blue '+ ((!id) ? 'disabled' : ''),
-						style: 'height: 100%;',
+						style: 'height: calc(100% - 160px);',
 						content: [
 							{
 								type: 'spreadsheet',
@@ -3344,33 +3736,23 @@
 												icon: "arrow-rotate-cw",
 												click: function(){
 
-													$.ajax({
-														method: "POST",
-														url: "/exportaciones/wsg/procesos-exportaciones/registro-datos",
-														data: { table: 'ProgramacionOrdenProduccion', datos: JSON.stringify({ ven_prog_ord_prod_id: 18 }) },
-													}).done(function(jsn){
+													let uiModal = $("#ModalProgramacionOrdenProduccionMain");
 
-														let uiModal = $("#ModalProgramacionOrdenProduccionMain");
+													fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + id)  // Asegúrate de que devuelve el archivo correctamente
+													.then(response => {
 
-														fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + id)  // Asegúrate de que devuelve el archivo correctamente
-														.then(response => {
+														if(response.status == 404){
+															return false;
+														}
 
-															if(response.status == 404){
-																return false;
-															}
+														return response.blob()
+													})  // Convierte la respuesta en un Blob
+													.then(blob => {
 
-															return response.blob()
-														})  // Convierte la respuesta en un Blob
-														.then(blob => {
-
-															let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
-																spreadsheet.fromFile(blob);
-															})
-														.catch(error => console.error("Error al cargar el archivo:", error));
-
-													});
-
-													
+														let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
+															spreadsheet.fromFile(blob);
+														})
+													.catch(error => console.error("Error al cargar el archivo:", error));													
 
 												}
 											},
@@ -3426,24 +3808,74 @@
 
 					}
 
-						let uiModal = $("#ModalProgramacionOrdenProduccionMain");
+					let uiModal = $("#ModalProgramacionOrdenProduccionMain");
 
-						fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + id)  // Asegúrate de que devuelve el archivo correctamente
-						.then(response => {
+					fetch("/exportaciones/wsg/procesos-exportaciones/point-excel-viewer?ProgramacionOrdenProduccionMain=" + id)  // Asegúrate de que devuelve el archivo correctamente
+					.then(response => {
 
-							if(response.status == 404){
-								return false;
+						if(response.status == 404){
+							return false;
+						}
+
+						return response.blob()
+					})  // Convierte la respuesta en un Blob
+					.then(blob => {
+
+						let spreadsheet = uiModal.find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
+							spreadsheet.fromFile(blob);
+						})
+					.catch(error => console.error("Error al cargar el archivo:", error));
+
+					let selectProductosMain = uiModal.find("#selectProductosMain").data("kendoDropDownList").dataSource._filter.filters = [
+						{ field: "ven_prog_ord_prod_prodc__ven_prog_ord_prod_id", operator: "eq", value: datosDB.exp_prog_ord_prod_m__ven_prog_ord_prod_id},
+						{ field: "ven_prog_ord_prod_prodc__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} },
+					];
+
+					let toolBar = uiModal.find('#toolbarGuia').data('kendoToolBar');
+
+					toolBar.add(
+						{
+							type: "button", 
+							id: 'btnFinalizar',
+							text: "Finalizar", 
+							hidden: !datosDB.exp_prog_ord_prod_m__edo_id || datosDB.exp_prog_ord_prod_m__edo_id == 6 ? true : false,
+							click: function(){
+
+								modalActualizarEstado({
+									data: { id: datosDB.exp_prog_ord_prod_m_id, table: 'ExportacionesProgramacionOrdenProduccionMain', estado: 6},
+									estado: { nombre: 'Finalizado', color: 'red'},
+									success: function(jsn){
+
+										toolBar.hide($("#btnFinalizar"));
+										toolBar.show($("#btnRevisar"));
+
+									}
+								});
+
 							}
+						}
+					);
 
-							return response.blob()
-						})  // Convierte la respuesta en un Blob
-						.then(blob => {
+					toolBar.add({ 
+						type: "button", 
+						id: 'btnRevisar',
+						text: "Revisar", 
+						hidden: !datosDB.exp_prog_ord_prod_m__edo_id || datosDB.exp_prog_ord_prod_m__edo_id == 1 ? true : false,
+						click: function(){
 
-							let spreadsheet = $(this).find("#spreadsheetProgramacionOrdenProduccionMain").data("kendoSpreadsheet");
-								spreadsheet.fromFile(blob);
-							})
-						.catch(error => console.error("Error al cargar el archivo:", error));
+							modalActualizarEstado({
+								data: { id: datosDB.exp_prog_ord_prod_m_id, table: 'ExportacionesProgramacionOrdenProduccionMain', estado: 1},
+								estado: { nombre: 'Revisado', color: 'olive'},
+								success: function(jsn){
 
+									toolBar.hide($("#btnRevisar"));
+									toolBar.show($("#btnFinalizar"));
+
+								}
+							});
+
+						}
+					});
 
 				},
 				onHide: function(){
@@ -3479,6 +3911,8 @@
 
 						datosDB = {
 							exp_prog_ord_prod_m_id: jsn.datos.exp_prog_ord_prod_m_id,
+							exp_prog_ord_prod_m__ven_prog_ord_prod_id: jsn.datos.exp_prog_ord_prod_m__ven_prog_ord_prod_id,
+							exp_prog_ord_prod_m__edo_id: jsn.datos.exp_prog_ord_prod_m__edo_id,
 							exp_prog_ord_prod_m_shipper: jsn.datos.exp_prog_ord_prod_m_shipper || jsn.datos.ven_ord_prod_productor || jsn.datos.ven_arc_vendedor_nombre,
 							exp_prog_ord_prod_m_customer: jsn.datos.exp_prog_ord_prod_m_customer || jsn.datos.ven_ord_prod_cliente || jsn.datos.ven_arc_comprador_nombre,
 							exp_prog_ord_prod_m_numero_contrato: jsn.datos.exp_prog_ord_prod_m_numero_contrato || jsn.datos.ven_arc_numero + '-' + jsn.datos.ven_arc_contenedor,
@@ -3806,7 +4240,7 @@
 
 							if(dataItem.ven_prog_acc__ven_prog_ord_prod_prodc_id){
 								title = 'Orden Producción Producto';
-								campos = ['Cantidad', 'Divider', 'Bulto', 'Estado'];
+								campos = ['Cantidad', 'Precio Unitario', 'Divider', 'Bulto', 'Estado'];
 							}
 
 							let header = '<div class="ui small circular steps k-card-header" style="margin: 0;"><div class="link step" style="width: 100%; text-align: center;"><div class="content"><div class="title">';
@@ -3987,7 +4421,7 @@
                             },
 							{
 								type: 'fields',
-								count: 'three',
+								count: 'two',
 								fields: [
 									{
 										type: 'textbox',
@@ -3995,9 +4429,9 @@
 										textbox: {
 											fillMode: 'outline',
 											label: {
-												content: 'Nave - Empresa'
+												content: 'Naviera - Empresa'
 											},
-											placeholder: 'Nave - Empresa',
+											placeholder: 'Naviera - Empresa',
 										},
 										validation: {
 											rules: [
@@ -4024,25 +4458,7 @@
 											]
 										}
 
-									},
-									{
-										type: 'textbox',
-										name: 'exp_nav_numero',
-										textbox: {
-											fillMode: 'outline',
-											label: {
-												content: 'Nave - Número'
-											},
-											placeholder: 'Nave - Número',
-										},
-										validation: {
-											rules: [
-												{ type: 'empty' },
-												{ type: 'maxLength[50]' }
-											]
-										}
-
-									},
+									}
 								]
 							}
                         ],
@@ -4761,6 +5177,11 @@
 			dataBound: data.dataBound,
 			dataBinding: data.dataBinding
 		});
+
+		//console.log(e.detailCell.find('table'));
+
+		e.detailCell.find('table').css('min-width', '100%');
+		e.detailCell.find('.k-toolbar-item').css('width', '100%');
 	} // Kendo Ui - Jquery
 
     function KendoSpreadsheet(data){
@@ -5046,7 +5467,7 @@
 	function modalRegistroObjeto(modal, datos){
 
 		let modalRegistro = $.modal({
-			title: '<h4 class="ui header"><i class="'+ ((modal.title?.icon) || 'settings') +' icon"></i><div class="content">'+ ((modal.title?.content) || 'Registro')+'<div class="sub header">Detalles de registro</div></div></h4>',
+			title: (modal.title === false ) ? '' : '<h4 class="ui header"><i class="'+ ((modal.title?.icon) || 'settings') +' icon"></i><div class="content">'+ ((modal.title?.content) || 'Registro')+'<div class="sub header">Detalles de registro</div></div></h4>',
 			classTitle: modal.classTitle ?? '',
 			closable: modal.closable ?? false,
 			closeIcon: modal.closeIcon ?? false,
@@ -5430,6 +5851,14 @@
 				});
 
 				break;
+			case 'toolbar':
+
+				kendoToolBarNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					toolBar: component.toolBar
+				});
+
+				break;
 			case 'dockmanager':
 
 				console.log(component);
@@ -5441,7 +5870,15 @@
 
 				console.log('manager');
 
-			break;
+				break;
+			case 'dropdowntree':
+
+				kendoDropDownTreeNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					dropDownTree: component.dropDownTree
+				});
+
+				break;
 		}
 
         //return ComponentKendo;
@@ -5652,7 +6089,7 @@
 				break;
 			case 'checkboxgroup':
 
-				html += '<div class="field '+ ((field.field?.wide) ? field.field.wide + ' wide' : '') +'"><div id="'+ ((field.id) || field.name) +'" class="'+ ((field.class) || '') +'"></div></div>';
+				html += '<div class="field '+ ((field.field?.wide) ? field.field.wide + ' wide' : '') +'"><label>'+ ((field.label) || '&nbsp;') +'</label><div id="'+ ((field.id) || field.name) +'" class="'+ ((field.class) || '') +'"></div></div>';
 
 			break;
 			case 'checkbox':
@@ -5670,7 +6107,16 @@
 				html += '<form id="'+ ((field.id) || '') +'"></form>';
 
 				break;
+			case 'toolbar':
 
+				html += '<div id="'+ ((field.id) || '') +'" class="ui segment raised"></div>';
+
+				break;
+			case 'dropdowntree':
+
+				html += '<div class="field '+ ((field.field?.wide) ? field.field.wide + ' wide' : '') +'"><div id="'+ ((field.id) || field.name) +'" class="ui vertically fitted segment"></div></div>';
+
+				break;
 			default:
 				html += '';
 				break;
@@ -5689,7 +6135,7 @@
 			blurring: true,
 			inverted: true,
 			allowMultiple: true,
-			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado<div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
+			title: '<h1 class="ui icon huge header"><i class="yellow exclamation triangle icon"></i><div class="content">Actualizar Estado <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span><div class="sub header"><cite>Esta modificación quedará registrada como hecha por tu usuario, Continuar la actualización a estado: <span class="ui '+ objeto.estado.color +' text">'+ objeto.estado.nombre +'</span> </cite></div></div</h1>',
 			class: 'basic',
 			classTitle: 'center aligned',
 			classActions: 'center aligned',
@@ -5714,6 +6160,7 @@
 						data: objeto.data,
 						success: function(response, textStatus, xhr) {
 							
+							//console.log('Éxito:', response);
 							dimmerEstado.dimmer('hide');
 							$.toast({ class: 'success', message: response.success, position: 'bottom right', showIcon: true });
 							modalEstado.modal('hide');
@@ -6131,7 +6578,8 @@
 			cascadeFrom: objeto.select.cascadeFrom ?? '', // Campo del que se cascadeará el valor
 			cascadeFromField: objeto.select.cascadeFromField ?? '', // Campo del que se cascadeará el valor
 			cascadeFromParentField: objeto.select.cascadeFromParentField ?? '', // Campo del padre del que se cascadeará el valor
-			dataSource: new kendo.data.DataSource({
+			dataSource: new kendo.data.DataSource(
+				objeto.select.dataSource?.data ? { data: objeto.select.dataSource?.data } : {
 				transport: {
 					read: {
 						url: objeto.select.dataSource?.transport?.read.url ?? '', // URL para leer los datos
@@ -7109,152 +7557,6 @@
 			save: objeto.grid.save, // Guardar datos
 			saveChanges: objeto.grid.saveChanges, // Guardar cambios
 			sort: objeto.grid.sort // Ordenar datos
-
-			
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		// 	autoBind: (data.autoBind !== '') ? data.autoBind : true,
-		// 	toolbar: (data.template) ? [{ template: data.template }] : '',
-		// 	excel: {
-		// 		allPages: true,
-		// 		filterable: true,
-		// 		filename: "Name.xlsx" 
-				
-		// 	},
-		// 	excelExport: function(e) {
-		// 		var sheet = e.workbook.sheets[0];
-		// 		sheet.title = 'Registros '+data.variable;
-				
-		// 	},
-		// 	dataSource: new kendo.data.DataSource({
-		// 		transport: {
-		// 			read: {
-		// 				url: data.url,
-		// 				dataType: "jsonp",
-		// 				type:'post'
-						
-		// 			},
-		// 			parameterMap: data.parameterMap
-		// 		},
-		// 		pageSize: 50,//100
-		// 		serverPaging: true,
-		// 		serverFiltering: true,
-		// 		serverSorting: true,
-		// 		schema: {
-		// 			data: 'data',
-		// 			total: 'count',
-		// 			model: data.fields
-		// 		},
-		// 	}),
-		// 	detailInit: (data.detailInit) ? data.detailInit : '',
-		// 	columns: data.columns,
-		// 	height: data.height,
-		// 	filterable: {
-		// 		messages: {
-		// 			info: "Filtrar Lista:", // sets the text on top of the Filter menu
-		// 			filter: "Filtrar", // sets the text for the "Filter" button
-		// 			clear: "Limpiar", // sets the text for the "Clear" button
-		// 			isTrue: "custom is true", // sets the text for "isTrue" radio button
-		// 			isFalse: "custom is false", // sets the text for "isFalse" radio button
-		// 			and: "Y",
-		// 			or: "O"
-					
-		// 		},
-		// 		operators: {
-		// 			string: {
-		// 				eq: "Igual a",
-		// 				neq: "No es igual a",
-		// 				startswith: "Empieza con",
-		// 				contains: "Contiene",
-		// 				endswith: "Termina con"
-						
-		// 			},
-		// 			number: {
-		// 				eq: "Igual a",
-		// 				neq: "No es igual a",
-		// 				gte: "Es mayor o igual a",
-		// 				gt: "Es mayor que",
-		// 				lte: "Es menor o igual que",
-		// 				lt: "Es menor que"
-						
-		// 			},
-		// 			date: {
-		// 				eq: "Es igual a",
-		// 				neq: "No es igual a",
-		// 				gte: "Es después o igual a",
-		// 				gt: "Es después",
-		// 				lte: "Es anterior o igual a",
-		// 				lt: "Es anterior a"
-						
-		// 			},
-		// 			enums: {
-		// 				eq: "Es igual a",
-		// 				neq: "No es igual a"
-						
-		// 			}
-					
-		// 		}
-				
-		// 	},
-		// 	groupable: (data.groupable) ? { messages: { empty: "Arrastre o Seleccione" } } : false,
-		// 	scrollable: {
-		// 		endless: true
-		// 	},
-		// 	sortable: {
-		// 		mode: "multiple",
-		// 		allowUnsort: true
-		// 	},
-		// 	pageable: {
-		// 		refresh: true,
-		// 		previousNext: false,
-		// 		numeric: false,
-		// 		messages: {
-		// 			display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
-		// 			empty: '<div class="ui basic red label">No se encontraron registros</div>'	
-		// 		}
-		// 	},
-		// 	columnMenu: {
-		// 		autoSize: true,
-		// 		componentType: "modern",
-		// 		messages: {
-		// 			columns: "Elegir Columnas",
-		// 			filter: "Filtros",
-		// 			apply: "Aplicar",
-		// 			reset: "Limpiar",
-		// 			sortAscending: "Orden Ascendente (asc)",
-		// 			sortDescending: "Orden Descendente (desc)",
-		// 			and: "Y",
-		// 			or: "O"
-					
-		// 		}
-				
-		// 	},
-		// 	reorderable: (data.reorderable) ?  { rows : { clickMoveClick: true } } : false,
-		// 	rowReorder: function(e) {
-
-		// 		$.toast({
-		// 			message: 'Reordenaste una fila',
-		// 			class : 'teal',
-		// 			className: {
-		// 				toast: 'ui message'
-		// 			}
-		// 		});
-			
-		// 	},
-		// 	dataBound: data.dataBound
-			
 		}).data("kendoGrid");
 		
 		objeto.input.find('table').css('min-width', '100%');
@@ -7447,6 +7749,120 @@
 
 		return form;
 
+
+	}
+
+	function kendoToolBarNuevo(objeto){
+
+		let toolBar = objeto.input.kendoToolBar({
+			resizable: objeto.toolBar.resizable ?? true,
+			items: objeto.toolBar.items,
+			navigateOnTab: objeto.toolBar.navigateOnTab ?? false,
+			overflow: objeto.toolBar.overflow ?? false,
+			size: objeto.toolBar.size ?? 'medium',
+			click: objeto.toolBar.click,
+			close: objeto.toolBar.close,
+			open: objeto.toolBar.open,
+			toggle: objeto.toolBar.toggle,
+			overflowClose: objeto.toolBar.overflowClose,
+			overflowOpen: objeto.toolBar.overflowOpen
+		});
+
+		return toolBar;
+	}
+
+	function kendoDropDownTreeNuevo(objeto){
+
+		if (objeto.input.data("kendoDropDownTree")) {
+			console.log('Ya existe el kendoDropDownTree '+ objeto.input.attr('id'));
+			return false;
+		}
+
+		console.log(objeto);
+
+		let dropDownTree = objeto.input.kendoDropDownTree({
+			adaptiveMode: objeto.dropDownTree.adaptiveMode ?? 'none',
+			adaptiveTitle: objeto.dropDownTree.adaptiveTitle,
+			adaptiveSubtitle: objeto.dropDownTree.adaptiveSubtitle,
+			animation: objeto.dropDownTree.animation,
+			autoBind: objeto.dropDownTree.autoBind ?? true,
+			autoClose: objeto.dropDownTree.autoClose ?? true,
+			autoWidth: objeto.dropDownTree.autoWidth,
+			checkAll: objeto.dropDownTree.checkAll ?? false,
+			checkAllTemplate: objeto.dropDownTree.checkAllTemplate,
+			checkboxes: objeto.dropDownTree.checkboxes,
+			clearButton: objeto.dropDownTree.clearButton ?? true,
+			dataImageUrlField: objeto.dropDownTree.dataImageUrlField,
+			dataSpriteCssClassField: objeto.dropDownTree.dataSpriteCssClassField,
+			dataTextField: objeto.dropDownTree.dataTextField,
+			dataUrlField: objeto.dropDownTree.dataUrlField,
+			dataValueField: objeto.dropDownTree.dataValueField,
+			dataSource: new kendo.data.HierarchicalDataSource(
+				objeto.dropDownTree.dataSource?.data ? { data: objeto.dropDownTree.dataSource?.data } : {
+				transport: {
+					read: {
+						url: objeto.dropDownTree.dataSource.transport.read.url, // URL para leer los datos
+						dataType: objeto.dropDownTree.dataSource.transport.read.dataType ?? "jsonp", // Tipo de datos a recibir
+						type: objeto.dropDownTree.dataSource.transport.read.type ?? 'post' // Método HTTP para la solicitud
+					},
+					parameterMap: objeto.dropDownTree.dataSource.transport.parameterMap // Mapeo de parámetros para la solicitud
+				},
+				pageSize: objeto.dropDownTree.dataSource.pageSize ?? 50, // Tamaño de página
+				serverPaging: objeto.dropDownTree.dataSource.serverPaging ?? false, // Paginación del servidor
+				serverFiltering: objeto.dropDownTree.dataSource.serverFiltering ?? true, // Filtrado del servidor
+				serverSorting: objeto.dropDownTree.dataSource.serverSorting ?? false, // Ordenamiento del servidor
+				filter: objeto.dropDownTree.dataSource.filter,
+				schema: {
+					data: objeto.dropDownTree.dataSource.schema?.data ?? 'data', // Datos del dropDownTree
+					total: objeto.dropDownTree.dataSource.schema?.total ?? 'count', // Total de registros
+					model: objeto.dropDownTree.dataSource.schema?.model
+				},
+				requestEnd: objeto.dropDownTree.dataSource.requestEnd,
+				requestStart: objeto.dropDownTree.dataSource.requestStart
+			}),
+			delay: objeto.dropDownTree.delay ?? 200,
+			enable: objeto.dropDownTree.enable ?? true,
+			enforceMinLength: objeto.dropDownTree.enforceMinLength ?? false,
+			filter: objeto.dropDownTree.filter ?? "none",
+			filterLabel: objeto.dropDownTree.filterLabel,
+			fillMode: objeto.dropDownTree.fillMode ?? 'solid',
+			footerTemplate: objeto.dropDownTree.footerTemplate,
+			label: {
+				content: objeto.dropDownTree.label?.content ?? '',
+				floating: objeto.dropDownTree.label?.floating ?? false
+			},
+			height: objeto.dropDownTree.height ?? 200,
+			ignoreCase: objeto.dropDownTree.ignoreCase ?? false,
+			loadOnDemand: objeto.dropDownTree.loadOnDemand ?? false,
+			messages: {
+				clear: 'Limpiar!',
+				deleteTag: 'Eliminar!',
+				noData: 'Sin Datos',
+				singleTag: 'Item(s) Seleccionados',
+				filterInputPlaceholder: 'Marcador de posición para filtrar'
+			},
+			minLength: objeto.dropDownTree.minLength,
+			noDataTemplate: objeto.dropDownTree.noDataTemplate ?? true,
+			placeholder: objeto.dropDownTree.placeholder ?? '',
+			popup: objeto.dropDownTree.popup,
+			headerTemplate: objeto.dropDownTree.headerTemplate,
+			valueTemplate: objeto.dropDownTree.valueTemplate,
+			tagMode: objeto.dropDownTree.tagMode ?? 'multiple',
+			template: objeto.dropDownTree.template,
+			text: objeto.dropDownTree.text ?? '',
+			value: objeto.dropDownTree.value,
+			valuePrimitive: objeto.dropDownTree.valuePrimitive ?? false,
+			rounded: objeto.dropDownTree.rounded ?? 'medium',
+			size: objeto.dropDownTree.size ?? 'medium',
+			change: objeto.dropDownTree.change,
+			close: objeto.dropDownTree.close,
+			dataBound: objeto.dropDownTree.dataBound,
+			filtering: objeto.dropDownTree.filtering,
+			open: objeto.dropDownTree.open,
+			select: objeto.dropDownTree.select
+		}).data('kendoDropDownTree');
+
+		return dropDownTree;
 
 	}
 

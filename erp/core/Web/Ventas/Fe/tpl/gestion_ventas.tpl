@@ -1,7 +1,7 @@
 <div style="width: 100%; background: white; height: 100%;" id="ContenedorPrincipalVentas">
 
 	<div class="ui stackable segment basic raised menu grid computer only" id="menuGeneral"  style="margin: 0;">
-		<div class="item header active"><i class="laptop icon"></i> Modulo Ventas | Administrador</div>
+		<div class="item header active"><i class="laptop icon"></i> Modulo Ventas | Archivos</div>
 		<a class="item teal" data-tab="Archivo"><i class="home icon"></i> Inicio</a>
 		<a class="item violet" data-tab="Contrato"><i class="file contract icon"></i> Contratos</a>
 		<a class="item olive" data-tab="Proforma"><i class="file invoice icon"></i> Proformas</a>
@@ -2536,7 +2536,7 @@
 																hidden: false, sortable: false, filterable: true
 															},
 															{
-																field: "ven_prod_descripcion", title: 'Descripción', width: 500, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
+																field: "ven_prod_descripcion_resumen", title: 'Descripción', width: 500, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
 																headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Descripción</div>',
 																hidden: false, sortable: false, filterable: true
 															}
@@ -6593,16 +6593,18 @@
                                 ]
                             },
 							{
-								type: 'textarea',
-								id: 'textareaDescripcion',
+								type: 'editor',
+								id: 'editorDescripcion',
+								label: 'Producto - Descripción',
 								name: 'ven_prod_descripcion',
-								textarea: {
-									placeholder: 'Texto aqui',
-									rows: 5,
-									fillMode: 'outline',
-									label: {
-										content: 'Producto - Descripción'
-									}
+								editor: {
+									tools: [
+										[ "undo", "redo", "bold", "italic", "underline", "strikethrough"],
+										[ "createLink", "unlink" ],
+										[ "foreColor"],
+										[ "backColor"]
+									],
+									placeholder: 'Producto - Descripción'
 								},
 								validation: {
 									rules: [
@@ -6610,6 +6612,24 @@
 									]
 								}
 							},
+							// {
+							// 	type: 'textarea',
+							// 	id: 'textareaDescripcion',
+							// 	name: 'ven_prod_descripcion',
+							// 	textarea: {
+							// 		placeholder: 'Texto aqui',
+							// 		rows: 5,
+							// 		fillMode: 'outline',
+							// 		label: {
+							// 			content: 'Producto - Descripción'
+							// 		}
+							// 	},
+							// 	validation: {
+							// 		rules: [
+							// 			{ type: 'empty' }
+							// 		]
+							// 	}
+							// },
 							{
 								type: 'hr'
 							},
@@ -6625,7 +6645,7 @@
                                     {
                                         type: 'text',
                                         name: 'ven_prod_titulo_op',
-                                        label: 'Producto - Título',
+                                        label: 'Producto OP - Título',
                                         validation: {
 											rules: [
 												{ type: 'empty' }
@@ -6635,7 +6655,7 @@
                                     {
                                         type: 'text',
                                         name: 'ven_prod_codigo_op',
-                                        label: 'Producto - Código',
+                                        label: 'Producto OP - Código',
                                         validation: {
                                             rules: [
                                                 { type: 'empty' }
@@ -6647,7 +6667,7 @@
 							{
 								type: 'editor',
 								id: 'editorDescripcionOP',
-								label: 'Producto - Descripción',
+								label: 'Producto OP - Descripción',
 								name: 'ven_prod_descripcion_op',
 								editor: {
 									tools: [
@@ -6656,7 +6676,7 @@
 										[ "foreColor"],
 										[ "backColor"]
 									],
-									placeholder: 'Producto - Descripción'
+									placeholder: 'Producto OP - Descripción'
 								},
 								validation: {
 									rules: [
@@ -16103,13 +16123,25 @@
 
 						jsn.datos.ven_arc_prod_titulo = jsn.datos.ven_arc_prod_titulo || jsn.datos.ven_prod_titulo;
 						jsn.datos.ven_arc_prod_nombre = jsn.datos.ven_arc_prod_nombre || jsn.datos.ven_prod_nombre;
-						jsn.datos.ven_arc_prod_descripcion = jsn.datos.ven_arc_prod_descripcion || '<p><br><strong>' + jsn.datos.ven_prod_titulo + '</strong><br><em>' + jsn.datos.ven_prod_nombre + '</em><br>' + jsn.datos.ven_prod_descripcion + ((jsn.datos.ven_prod_talla) ? '<br><strong> '+ (( jsn.datos.ven_arc_idioma === 'Español') ? 'Talla:' : 'Size:') +' </strong>' + jsn.datos.ven_prod_talla + '</p>' : '</p>');
+						jsn.datos.ven_arc_prod_descripcion = jsn.datos.ven_arc_prod_descripcion || '<p><br><strong>' + jsn.datos.ven_prod_titulo + '</strong><br><em>' + jsn.datos.ven_prod_nombre + '</em><br>' + quitarPInicial(jsn.datos.ven_prod_descripcion) + ((jsn.datos.ven_prod_talla) ? '<br><strong> '+ (( jsn.datos.ven_arc_idioma === 'Español') ? 'Talla:' : 'Size:') +' </strong>' + jsn.datos.ven_prod_talla + '</p>' : '</p>');
 
 					}
 				}
 			}
         });
 
+	}
+
+	function quitarPInicial(html) {
+		var div = document.createElement("div");
+		div.innerHTML = html.trim();
+
+		// Si el primer nodo es <p>
+		if (div.firstElementChild && div.firstElementChild.tagName === "P") {
+			return div.firstElementChild.innerHTML;
+		}
+
+		return html;
 	}
 
 	function modalRegistroArchivoDetalle(id){
@@ -17143,11 +17175,12 @@
 																uiModal.dimmer('show');
 
 																let value = (thisSelect.value()) ? thisSelect.value() : null;
+																let dataItem = (thisSelect.value()) ? e.sender.dataItem().ven_arc_prod__ven_prod_id : null;
 
 																$.ajax({
 																	method: 'post',
 																	url: '/ventas/wsg/procesos-venta/registro-datos',
-																	data: { table: 'OrdenProduccionProducto', datos: JSON.stringify({ ven_ord_prod_prodc__ven_ord_prod_id: id, ven_ord_prod_prodc__ven_arc_prod_id: value})}
+																	data: { table: 'OrdenProduccionProducto', datos: JSON.stringify({ ven_ord_prod_prodc__ven_ord_prod_id: id, ven_ord_prod_prodc__ven_arc_prod_id: value, ven_ord_prod_prodc__ven_prod_id: dataItem })}
 																}).done(function(jsn){
 
 																	uiModal.dimmer('hide');
@@ -17155,8 +17188,6 @@
 																	uiModal.find("#viewerOrdenProduccionPdfView").data("kendoPDFViewer").fromFile("/ventas/wsg/procesos-venta/point-pdf-viewer?OrdenProduccion=" + jsn.ordenProduccion);
 
 																	uiModal.find("#gridOrdenProduccionProductos").data("kendoGrid").dataSource.read();
-
-																	console.log(thisSelect);
 
 																	thisSelect.select(-1);
 
@@ -18684,10 +18715,14 @@
 		}).dimmer('show');
 
 	}
+
+	//----------------------------------------------//
+
+
 	
 	/* **************************************************************** */
 	
-	//---------------------- function de generar plantillas -------------------------//
+	//---------------------- funciones de generar plantillas -------------------------//
 	
 	function GenerarContrato(){
 		
@@ -18730,7 +18765,7 @@
 
 	}
 
-	function GenerarHarina(){
+	function GenerarContratoHarina(){
 
 		$.ajax({
 			method: "POST",
@@ -21982,152 +22017,6 @@
 			save: objeto.grid.save, // Guardar datos
 			saveChanges: objeto.grid.saveChanges, // Guardar cambios
 			sort: objeto.grid.sort // Ordenar datos
-
-			
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		// 	autoBind: (data.autoBind !== '') ? data.autoBind : true,
-		// 	toolbar: (data.template) ? [{ template: data.template }] : '',
-		// 	excel: {
-		// 		allPages: true,
-		// 		filterable: true,
-		// 		filename: "Name.xlsx" 
-				
-		// 	},
-		// 	excelExport: function(e) {
-		// 		var sheet = e.workbook.sheets[0];
-		// 		sheet.title = 'Registros '+data.variable;
-				
-		// 	},
-		// 	dataSource: new kendo.data.DataSource({
-		// 		transport: {
-		// 			read: {
-		// 				url: data.url,
-		// 				dataType: "jsonp",
-		// 				type:'post'
-						
-		// 			},
-		// 			parameterMap: data.parameterMap
-		// 		},
-		// 		pageSize: 50,//100
-		// 		serverPaging: true,
-		// 		serverFiltering: true,
-		// 		serverSorting: true,
-		// 		schema: {
-		// 			data: 'data',
-		// 			total: 'count',
-		// 			model: data.fields
-		// 		},
-		// 	}),
-		// 	detailInit: (data.detailInit) ? data.detailInit : '',
-		// 	columns: data.columns,
-		// 	height: data.height,
-		// 	filterable: {
-		// 		messages: {
-		// 			info: "Filtrar Lista:", // sets the text on top of the Filter menu
-		// 			filter: "Filtrar", // sets the text for the "Filter" button
-		// 			clear: "Limpiar", // sets the text for the "Clear" button
-		// 			isTrue: "custom is true", // sets the text for "isTrue" radio button
-		// 			isFalse: "custom is false", // sets the text for "isFalse" radio button
-		// 			and: "Y",
-		// 			or: "O"
-					
-		// 		},
-		// 		operators: {
-		// 			string: {
-		// 				eq: "Igual a",
-		// 				neq: "No es igual a",
-		// 				startswith: "Empieza con",
-		// 				contains: "Contiene",
-		// 				endswith: "Termina con"
-						
-		// 			},
-		// 			number: {
-		// 				eq: "Igual a",
-		// 				neq: "No es igual a",
-		// 				gte: "Es mayor o igual a",
-		// 				gt: "Es mayor que",
-		// 				lte: "Es menor o igual que",
-		// 				lt: "Es menor que"
-						
-		// 			},
-		// 			date: {
-		// 				eq: "Es igual a",
-		// 				neq: "No es igual a",
-		// 				gte: "Es después o igual a",
-		// 				gt: "Es después",
-		// 				lte: "Es anterior o igual a",
-		// 				lt: "Es anterior a"
-						
-		// 			},
-		// 			enums: {
-		// 				eq: "Es igual a",
-		// 				neq: "No es igual a"
-						
-		// 			}
-					
-		// 		}
-				
-		// 	},
-		// 	groupable: (data.groupable) ? { messages: { empty: "Arrastre o Seleccione" } } : false,
-		// 	scrollable: {
-		// 		endless: true
-		// 	},
-		// 	sortable: {
-		// 		mode: "multiple",
-		// 		allowUnsort: true
-		// 	},
-		// 	pageable: {
-		// 		refresh: true,
-		// 		previousNext: false,
-		// 		numeric: false,
-		// 		messages: {
-		// 			display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
-		// 			empty: '<div class="ui basic red label">No se encontraron registros</div>'	
-		// 		}
-		// 	},
-		// 	columnMenu: {
-		// 		autoSize: true,
-		// 		componentType: "modern",
-		// 		messages: {
-		// 			columns: "Elegir Columnas",
-		// 			filter: "Filtros",
-		// 			apply: "Aplicar",
-		// 			reset: "Limpiar",
-		// 			sortAscending: "Orden Ascendente (asc)",
-		// 			sortDescending: "Orden Descendente (desc)",
-		// 			and: "Y",
-		// 			or: "O"
-					
-		// 		}
-				
-		// 	},
-		// 	reorderable: (data.reorderable) ?  { rows : { clickMoveClick: true } } : false,
-		// 	rowReorder: function(e) {
-
-		// 		$.toast({
-		// 			message: 'Reordenaste una fila',
-		// 			class : 'teal',
-		// 			className: {
-		// 				toast: 'ui message'
-		// 			}
-		// 		});
-			
-		// 	},
-		// 	dataBound: data.dataBound
-			
 		}).data("kendoGrid");
 		
 		objeto.input.find('table').css('min-width', '100%');
@@ -22175,6 +22064,213 @@
 			sync: objeto.sync // Evento de sincronización
 		});
 		
+	}
+
+	function kendoGanttNuevo(objeto){
+		
+		let gantt = objeto.input.kendoGantt({
+			autoBind: objeto.gantt.autoBind ?? true, // Activar carga automática
+			columnResizeHandleWidth: objeto.gantt.columnResizeHandleWidth ?? 3, // Ancho del controlador de cambio de tamaño de columna
+			columnMenu: {
+				adaptiveMode: objeto.gantt.columnMenu?.adaptiveMode ?? 'none', // Modo adaptable del menú de columnas
+				autoSize: objeto.gantt.columnMenu?.autoSize ?? false, // Ajustar automáticamente el tamaño de las columnas
+				columns: {
+					sort: objeto.gantt.columnMenu?.columns?.sort ?? null, // Ordenamiento de columnas
+					groups: objeto.gantt.columnMenu?.columns?.groups ?? [] // Grupos de columnas
+				},
+				filterable: objeto.gantt.columnMenu?.filterable ?? false, // Activar filtros en el menú de columnas
+				componentType: objeto.gantt.columnMenu?.componentType ?? 'clasic', // Tipo de componente del menú de columnas
+				clearAllFilters: objeto.gantt.columnMenu?.clearAllFilters ?? false, // Limpiar todos los filtros
+				sortable: objeto.gantt.columnMenu?.sortable ?? true, // Activar ordenamiento en el menú de columnas
+				messages: {
+					apply: objeto.gantt.columnMenu?.messages?.apply ?? 'Aplicar', // Mensaje para aplicar cambios
+					autoSizeColumn: objeto.gantt.columnMenu?.messages?.autoSizeColumn ?? 'Ajustar automaticamente esta Columna', // Mensaje para ajustar automáticamente una columna
+					autoSizeAllColumns: objeto.gantt.columnMenu?.messages?.autoSizeAllColumns ?? 'Ajustar automaticamente todas las columnas', // Mensaje para ajustar automáticamente todas las columnas
+					buttonTitle: objeto.gantt.columnMenu?.messages?.buttonTitle ?? '{0} Editar la configuración de la columna', // Título del botón para editar configuración
+					clear: objeto.gantt.columnMenu?.messages?.clear ?? 'Limpiar', // Mensaje para limpiar configuración
+					clearAllFilters: objeto.gantt.columnMenu?.messages?.clearAllFilters ?? 'Borrar todos los filtros', // Mensaje para borrar todos los filtros
+					column: objeto.gantt.columnMenu?.messages?.column ?? 'Columna', // Mensaje para columna
+					columns: objeto.gantt.columnMenu?.messages?.columns ?? 'Columnas', // Mensaje para columnas
+					columnVisibility: objeto.gantt.columnMenu?.messages?.columnVisibility ?? 'Visibilidad de columna', // Mensaje para visibilidad de columna
+					filter: objeto.gantt.columnMenu?.messages?.filter ?? 'Filtro', // Mensaje para filtro
+					lock: objeto.gantt.columnMenu?.messages?.lock ?? 'Bloquear Columna', // Mensaje para bloquear columna
+					moveNext: objeto.gantt.columnMenu?.messages?.moveNext ?? 'Sigue adelante', // Mensaje para mover siguiente
+					movePrev: objeto.gantt.columnMenu?.messages?.movePrev ?? 'Mover anterior', // Mensaje para mover anterior
+					groupColumn: objeto.gantt.columnMenu?.messages?.groupColumn ?? 'Agrupar Columna', // Mensaje para agrupar columna
+					ungroupColumn: objeto.gantt.columnMenu?.messages?.ungroupColumn ?? 'Desagrupar columna', // Mensaje para desagrupar columna
+					reset: objeto.gantt.columnMenu?.messages?.reset ?? 'Limpiar', // Mensaje para restablecer configuración
+					sortAscending: objeto.gantt.columnMenu?.messages?.sortAscending ?? 'Ordenar de forma ascendente', // Mensaje para ordenar ascendente
+					sortDescending: objeto.gantt.columnMenu?.messages?.sortDescending ?? 'Ordenar de forma descendente', // Mensaje para ordenar descendente
+					setColumnPosition: objeto.gantt.columnMenu?.messages?.setColumnPosition ?? 'Establecer posición de columna', // Mensaje para establecer posición de columna
+					settings: objeto.gantt.columnMenu?.messages?.settings ?? 'Configuración de columna', // Mensaje para configuración de columna
+					stick: objeto.gantt.columnMenu?.messages?.stick ?? 'Pegar Columna', // Mensaje para pegar columna
+					unstick: objeto.gantt.columnMenu?.messages?.unstick ?? 'Despegar columna', // Mensaje para despegar columna
+					unlock: objeto.gantt.columnMenu?.messages?.unlock ?? 'Desbloquear columna', // Mensaje para desbloquear columna
+				}
+			},
+			columns: objeto.gantt.columns ?? [
+				{ field: "title", title: "Tarea", editable: true, sortable: true, filterable: true },
+				{ field: "start", title: "Inicio", format: "{0:MM/dd/yyyy}", editable: true, sortable: true, filterable: true },
+				{ field: "end", title: "Fin", format: "{0:MM/dd/yyyy}", editable: true, sortable: true, filterable: true },
+				{ field: "percentComplete", title: "% Completado", format: "{0:P}", editable: true, sortable: true, filterable: true },
+				{ field: "parentId", title: "ID Padre", editable: true, sortable: true, filterable: true }
+			],
+			currentTimeMarker: objeto.gantt.currentTimeMarker ?? false, // Activar marcador de tiempo actual
+			dataSource: new kendo.data.GanttDataSource({
+				transport: {
+					read: {
+						url: objeto.gantt.dataSource?.transport?.read.url ?? '', // URL para leer los datos
+						dataType: objeto.gantt.dataSource?.transport?.read.dataType ?? "jsonp", // Tipo de datos de respuesta
+						type: objeto.gantt.dataSource?.transport?.read.type ?? 'post' // Método HTTP para la solicitud
+					},
+					parameterMap: objeto.gantt.dataSource?.transport?.parameterMap, // Mapeo de parámetros para la solicitud
+					requestEnd: objeto.gantt.dataSource?.transport?.requestEnd //  Evento que se dispara al finalizar una solicitud en el dataSource del gantt.
+				},
+				pageSize: objeto.gantt.dataSource?.pageSize ?? 500, // Tamaño de página
+				serverPaging: objeto.gantt.dataSource?.serverPaging ?? true, // Paginación del servidor
+				serverFiltering: objeto.gantt.dataSource?.serverFiltering ?? true, // Filtrado del servidor
+				serverSorting: objeto.gantt.dataSource?.serverSorting ?? true, // Ordenamiento del servidor
+				filter: objeto.gantt.dataSource?.filter,
+				schema: {
+					data: objeto.gantt.dataSource?.schema?.data ?? 'data', // Datos del gantt
+					total: objeto.gantt.dataSource?.schema?.total ?? 'count', // Total de registros
+					model: objeto.gantt.dataSource?.schema?.model
+				},
+			}),
+			date: objeto.gantt.date ?? new Date(), // Fecha inicial del gantt
+			dependencies: objeto.gantt.dependencies ?? [], // Dependencias entre tareas
+			editable: {
+				clickMoveClick: objeto.gantt.editable?.clickMoveClick ?? true, // Permitir mover tareas con clic
+				confirmation: objeto.gantt.editable?.confirmation ?? true, // Mostrar confirmación al eliminar tareas
+				create: objeto.gantt.editable?.create ?? true, // Permitir creación de tareas
+				dependencyCreate: objeto.gantt.editable?.dependencyCreate ?? true, // Permitir creación de dependencias
+				dependencyDestroy: objeto.gantt.editable?.dependencyDestroy ?? true, // Permitir eliminación de dependencias
+				gragPercentComplete: objeto.gantt.editable?.gragPercentComplete ?? true, // Permitir arrastrar para cambiar el porcentaje completado
+				destroy: objeto.gantt.editable?.destroy ?? true, // Permitir eliminación de tareas
+				move: objeto.gantt.editable?.move ?? true, // Permitir mover tareas
+				plannedTasks: objeto.gantt.editable?.plannedTasks ?? false, // Permitir edición de tareas planificadas
+				reorder: objeto.gantt.editable?.reorder ?? true, // Permitir reordenar tareas
+				resize: objeto.gantt.editable?.resize ?? true, // Permitir redimensionar tareas
+				template: objeto.gantt.editable?.template, // Plantilla para edición de tareas
+				update: objeto.gantt.editable?.update ?? true, // Permitir actualización de tareas
+			}, // Permitir edición de tareas
+			filterable: {
+				extra: objeto.gantt.filterable?.extra ?? true, // Mostrar filtros adicionales
+				messages: {
+					and: objeto.gantt.filterable?.messages?.and ?? 'y', // Mensaje para "y"
+					buttonTitle: objeto.gantt.filterable?.messages?.buttonTitle ?? '{0} Configuración de la columna de filtro', // Título del botón de filtro
+					clear: objeto.gantt.filterable?.messages?.clear ?? 'Limpiar', // Mensaje para limpiar filtro
+					filter: objeto.gantt.filterable?.messages?.filter ?? 'Filtro', // Mensaje para aplicar filtro
+					info: objeto.gantt.filterable?.messages?.info ?? 'Mostrar elementos con valor que:', // Información del filtro
+					title: objeto.gantt.filterable?.messages?.title ?? 'Mostrar elementos con valor que:', // Título del filtro
+					isFalse: objeto.gantt.filterable?.messages?.isFalse ?? 'Es falso', // Mensaje para falso
+					isTrue: objeto.gantt.filterable?.messages?.isTrue ?? 'Es verdadero', // Mensaje para verdadero
+					or: objeto.gantt.filterable?.messages?.or ?? 'o', // Mensaje para "o"
+					search: objeto.gantt.filterable?.messages?.search ?? 'Buscar', // Mensaje para buscar
+					selectValue: objeto.gantt.filterable?.messages?.selectValue ?? '-Seleccionar Valor-', // Mensaje para seleccionar valor
+					selectedItemsFormat: objeto.gantt.filterable?.messages?.selectedItemsFormat ?? '{0} Items Seleccionados', // Formato de elementos seleccionados
+					operator: objeto.gantt.filterable?.messages?.operator ?? 'Operador', // Mensaje para operador
+					additionalOperator: objeto.gantt.filterable?.messages?.additionalOperator ?? 'Operador adicional', // Mensaje para operador adicional
+					value: objeto.gantt.filterable?.messages?.value ?? 'Valor', // Mensaje para valor
+					additionalValue: objeto.gantt.filterable?.messages?.additionalValue ?? 'Valor Adicional', // Mensaje para valor adicional
+					logic: objeto.gantt.filterable?.messages?.logic ?? 'Lógico', // Mensaje para lógica
+					checkAll: objeto.gantt.filterable?.messages?.checkAll ?? 'Seleccionar Todo' // Mensaje para seleccionar todo
+				},
+				mode: objeto.gantt.filterable?.mode ?? 'menu', // Modo de filtro
+				operators: {
+					string: {
+						eq: objeto.gantt.filterable?.operators?.string?.eq ?? 'Es igual a', // Operador "igual a" para cadenas
+						neq: objeto.gantt.filterable?.operators?.string?.neq ?? 'No es igual a', // Operador "no igual a" para cadenas
+						isnull: objeto.gantt.filterable?.operators?.string?.isnull ?? 'Es null', // Operador "es null" para cadenas
+						isnotnull: objeto.gantt.filterable?.operators?.string?.isnotnull ?? 'No es null', // Operador "no es null" para cadenas
+						isempty: objeto.gantt.filterable?.operators?.string?.isempty ?? 'Está vacío', // Operador "está vacío" para cadenas
+						isnotempty: objeto.gantt.filterable?.operators?.string?.isnotempty ?? 'No está vacío', // Operador "no está vacío" para cadenas
+						isnullorempty: objeto.gantt.filterable?.operators?.string?.isnullorempty ?? 'No tiene valor', // Operador "no tiene valor" para cadenas
+						isnotnullorempty: objeto.gantt.filterable?.operators?.string?.isnotnullorempty ?? 'Tiene valor', // Operador "tiene valor" para cadenas
+						startswith: objeto.gantt.filterable?.operators?.string?.startswith ?? 'Comienza con', // Operador "comienza con" para cadenas
+						doesnotstartwith: objeto.gantt.filterable?.operators?.string?.doesnotstartwith ?? 'No empieza con', // Operador "no empieza con" para cadenas
+						contains: objeto.gantt.filterable?.operators?.string?.contains ?? 'Contiene', // Operador "contiene" para cadenas
+						doesnotcontain: objeto.gantt.filterable?.operators?.string?.doesnotcontain ?? 'No contiene', // Operador "no contiene" para cadenas
+						endswith: objeto.gantt.filterable?.operators?.string?.endswith ?? 'Termina con', // Operador "termina con" para cadenas
+						doesnotendwith: objeto.gantt.filterable?.operators?.string?.doesnotendwith ?? 'No termina con' // Operador "no termina con" para cadenas
+					},
+					number: {
+						eq: objeto.gantt.filterable?.operators?.number?.eq ?? 'Es igual a', // Operador "igual a" para números
+						neq: objeto.gantt.filterable?.operators?.number?.neq ?? 'No es igual a', // Operador "no igual a" para números
+						isnull: objeto.gantt.filterable?.operators?.number?.isnull ?? 'Es null', // Operador "es null" para números
+						isnotnull: objeto.gantt.filterable?.operators?.number?.isnotnull ?? 'No es null', // Operador "no es null" para números
+						gte: objeto.gantt.filterable?.operators?.number?.gte ?? 'Es mayor o igual a', // Operador "mayor o igual a" para números
+						gt: objeto.gantt.filterable?.operators?.number?.gt ?? 'Es mayor que', // Operador "mayor que" para números
+						lte: objeto.gantt.filterable?.operators?.number?.lte ?? 'Es menor o igual a', // Operador "menor o igual a" para números
+						lt: objeto.gantt.filterable?.operators?.number?.lt ?? 'Es menor que' // Operador "menor que" para números
+					},
+					date: {
+						eq: objeto.gantt.filterable?.operators?.date?.eq ?? 'Es igual a', // Operador "igual a" para fechas
+						neq: objeto.gantt.filterable?.operators?.date?.neq ?? 'No es igual a', // Operador "no igual a" para fechas
+						isnull: objeto.gantt.filterable?.operators?.date?.isnull ?? 'Es null', // Operador "es null" para fechas
+						isnotnull: objeto.gantt.filterable?.operators?.date?.isnotnull ?? 'No es null', // Operador "no es null" para fechas
+						gte: objeto.gantt.filterable?.operators?.date?.gte ?? 'Es posterior o igual a', // Operador "posterior o igual a" para fechas
+						gt: objeto.gantt.filterable?.operators?.date?.gt ?? 'Es después', // Operador "después" para fechas
+						lte: objeto.gantt.filterable?.operators?.date?.lte ?? 'Es anterior o igual a', // Operador "anterior o igual a" para fechas
+						lt: objeto.gantt.filterable?.operators?.date?.lt ?? 'Es antes' // Operador "antes" para fechas
+					},
+					enums: {
+						eq: objeto.gantt.filterable?.operators?.enums?.eq ?? 'Es igual a', // Operador "igual a" para enumeraciones
+						neq: objeto.gantt.filterable?.operators?.enums?.neq ?? 'No es igual a', // Operador "no igual a" para enumeraciones
+						isnull: objeto.gantt.filterable?.operators?.enums?.isnull ?? 'Es null', // Operador "es null" para enumeraciones
+						isnotnull: objeto.gantt.filterable?.operators?.enums?.isnotnull ?? 'No es null' // Operador "no es null" para enumeraciones
+					}
+				}
+			},
+			reorderable: (objeto.gantt.reorderable) ? {
+				rows: (objeto.gantt.reorderable?.rows) ? {
+					clickMoveClick: objeto.gantt.reorderable?.rows?.clickMoveClick ?? true // Habilitar reordenamiento de filas
+				} : false
+			} : false,
+			navigatable: objeto.gantt.navigatable ?? false, // Habilitar navegación
+			workDayStart: objeto.gantt.workDayStart, // Hora de inicio del día laboral
+			workDayEnd: objeto.gantt.workDayEnd, // Hora de fin del día laboral
+			workWeekStart: objeto.gantt.workWeekStart ?? 1, // Día de inicio de la semana laboral (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
+			workWeekEnd: objeto.gantt.workWeekEnd ?? 5, // Día de fin de la semana laboral (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
+			hourSpan: objeto.gantt.hourSpan ?? 1, // Intervalo de horas en la escala de tiempo
+			snap: objeto.gantt.snap ?? true, // Habilitar ajuste de tareas a la escala de tiempo
+			height: objeto.gantt.height ?? 600, // Altura del Gantt
+			listWidth: objeto.gantt.listWidth ?? 200, // Ancho de la lista de tareas
+			range: objeto.gantt.range, // Rango de fechas para mostrar en el Gantt
+			resizable: objeto.gantt.resizable ?? false, // Habilitar redimensionamiento de tareas
+			selectable: objeto.gantt.selectable ?? true, // Habilitar selección de tareas
+			showPlannedTasks: objeto.gantt.showPlannedTasks ?? false, // Mostrar tareas planificadas
+			showWorkDays: objeto.gantt.showWorkDays ?? true, // Mostrar días laborales
+			showWorkHours: objeto.gantt.showWorkHours ?? true, // Mostrar horas laborales
+			taskTemplate: objeto.gantt.taskTemplate, // Plantilla personalizada para tareas
+			toolbar: objeto.gantt.toolbar, // Configuración de la barra de herramientas
+			tooltip: objeto.gantt.tooltip, // Configuración de las herramientas emergentes
+			views: objeto.gantt.views, // Configuración de las vistas del Gantt
+			resources: objeto.gantt.resources, // Configuración de recursos
+			rowHeight: objeto.gantt.rowHeight ?? 50, // Altura de las filas
+			dataBinding: objeto.gantt.dataBinding, // Evento que se dispara antes de que los datos se enlacen al Gantt
+			dataBound: objeto.gantt.dataBound, // Evento que se dispara después de que los datos se enlazan al Gantt
+			add: objeto.gantt.add, // Evento que se dispara al agregar una tarea
+			edit: objeto.gantt.edit, // Evento que se dispara al editar una tarea
+			remove: objeto.gantt.remove, // Evento que se dispara al eliminar una tarea
+			cancel: objeto.gantt.cancel, // Evento que se dispara al cancelar la edición de una tarea
+			save: objeto.gantt.save, // Evento que se dispara al guardar una tarea
+			change: objeto.gantt.change, // Evento que se dispara al cambiar la selección de tareas
+			columnHide: objeto.gantt.columnHide, // Evento que se dispara al ocultar una columna
+			columnReorder: objeto.gantt.columnReorder, // Evento que se dispara al reordenar una columna
+			columnResize: objeto.gantt.columnResize, // Evento que se dispara al cambiar el tamaño de una columna
+			columnShow: objeto.gantt.columnShow, // Evento que se dispara al mostrar una columna
+			navigate: objeto.gantt.navigate, // Evento que se dispara al navegar a una fecha específica
+			moveStart: objeto.gantt.moveStart, // Evento que se dispara al iniciar el movimiento de una tarea
+			move: objeto.gantt.move, // Evento que se dispara durante el movimiento de una tarea
+			moveEnd: objeto.gantt.moveEnd, // Evento que se dispara al finalizar el movimiento de una tarea
+			pdfExport: objeto.gantt.pdfExport, // Evento que se dispara al exportar el Gantt a PDF
+			resizeStart: objeto.gantt.resizeStart, // Evento que se dispara al iniciar el redimensionamiento de una tarea
+			resize: objeto.gantt.resize, // Evento que se dispara durante el redimensionamiento de una tarea
+			resizeEnd: objeto.gantt.resizeEnd, // Evento que se dispara al finalizar el redimensionamiento de una tarea
+			togglePlannedTasks: objeto.gantt.togglePlannedTasks, // Evento que se dispara al mostrar u ocultar tareas planificadas
+			});
+
 	}
 
 

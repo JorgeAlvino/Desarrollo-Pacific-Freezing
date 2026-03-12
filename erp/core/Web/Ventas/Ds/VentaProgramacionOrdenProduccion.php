@@ -44,6 +44,7 @@
 				'archivo_puerto_descarga' => $jsonJoin->archivo_puerto_descarga ?? false,
 				'archivo_empresa_comprador' => $jsonJoin->archivo_empresa_comprador ?? false,
 				'localidad_llenado' => $jsonJoin->localidad_llenado ?? false,
+				'programacion_orden_produccion_destino' => $jsonJoin->programacion_orden_produccion_destino ?? false,
 				'exportaciones_nave' => $jsonJoin->exportaciones_nave ?? false,
 				'exportaciones_st' => $jsonJoin->exportaciones_st ?? false,
 				'exportaciones_agente' => $jsonJoin->exportaciones_agente ?? false,
@@ -101,6 +102,8 @@
 
 			if($joins['localidad_llenado']){ $sql->joinLeft(['_loc' => TBL_LOCALIDAD], '_loc.loc_id = _vpop.ven_prog_ord_prod_llenado__loc_id'); }
 
+			if($joins['programacion_orden_produccion_destino']){ $sql->joinLeft(['_vp_pod' => TBL_VENTA_PUERTO], '_vp_pod.ven_prt_id = _vpop.ven_prog_ord_prod_destino__ven_prt_id', ['ven_prt_id_pod' => '_vp_pod.ven_prt_id', 'ven_prt_nombre_pod' => '_vp_pod.ven_prt_nombre', 'ven_prt_pais_pod' => '_vp_pod.ven_prt_pais']); }
+
 			if($joins['exportaciones_nave']){ $sql->joinLeft(['_en' => TBL_EXPORTACIONES_NAVE], '_en.exp_nav_id = _vpop.ven_prog_ord_prod__exp_nav_id'); }
 
 			if($joins['exportaciones_st']){ $sql->joinLeft(['_es' => TBL_EXPORTACIONES_ST], '_es.exp_st_id = _vpop.ven_prog_ord_prod__exp_st_id'); }
@@ -113,9 +116,10 @@
 
 			if($joins['exportaciones_paquete']){ $sql->joinLeft(['_ep' => TBL_EXPORTACIONES_PAQUETE], '_ep.exp_pqt_id = _vpop.ven_prog_ord_prod__exp_pqt_id'); }
 
-			if($joins['exportaciones_main']){ $sql->joinLeft(['_em' => TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN], '_em.exp_prog_ord_prod_m__ven_prog_ord_prod_id = _vpop.ven_prog_ord_prod_id', ['exp_prog_ord_prod_m_id' => 'MAX(_em.exp_prog_ord_prod_m_id)'])->group('exp_prog_ord_prod_m_id'); }
+			//if($joins['exportaciones_main']){ $sql->joinLeft(['_em' => TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN], '_em.exp_prog_ord_prod_m__ven_prog_ord_prod_id = _vpop.ven_prog_ord_prod_id', ['exp_prog_ord_prod_m_id' => 'MAX(_em.exp_prog_ord_prod_m_id)'])->where('_em.exp_prog_ord_prod_m__edo_id != '. ESTADO_ELIMINADO .' OR _em.exp_prog_ord_prod_m__edo_id is null' , [], false)->group('exp_prog_ord_prod_m_id'); }
+			if($joins['exportaciones_main']){ $sql->joinLeft(['_em' => TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN], '_em.exp_prog_ord_prod_m__ven_prog_ord_prod_id = _vpop.ven_prog_ord_prod_id', ['exp_prog_ord_prod_m_id']); }
 
-			if($joins['produccion_version']){ $sql->joinLeft(['_pv' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_VERSION], '_pv.prod_prog_ord_prodc_v__ven_prog_ord_prodc_id = _vpop.ven_prog_ord_prod_id')->where('_pv.prod_prog_ord_prodc_v__edo_id != '. ESTADO_ELIMINADO .' OR _pv.prod_prog_ord_prodc_v_id is null' , [], false)->order('prod_prog_ord_prodc_v_id desc'); }
+			if($joins['produccion_version']){ $sql->joinLeft(['_pv' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_VERSION], '_pv.prod_prog_ord_prodc_v__ven_prog_ord_prod_id = _vpop.ven_prog_ord_prod_id')->where('_pv.prod_prog_ord_prodc_v__edo_id != '. ESTADO_ELIMINADO .' OR _pv.prod_prog_ord_prodc_v_id is null' , [], false)->order('prod_prog_ord_prodc_v_id desc'); }
 
 			if($joins['estado']){ $sql->joinLeft(['_edo' => TBL_ESTADO], '_edo.edo_id = _vpop.ven_prog_ord_prod__edo_id', ['edo_id', 'edo_nombre', 'edo_color']); }
 

@@ -942,6 +942,7 @@ class Programacion_Fe_Svc_ProcesosListadoOrdenesPago
             $tblPrpOrdenPagoArchivo = new Programacion_Ds_PrpOrdenPagoArchivo();
 
             $rsPrpOrdenPago = $tblPrpOrdenPago->getOrdenPago($idOrdenPago);
+
             $rsPrpOrdenPagoDetalle = $tblPrpOrdenPagoDetalle->getOrdenPagoItems($idOrdenPago);
             $rsPrpOrdenPagoArchivo = $tblPrpOrdenPagoArchivo->getRow(['poa_pop_id' => $idOrdenPago, 'poa_tipo_archivo' => 1]); // Tipo archivo txt
 
@@ -1113,7 +1114,8 @@ class Programacion_Fe_Svc_ProcesosListadoOrdenesPago
                         }
 
                         // Importe a abonar
-                        $importeAbono = explode('.', $itemDetalle['pgd_monto_pago']);
+                        $importeAbono = explode('.', $itemDetalle['op_importe']);
+                        //$importeAbono = explode('.', $itemDetalle['pgd_monto_pago']);
                         $detalle[] = str_pad((int)$importeAbono[0] . '.' . $importeAbono[1], 17, "0", STR_PAD_LEFT);
 
                         // Flag validar IDC
@@ -1208,7 +1210,8 @@ class Programacion_Fe_Svc_ProcesosListadoOrdenesPago
                     // Detalle
                     foreach ($rsPrpOrdenPagoDetalle as $itemDetalle) {
                         $detalle = array();
-                        $importeItem = explode('.', $itemDetalle['pgd_monto_pago']);
+                        $importeItem = explode('.', $itemDetalle['op_importe']);
+                        //$importeItem = explode('.', $itemDetalle['pgd_monto_pago']);
 
                         $detalle[] = '002'; // Tipo de registro, valor fijo: 002
                         $detalle[] = 'R'; // RUC
@@ -1347,7 +1350,8 @@ class Programacion_Fe_Svc_ProcesosListadoOrdenesPago
                         }
 
                         // Importe del abono
-                        $importeItem = explode('.', $itemDetalle['pgd_monto_pago']);
+                        //$importeItem = explode('.', $itemDetalle['pgd_monto_pago']);
+                        $importeItem = explode('.', $itemDetalle['op_importe']);
                         $detalle[] = str_pad((int)$importeItem[0] . $importeItem[1], 15, "0", STR_PAD_LEFT);
 
                         // Filler (campo en blanco)

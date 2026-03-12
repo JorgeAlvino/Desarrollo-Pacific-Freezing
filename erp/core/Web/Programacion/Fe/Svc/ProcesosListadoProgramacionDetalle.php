@@ -36,7 +36,8 @@ class Programacion_Fe_Svc_ProcesosListadoProgramacionDetalle
 		$listaProgramacionDetalle = array();
 
 		if (count($rsPrpProgramacionDetalle['rs']) > 0) {
-			foreach ($rsPrpProgramacionDetalle['rs'] as $item) {
+			foreach ($rsPrpProgramacionDetalle['rs'] as $key => $item) {
+
 				$tool = '<a id="tool' . $item['pgd_id'] . '" class="mdl-button mdl-js-button mdl-button--icon">
 							<i class="material-icons">more_vert</i>
 						</a>
@@ -98,7 +99,7 @@ class Programacion_Fe_Svc_ProcesosListadoProgramacionDetalle
 				}
 
 
-				$listaProgramacionDetalle[] =	[
+				$listaProgramacionDetalle[$key] =	[
 					'id_item' 			=> $item['pgd_id'],
 					'tool' 				=> $tool,
 					'estado' 			=> $estado,
@@ -115,15 +116,51 @@ class Programacion_Fe_Svc_ProcesosListadoProgramacionDetalle
 					'tipo_pago' 		=> $item['ptp_nombre'],
 					'forma_pago' 		=> $item['pfp_nombre'],
 					'tipo_moneda' 		=> $item['tim_codigo'],
-					'importe' 			=> $item['pgd_monto_pago'],
+					//'importe' 			=> $item['pgd_monto_pago'],
+					'importe' 			=> $item['op_importe'],
 					'detraccion' 		=> $item['detraccion'],
 					'retencion' 		=> $retencion,
 					'banco' 			=> $banco,
 					'area' 				=> $item['ema_area'],
 					'localidad' 		=> $item['loc_nombre'],
 					'f_registro' 		=> $item['pgd_fecha_registro'],
-					'h_registro' 		=> $item['pgd_hora_registro']
+					'h_registro' 		=> $item['pgd_hora_registro'],
+					'importe_nc'            => 0,
+                    'importe_nd'            => 0,
+					'importe_neto'          => 0
 				];
+
+				if($item['dcu_nota_dcu_id']){
+
+                    $tblDcnDocumento = new Documentos_Ds_DcnDocumento();
+
+                    $item['dcu_nota_dcu_id'] = explode(',',str_replace(["[", "]", '"'], "", $item['dcu_nota_dcu_id']));
+
+                    foreach($item['dcu_nota_dcu_id'] as $nota){
+
+                        $rsNota = $tblDcnDocumento->getRow(['dcu_id' => $nota]);
+
+                        if (in_array($rsNota['dcu_tdo_id'], [15, 16])) { // 15: nota de credito electronico | 16: nota de credito manual
+
+                            $item['dcu_importe_neto'] += $rsNota['dcu_importe_aplicado'];
+                            $listaProgramacionDetalle[$key]['importe_nc'] += $rsNota['dcu_importe_aplicado'];
+                        }
+
+                        if (in_array($rsNota['dcu_tdo_id'], [17, 18])) { // 17: nota de debito electronico | 18: nota de debito manual
+
+                            $item['dcu_importe_neto'] -= $rsNota['dcu_importe_aplicado'];
+
+                            $listaProgramacionDetalle[$key]['importe_nd'] += $rsNota['dcu_importe_aplicado'];
+                            
+                        }
+
+                    }
+
+                    $listaProgramacionDetalle[$key]['importe_neto'] = $item['tim_simbolo'] . ' ' . $item['dcu_importe_neto'];
+                    $listaProgramacionDetalle[$key]['importe_nc'] = $item['tim_simbolo'] . ' ' . $listaProgramacionDetalle[$key]['importe_nc'];
+                    $listaProgramacionDetalle[$key]['importe_nd'] = $item['tim_simbolo'] . ' ' . $listaProgramacionDetalle[$key]['importe_nd'];
+
+                }
 			}
 		}
 

@@ -87,31 +87,31 @@
             {% endif %}
             {% endif %}
             {% elseif estadoOrdenPago == constant("PRP_ORDEN_PAGO_ESTADO_ID_APROBADO") %}
-            {% if tipoUsuario == constant("ID_USUARIO_FINANCIERO") or tipoUsuario == constant("ID_USUARIO_ADMINISTRADOR_PLANTA") %}
-            {% if creador %}
-            {% if supervisor %}
-            <button type="button"
-                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
-                onclick="generarTxtOrdenPago()">
-                <i class="material-icons">build</i>
-                Generar txt
-            </button>
-            {% endif %}
-            {% endif %}
-            {% elseif tipoUsuario == constant("ID_USUARIO_GERENCIAL") or tipoUsuario == constant("ID_USUARIO_ADMINISTRADOR") %}
-            <button type="button"
-                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
-                onclick="generarTxtOrdenPago()">
-                <i class="material-icons">build</i>
-                Generar txt
-            </button>
-            <button type="button"
-                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
-                onclick="ejecutarOrdenPago()">
-                <i class="material-icons">check_circle</i>
-                Ejecutar
-            </button>
-            {% endif %}
+                {% if tipoUsuario == constant("ID_USUARIO_FINANCIERO") or tipoUsuario == constant("ID_USUARIO_ADMINISTRADOR_PLANTA") %}
+                    {% if creador %}
+                        {% if supervisor %}
+                            <button type="button"
+                                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
+                                onclick="generarTxtOrdenPago()">
+                                <i class="material-icons">build</i>
+                                Generar txt
+                            </button>
+                        {% endif %}
+                    {% endif %}
+                {% elseif tipoUsuario == constant("ID_USUARIO_GERENCIAL") or tipoUsuario == constant("ID_USUARIO_ADMINISTRADOR") %}
+                    <button type="button"
+                        class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
+                        onclick="generarTxtOrdenPago()">
+                        <i class="material-icons">build</i>
+                        Generar txt
+                    </button>
+                    <button type="button"
+                        class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
+                        onclick="ejecutarOrdenPago()">
+                        <i class="material-icons">check_circle</i>
+                        Ejecutar
+                    </button>
+                {% endif %}
             {% elseif estadoOrdenPago == constant("PRP_ORDEN_PAGO_ESTADO_ID_DESAPROBADO") %}
             {% if tipoUsuario == constant("ID_USUARIO_FINANCIERO") or tipoUsuario == constant("ID_USUARIO_GERENCIAL") or tipoUsuario == constant("ID_USUARIO_ADMINISTRADOR") or tipoUsuario == constant("ID_USUARIO_ADMINISTRADOR_PLANTA") %}
             {% if creador %}
@@ -169,31 +169,31 @@
             </button>
             {% endif %}
             {% elseif estadoOrdenPago == constant("PRP_ORDEN_PAGO_ESTADO_ID_PAGADO") %}
-            {% if tipoUsuario == constant("ID_USUARIO_CONTADOR") or tipoUsuario == constant("ID_USUARIO_FINANCIERO") or tipoUsuario == constant("ID_USUARIO_GERENCIAL") %}
-            {% if archivoConstancia %}
-            <button type="button"
-                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
-                onclick="editarconstanciaOrdenPago()">
-                <i class="material-icons">edit</i>
-                Editar constancia
-            </button>
-            {% endif %}
-            {% if archivoVoucher %}
-            <button type="button"
-                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
-                onclick="editarVoucherOrdenPago()">
-                <i class="material-icons">edit</i>
-                Editar voucher
-            </button>
-            {% else %}
-            <button type="button"
-                class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
-                onclick="agregarVoucherOrdenPago()">
-                <i class="material-icons">add_box</i>
-                Agregar voucher
-            </button>
-            {% endif %}
-            {% endif %}
+                {% if tipoUsuario == constant("ID_USUARIO_CONTADOR") or tipoUsuario == constant("ID_USUARIO_FINANCIERO") or tipoUsuario == constant("ID_USUARIO_GERENCIAL") %}
+                    {% if archivoConstancia %}
+                        <button type="button"
+                            class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
+                            onclick="editarconstanciaOrdenPago()">
+                            <i class="material-icons">edit</i>
+                            Editar constancia
+                        </button>
+                    {% endif %}
+                    {% if archivoVoucher %}
+                        <button type="button"
+                            class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
+                            onclick="editarVoucherOrdenPago()">
+                            <i class="material-icons">edit</i>
+                            Editar voucher
+                        </button>
+                    {% else %}
+                        <button type="button"
+                            class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--colored"
+                            onclick="agregarVoucherOrdenPago()">
+                            <i class="material-icons">add_box</i>
+                            Agregar voucher
+                        </button>
+                    {% endif %}
+                {% endif %}
             {% endif %}
         </h4>
     </div>
@@ -346,7 +346,8 @@
                             <td class="mdl-data-table__cell--non-numeric" nowrap>{{ itemOrdenPago['ptp_nombre'] }}</td>
                             <td class="mdl-data-table__cell--non-numeric" nowrap>{{ itemOrdenPago['pfp_nombre'] }}</td>
                             <td class="mdl-data-table__cell--non-numeric" nowrap>
-                                {{ itemOrdenPago['tim_simbolo'] }} {{ itemOrdenPago['pgd_monto_pago'] }}
+                                <!-- {{ itemOrdenPago['tim_simbolo'] }} {{ itemOrdenPago['pgd_monto_pago'] }} -->
+                                {{ itemOrdenPago['tim_simbolo'] }} {{ itemOrdenPago['op_importe'] }}
                             </td>
                             <td class="mdl-data-table__cell--non-numeric" nowrap>
                                 {{ itemOrdenPago['efi_abreviacion'] }}
@@ -432,6 +433,20 @@
 </div>
 
 <script type="text/javascript">
+
+    // {% if id_root != 1 %}
+
+    //     $('body').dimmer({
+    //         displayLoader: true,
+    //         loaderVariation: 'slow orange medium elastic',
+    //         loaderText: 'En mantenimiento...',
+    //         closable: false
+    //     })
+    //     .dimmer('show')
+    //     ;
+        
+    // {% endif %}
+
     var _idOrdenPago = {{rsPrpOrdenPago['pop_id']}};
 
     function editarOrdenPago() {

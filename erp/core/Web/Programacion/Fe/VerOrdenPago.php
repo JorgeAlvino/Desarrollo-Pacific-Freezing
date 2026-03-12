@@ -164,6 +164,8 @@ class Programacion_Fe_VerOrdenPago
             }
         }
 
+        $volt->id_root = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
+
         $volt->rsEmpresa = $rsEmpresa;
         $volt->rsLocalidad = $rsLocalidad;
         $volt->rsPersonaCreador = $rsPersonaCreador;

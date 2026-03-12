@@ -5,10 +5,10 @@
 <div style="width: 100%; background: white; height: 100%" id="ContenedorPrincipalVentasProgramacion">
 
 	<div class="ui stackable segment basic raised menu grid computer only" id="menuGeneralProgramacion"  style="margin: 0;">
-		<div class="item header active"><i class="laptop icon"></i>Ventas Modulo Programación V2 | Administrador</div>
+		<div class="item header active"><i class="laptop icon"></i>Modulo Ventas | Programación</div>
 		<!--<a class="item teal" data-tab="Inicio"><i class="home icon"></i> Inicio</a>-->
 		<a class="item green" data-tab="Programacion"><i class="file excel icon"></i> Programación</a>
-		<a class="item green" data-tab="Directorio"><i class="folder icon"></i> Directorio</a>
+		<a class="item green hidden" data-tab="Directorio"><i class="folder icon"></i> Directorio</a>
 	</div>
   
 	<div class="ui bottom attached tab basic segment" data-tab="Programacion" style="width: 100%; height: calc(100% - 53.84px);">
@@ -57,6 +57,7 @@
 										}
 									},
 									serverFiltering: true,
+									pageSize: 20,
 									filter: [ 
 										{ field: "ven_prog__edo_id", operator: "neq", value: {{ constant("ESTADO_ELIMINADO") }} }
 									],
@@ -76,8 +77,8 @@
 								toolbar: [
 									{
 										template: '<a class="ui looping pulsating transition teal icon label" onclick="modalProgramacion();"><i class="plus icon"></i> Nueva Programación</a>'+
-												  '<a class="ui looping pulsating transition green icon label" onclick="ExcelKendoGrid('+ "'"+tabPath +"'" + ');"><i class="file excel icon"></i> Excel Listado</a>'
-												  //'<a class="ui looping pulsating transition blue icon label" onclick="modalAccionesProgramacion();"><i class="eye icon"></i> Movimientos</a>',
+												  '<a class="ui looping pulsating transition green icon label" onclick="ExcelKendoGrid('+ "'"+tabPath +"'" + ');"><i class="file excel icon"></i> Excel Listado</a>'+
+												  '<a class="ui looping pulsating transition blue icon label" onclick="modalBitacoraCompleto();"><i class="list icon"></i> Bitacora</a>',
 									}
 								],
 								columns: [
@@ -139,7 +140,7 @@
 															let items = this.data();
 
 															let actions = [
-																{ template: '<span class="k-fab-item-text">Bitacora</span> <a class="ui grey icon label"><i class="list icon"></i></a>', click: function(){ modalBitacora(dataItem.ven_prog_id) } }
+																{ template: '<span class="k-fab-item-text">Bitacora</span> <a class="ui grey icon label"><i class="list icon"></i></a>', click: function(){ modalBitacoraNuevo(dataItem.ven_prog_id) } }
 															];
 
 															await new Promise( resolve => {
@@ -222,12 +223,12 @@
 												hidden: false, sortable: false, filterable: false, columnMenu: false
 											},
 											{
-												field: "ven_prog_semana_inicio", title: 'Destino', width: 300, attributes:{ style: "text-align: center;" },
+												field: "ven_prog_semana_inicio", title: 'Fecha Semana Inicio', width: 300, attributes:{ style: "text-align: center;" },
 												headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Fecha Semana Inicio</div>',
 												hidden: false, sortable: false, filterable: true, format: "{0:dd 'de' MMMM 'del' yyyy}"
 											},
 											{
-												field: "ven_prog_semana_final", title: 'Destino', width: 300, attributes:{ style: "text-align: center;" },
+												field: "ven_prog_semana_final", title: 'Fecha Semana Final', width: 300, attributes:{ style: "text-align: center;" },
 												headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Fecha Semana Final</div>',
 												hidden: false, sortable: false, filterable: true, format: "{0:dd 'de' MMMM 'del' yyyy}"
 											}
@@ -248,7 +249,7 @@
 											options = {};
 											options.params = params;
 											options.table = 'ProgramacionOrdenProduccion';
-											options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo_empresa_comprador: true, localidad_llenado: true});
+											options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo_empresa_comprador: true, localidad_llenado: true, programacion_orden_produccion_destino: true, orden_produccion_destino: true, archivo: true, archivo_puerto_descarga: true});
 											
 											return options;
 										},
@@ -480,6 +481,18 @@
 																});
 															}
 														}
+													},
+													{
+														field: "ven_prt_nombre_pod", title: 'Destino', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
+														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Destino</div>',
+														template: function(dataItem){
+
+															let destino = dataItem.ven_prt_nombre_pod || dataItem.ven_prt_nombre_od || dataItem.ven_prt_nombre_d || '---------';
+
+															return destino;
+
+														},
+														hidden: false, sortable: false, filterable: false, columnMenu: false
 													}
 												]
 											}
@@ -863,7 +876,7 @@
 												options = {};
 												options.params = params;
 												options.table = 'ProgramacionOrdenProduccion';
-												options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo_empresa_comprador: true, localidad_llenado: true});
+												options.joins =  JSON.stringify({ archivo: true, orden_produccion: true, archivo_empresa_comprador: true, localidad_llenado: true, programacion_orden_produccion_destino: true, orden_produccion_destino: true, archivo: true, archivo_puerto_descarga: true});
 												
 												return options;
 											}
@@ -1097,6 +1110,18 @@
 																});
 															}
 														}
+													},
+													{
+														field: "ven_prt_nombre_pod", title: 'Destino', width: 300, attributes:{ style: "text-align: center; white-space:nowrap; overflow: hidden; text-overflow: ellipsis;" },
+														headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Destino</div>',
+														template: function(dataItem){
+
+															let destino = dataItem.ven_prt_nombre_pod || dataItem.ven_prt_nombre_od || dataItem.ven_prt_nombre_d || '---------';
+
+															return destino;
+
+														},
+														hidden: false, sortable: false, filterable: false, columnMenu: false
 													}
 												]
 										}
@@ -1144,7 +1169,7 @@
 												icon: "list-unordered-square",
 												click: function() {
 
-													modalBitacora(id);
+													modalBitacoraNuevo(id);
 
 												}
 											},
@@ -1270,7 +1295,7 @@
                             },
 							{
 								type: 'fields',
-								count: 'three',
+								count: 'two',
 								fields: [
 									{
 										type: 'textbox',
@@ -1335,7 +1360,13 @@
 												{ type: 'empty' }
 											]
 										}
-									},
+									}
+								]
+							},
+							{
+								type: 'fields',
+								count: 'two',
+								fields: [
 									{
 										type: 'textbox',
 										name: 'ven_prog_ord_prod_peso_bruto',
@@ -1353,6 +1384,60 @@
 											]
 										}
 
+									},
+									{
+										type: 'select',
+										id: 'selectDestino',
+										name: 'ven_prog_ord_prod_destino__ven_prt_id',
+										select: {
+											label: {
+												content : 'Orden Producción - Destino'
+											},
+											autoBind: false,
+											dataTextField: 'ven_prt_nombre_d',
+											dataValueField: 'ven_prt_id_d',
+											template: '#=  ven_prt_nombre_d #, #= ven_prt_pais_d #',
+											valueTemplate: '#=  ven_prt_nombre_d #, #= ven_prt_pais_d #',
+											dataSource: {
+												transport: {
+													read: {
+														url: '/ventas/wsg/procesos-venta/listado-datos'
+													},
+													parameterMap: function(options){
+														let params = JSON.stringify($.makeArray(options));
+														
+														options = {};
+														options.params = params;
+														options.table = 'Puerto';
+														
+														return options;
+													}
+												},
+												pageSize: 20,
+												schema: {
+													model: {
+														id: 'ven_prt_id_d',
+														fields: {
+															ven_prt_nombre_d: { type: 'string' },
+															ven_prt_pais_d: { type: 'string' }
+														}
+													}
+												}
+											},
+											optionLabel: {
+												ven_prt_nombre_d: '-seleccione-',
+												ven_prt_id_d: 0
+											},
+											filter: 'contains',
+											fillMode: 'flat',
+											rounded: 'large'
+										},
+										validation: {
+											optional: true,
+											rules: [
+												{ type: 'empty' }
+											]
+										}
 									}
 								]
 							},
@@ -1708,10 +1793,28 @@
 				identificador: id,
 				ajax: {
 					url: '/ventas/wsg/procesos-venta/seleccionar-datos',
-					data: { table: 'ProgramacionOrdenProduccion', id : id, joins: JSON.stringify({ localidad_llenado: true })}
+					data: { 
+						table: 'ProgramacionOrdenProduccion', 
+						id : id, 
+						joins: JSON.stringify({ 
+							localidad_llenado: true, 
+							programacion_orden_produccion_destino: true, 
+							orden_produccion: true, 
+							orden_produccion_destino: true, 
+							archivo: true, 
+							archivo_puerto_descarga: true
+						})
+					},
+					success: function(jsn){
+
+						jsn.datos.ven_prog_ord_prod_destino__ven_prt_id = jsn.datos.ven_prog_ord_prod_destino__ven_prt_id || jsn.datos.ven_ord_prod_destino__ven_prt_id || jsn.datos.ven_arc_descarga__ven_prt_id;
+						jsn.datos.ven_prt_id_d = jsn.datos.ven_prt_id_pod || jsn.datos.ven_prt_id_od || jsn.datos.ven_prt_id_d;
+						jsn.datos.ven_prt_nombre_d =  jsn.datos.ven_prt_nombre_pod || jsn.datos.ven_prt_nombre_od || jsn.datos.ven_prt_nombre_d;
+						jsn.datos.ven_prt_pais_d = jsn.datos.ven_prt_pais_pod || jsn.datos.ven_prt_pais_od || jsn.datos.ven_prt_pais_d;
+					}
 				}
 			}
-        });
+		});
 
 	}
 
@@ -1810,7 +1913,7 @@
 							},
 							{
 								type: 'fields',
-								count: 'three',
+								count: 'two',
 								fields: [
 									{
 										type: 'textbox',
@@ -1847,6 +1950,30 @@
 											]
 										}
 
+									}
+								]
+							},
+							{
+								type: 'fields',
+								count: 'two',
+								fields: [
+									{
+										type: 'textbox',
+										name: 'ven_prog_ord_prod_prodc_precio_unitario',
+										textbox: {
+											fillMode: 'outline',
+											label: {
+												content: 'Precio Unitario'
+											},
+											placeholder: 'Precio Unitario',
+										},
+										validation: {
+											rules: [
+												{ type: 'empty' },
+												{ type: 'decimal' }
+											]
+										}
+
 									},
 									{
 										type: 'textbox',
@@ -1866,6 +1993,7 @@
 										}
 
 									}
+
 								]
 							}
                         ],
@@ -1957,7 +2085,12 @@
 				identificador: id,
 				ajax: {
 					url: '/ventas/wsg/procesos-venta/seleccionar-datos',
-					data: { table: 'ProgramacionOrdenProduccionProducto', id : id, joins: JSON.stringify({ producto: true, articulo: true})}
+					data: { table: 'ProgramacionOrdenProduccionProducto', id : id, joins: JSON.stringify({ producto: true, articulo: true, orden_produccion_producto: true, archivo_producto: true })},
+					success: function(jsn){
+
+						jsn.datos.ven_prog_ord_prod_prodc_precio_unitario = jsn.datos.ven_prog_ord_prod_prodc_precio_unitario || jsn.datos.ven_arc_prod_precio;
+
+					}
 				}
 			}
         });
@@ -2032,7 +2165,7 @@
 
 							if(dataItem.ven_prog_acc__ven_prog_ord_prod_prodc_id){
 								title = 'Orden Producción Producto';
-								campos = ['Cantidad', 'Divider', 'Bulto', 'Estado'];
+								campos = ['Cantidad', 'Precio Unitario', 'Divider', 'Bulto', 'Estado'];
 							}
 
 							let header = '<div class="ui small circular steps k-card-header" style="margin: 0;"><div class="link step" style="width: 100%; text-align: center;"><div class="content"><div class="title">';
@@ -2041,7 +2174,7 @@
 
 							header += '</div><div class="description">Realizado por: '+ dataItem.prs_nombres+' '+ dataItem.prs_apellido_paterno+'</div></div></div></div>';
 
-							let body = '<div class="k-card-body"><ol class="ui list">';
+							let body = '<div class="k-card-body"><div class="ui list">';
 
 							$.each(dataItem.ven_prog_acc_json_data, function(key, value){
 
@@ -2324,161 +2457,996 @@
 
 	}
 
+	function modalBitacoraNuevo(id){
+
+		$.flyout({
+			debug: false,
+			verbose: true,
+			autoShow: true,
+			title: 'Bitacora Individual',
+			class: 'wide',
+			closeIcon: true,
+			closable: false,
+			classContent: 'scrolling',
+			content: '<div id="ListViewBitacora"></div>',
+			onShow: function(){
+
+				kendoListViewNuevo({
+					input: $(this).find("#ListViewBitacora"),
+					listview: {
+						bordered: false,
+						borders: false,
+						dataSource: {
+							transport: {
+								read: {
+									url: '/ventas/wsg/procesos-venta/listado-datos'
+								},
+								parameterMap: function(options){
+									let params = JSON.stringify($.makeArray(options));
+									
+									options = {};
+									options.params = params;
+									options.table = 'Bitacora';
+									options.joins =  JSON.stringify({ accion: true, persona: true, usuario: true, modulo: true, submodulo: true, empresa: true, localidad: true});
+
+									return options;
+								}
+							},
+							pageSize: 50,
+							sort: { field: "ws_bit_id", dir: "desc" },
+							filter: [
+								{ field: "ws_bit_root_id", operator: "eq", value: id }
+								// { field: "ws_bit__mod_id", operator: "eq", value: {{ constant("MOD_SUB_VENTAS_PROGRAMACION") }} }
+							],
+							schema: {
+								model: {
+									id: 'ws_bit_id',
+									fields: {
+										ws_bit_fecha_created_: { type: "date" },
+										ws_bit_entidad_id: { type: "number" },
+										ws_bit__mod_id: { type: "number" },
+										acc_descripcion: { type: "string" },
+									}
+								}
+							}
+						},
+						template: function(dataItem){
+
+							let evento = dataItem.ws_bit_event_id ? '<div class="ui basic tiny label" style="color: #'+dataItem.ws_bit_event_id.slice(-6)+' ;"><i class="tag icon"></i> Evento: '+ dataItem.ws_bit_event_id+'</div>' : '';
+
+							let color = (dataItem.ws_bit_impacto == 'Alto') ? 'red' : (dataItem.ws_bit_impacto == 'medio') ? 'Yellow' : (dataItem.ws_bit_impacto == 'Bajo') ? 'green' : 'grey';
+
+							let impacto = '<div class="ui basic tiny '+ color +' label"><i class="exclamation icon"></i> Impacto: '+ dataItem.ws_bit_impacto +'</div>';
+
+							let feed = '<div class="ui small feed">'+
+									   '<div class="event"><div class="label"> <img src="https://sistemaerp.pacificfreezing.pe/cache/160x160-foto-8.png"></div><div class="content"><div class="date"><div class="ui tiny '+ dataItem.acc_color+' label">'+ dataItem.acc_descripcion+'</div> - '+  kendo.toString(dataItem.ws_bit_fecha_created_, 'dddd, MMMM dd, yyyy - hh:mm:ss tt') + '</div><div class="summary"><i class="user alternate icon"></i> '+ dataItem.prs_nombres+' '+ dataItem.prs_apellido_paterno +
+									   '</div><div class="extra text">'+dataItem.ws_bit_descripcion+'</div><div class="meta"><a class="ui tiny label basic" onclick="ModalBitacoraDetalle('+dataItem.ws_bit_id+');"> Ver Detalles...</a></div></div></div>';
+
+							feed += '<div class="ui divider"></div>';
+							
+							feed += '</div>';
+
+							return feed;
+
+						},
+						height: 'calc(100vh - 110px )'
+					}
+				});
+
+			},
+			onHide: function(){
+
+				$(this).find("#ListViewBitacora").data('kendoListView').destroy();
+
+			},
+			onHidden: function(){
+				
+				$(this).remove();
+			}
+		});
+
+	}
+
+	function ModalBitacoraDetalle(id){
+
+		let datosDB = {};
+
+		let modalBitacoraDetalle = modalRegistro({
+            modal: {
+				id: 'modalBitacoraDetalle',
+                title: false,
+				blurring: true,
+				closable: false,
+				closeIcon: true,
+				class: 'fullscreen',
+				classContent: 'scrolling',
+				allowMultiple: false,
+				styles: function(modal){
+
+					modal.css('height', '90%');
+					modal.find('.content').css('height', 'calc(100% - 75px)');
+					modal.find('.content').css('min-height', '100%');
+
+				},
+                content: [
+					{
+						type: 'segments',
+						class: 'horizontal wrapping basic fitted',
+						content: [
+							{
+								type: 'segment',
+								style: 'width: 70%;',
+								class: 'vertically fitted',
+								content: [
+									{
+										type: 'divider',
+										class: 'horizontal mini',
+										title: 'Detalles'
+									},
+									{
+										type: 'form',
+										id: 'FormBitacoraDetalle',
+										submit: false,
+										fields: [
+											{
+												type: 'fields',
+												count: 'three',
+												fields: [
+													{
+														type: 'text',
+														label: 'Persona',
+														name: 'prs_nombre_completo',
+														field: {
+															wide: 'eleven'
+														},
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Acción',
+														name: 'acc_descripcion',
+														class: '',
+														readonly: true
+													}
+												]
+											},
+											{
+												type: 'fields',
+												count: 'three',
+												fields: [
+													{
+														type: 'text',
+														label: 'Usuario',
+														name: 'usu_usuario',
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Empresa',
+														name: 'emp_nombre',
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Localidad',
+														name: 'loc_nombre',
+														class: '',
+														readonly: true
+													}
+													
+												]
+											},
+											{
+												type: 'fields',
+												count: 'three',
+												fields: [
+													{
+														type: 'text',
+														label: 'Modulo',
+														name: 'mod_nombre',
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Sub Modulo',
+														name: 'smod_nombre',
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Fecha',
+														name: 'ws_bit_fecha_created_',
+														class: '',
+														readonly: true
+													}
+												]
+											},
+											{
+												type: 'textarea',
+												id: 'textareaBitacoraDescripcion',
+												name: 'ws_bit_descripcion',
+												textarea: {
+													readonly: true,
+													placeholder: 'Descripción del evento registrado en la bitácora',
+													rows: 5,
+													fillMode: 'basic',
+													label: {
+														content: 'Descripción'
+													}
+												}
+											},
+											{
+												type: 'fields',
+												count: 'three',
+												fields: [
+													{
+														type: 'text',
+														label: 'IP',
+														name: 'ws_bit_ip',
+														icon: 'desktop',
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Impacto',
+														name: 'ws_bit_impacto',
+														icon: 'exclamation',
+														class: '',
+														readonly: true
+													},
+													{
+														type: 'text',
+														label: 'Evento',
+														name: 'ws_bit_event_id',
+														icon: 'code',
+														class: '',
+														readonly: true
+													}	
+												]
+											}
+										]
+									}
+								]
+							},
+							{
+								type: 'segment',
+								class: 'vertically fitted',
+								content: [
+									{
+										type: 'divider',
+										class: 'horizontal mini',
+										title: 'Origen del Evento'
+									},
+									{
+										type: 'listview',
+										id: 'ListViewBitacoraDetalle',
+										listview: {
+											autoBind: false,
+											bordered: false,
+											borders: false,
+											dataSource: {
+												transport: {
+													read: {
+														url: '/ventas/wsg/procesos-venta/listado-datos'
+													},
+													parameterMap: function(options){
+														let params = JSON.stringify($.makeArray(options));
+														
+														options = {};
+														options.params = params;
+														options.table = 'Bitacora';
+														options.joins =  JSON.stringify({ accion: true, persona: true, usuario: true, modulo: true, submodulo: true, empresa: true, localidad: true});
+
+														return options;
+													}
+												},
+												pageSize: 20,
+												sort: { field: "ws_bit_id", dir: "asc" },
+												filter: [
+													{ field: "ws_bit_id", operator: "eq", value: id }
+													// { field: "ws_bit__mod_id", operator: "eq", value: {{ constant("MOD_SUB_VENTAS_PROGRAMACION") }} }
+												],
+												schema: {
+													model: {
+														id: 'ws_bit_id',
+														fields: {
+															ws_bit_fecha_created_: { type: "date" },
+															ws_bit_entidad_id: { type: "number" },
+															ws_bit__mod_id: { type: "number" },
+															acc_descripcion: { type: "string" },
+														}
+													}
+												}
+											},
+											template: function(dataItem){
+
+												// let evento = dataItem.ws_bit_event_id ? '<div class="ui basic tiny label" style="color: #'+dataItem.ws_bit_event_id.slice(-6)+' ;"><i class="tag icon"></i> Evento: '+ dataItem.ws_bit_event_id+'</div>' : '';
+
+												// let color = (dataItem.ws_bit_impacto == 'Alto') ? 'red' : (dataItem.ws_bit_impacto == 'medio') ? 'Yellow' : (dataItem.ws_bit_impacto == 'Bajo') ? 'green' : 'grey';
+
+												// let impacto = '<div class="ui basic tiny '+ color +' label"><i class="exclamation icon"></i> Impacto: '+ dataItem.ws_bit_impacto +'</div>';
+
+												let detalle = dataItem.ws_bit_id != id ? '<a class="ui tiny label basic" onclick="ModalBitacoraDetalle('+dataItem.ws_bit_id+');" > Ver Detalles...</a>' : '<div class="ui tiny label yellow">Viendo Ahora</div>';
+
+												let feed = '<div class="ui small feed">'+
+														'<div class="event"><div class="label"> <img src="https://sistemaerp.pacificfreezing.pe/cache/160x160-foto-8.png"></div><div class="content"><div class="date"><div class="ui tiny '+ dataItem.acc_color+' label">'+ dataItem.acc_descripcion+'</div> - '+  kendo.toString(dataItem.ws_bit_fecha_created_, 'dddd, MMMM dd, yyyy - hh:mm:ss tt') + '</div><div class="summary"><i class="user alternate icon"></i> '+ dataItem.prs_nombres+' '+ dataItem.prs_apellido_paterno +
+														'</div><div class="extra text">'+dataItem.ws_bit_descripcion+'</div><div class="meta">'+detalle+'</div></div></div>';
+
+												feed += '<div class="ui divider"></div>';
+												
+												feed += '</div>';
+
+												return feed;
+
+											},
+											height: 'calc(100vh - 210px )'
+										}
+									}
+										
+								]
+							}
+						]
+
+					}
+                ],
+				onShow: function(){
+
+					let dimmerBitacoraDetalle = $(this).dimmer({
+						dimmerName: 'dimmerBitacoraDetalle',
+						displayLoader: true,
+						loaderVariation: 'slow orange medium elastic',
+						loaderText: 'cargando...'
+					}).dimmer('show');
+
+				},
+				onVisible: function(){
+
+					if(!id){
+
+						$(this).dimmer('hide');
+
+						return;
+
+					}
+
+					let uiModal = $("#modalBitacoraDetalle");
+
+					let listView = uiModal.find("#ListViewBitacoraDetalle").data('kendoListView');
+
+					if(datosDB.ws_bit_event_id){
+
+						uiModal.find("#ListViewBitacoraDetalle").data('kendoListView').dataSource._filter.filters = [
+							{ field: "ws_bit_event_id", operator: "eq", value: datosDB.ws_bit_event_id},
+						];
+					}
+
+					uiModal.find("#ListViewBitacoraDetalle").data('kendoListView').dataSource.read();
+
+					$(this).dimmer('hide');
+
+				},
+				onHide: function(){
+
+				},
+				onHidden: function(){
+
+					$(this).remove();
+
+				}
+            },
+			data:{
+				identificador: id,
+				ajax: {
+					url: '/ventas/wsg/procesos-venta/seleccionar-datos',
+					data: { table: 'Bitacora', id : id, joins: JSON.stringify({ accion: true, persona: true, usuario: true, modulo: true, submodulo: true, empresa: true, localidad: true})},
+					success: function(jsn){
+
+						jsn.datos.prs_nombre_completo = jsn.datos.prs_nombres + ' ' + jsn.datos.prs_apellido_paterno + ' ' + jsn.datos.prs_apellido_materno;
+						jsn.datos.ws_bit_fecha_created_ =  kendo.toString(jsn.datos.ws_bit_fecha_created_, 'dddd, MMMM dd, yyyy - hh:mm:ss tt') || '';
+
+						datosDB = jsn.datos;
+
+					}
+				}
+			}
+        });
+
+	}
+
+	function modalBitacoraCompleto1(){
+
+		let modalBitacoraNuevo = modalRegistro({
+            modal: {
+				id: 'modalBitacoraNuevo',
+                title: {
+                    icon: 'file outline',
+                    content: 'Bitacora Programación',
+					detalle: '<span class="ui pulsating transition small text red">Presione Esc para cerrar la ventana</span>'
+                },
+				blurring: true,
+				closable: true,
+				class: 'fullscreen',
+				classContent: 'scrolling',
+				allowMultiple: true,
+				styles: function(modal){
+					modal.css('height', '90%');
+					modal.find('.content').css('height', 'calc(100% - 75px)');
+					modal.find('.content').css('max-height', '100%');
+				},
+                content: [
+					{
+						type: 'gantt',
+						id: 'GanttBitacoraNuevo',
+						gantt: {
+							dataSource: {
+								transport: {
+									read: {
+										url: '/produccion/wsg/procesos-produccion/listado-datos'
+									},
+									parameterMap: function(options){
+										let params = JSON.stringify($.makeArray(options));
+										
+										options = {};
+										options.params = params;
+										options.table = 'Bitacora';
+										options.joins =  JSON.stringify({ usuario: true, accion: true});
+										// options.programacion = id;
+										
+										return options;
+									}
+								},
+								// filter: { field: "ws_bit__acc_id", operator: "eq", value: 3},
+								schema: {
+									model: {
+										id: 'id',
+										fields: {
+											id: { from: "ws_bit_id", type: "number" },
+											// orderId:  {from: 'ws_bit_id', type: 'number' },
+											title:    { from: "usu_usuario", type: "string" },
+											start:    { from: "ws_bit_fecha_created_", type: "date" },
+											end:      { from: "ws_bit_fecha_updated_", type: "date" },
+											parentId: { type: "number", nullable: true }
+											// parentId: { from: "", nullable: true }
+										}
+									}
+								}
+							},
+							columns: [
+								{
+									field: "title", title: "Usuario", width: 150, editable: true
+								},
+								{
+									field: "accion", title: 'Acción', width: 200, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
+									headerAttributes: { style: " text-align: center;" },
+									template: "#= acc_descripcion #",
+									hidden: false, sortable: true, filterable: true, columnMenu: true
+								},
+								{
+									field: "impacto", title: 'Impacto', width: 150, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
+									headerAttributes: { style: " text-align: center;" },
+									template: "#= ws_bit_impacto #",
+									hidden: false, sortable: true, filterable: true, columnMenu: true
+								},
+								{
+									field: "start", title: 'Fecha', width: 150, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
+									headerAttributes: { style: " text-align: center;" },
+									hidden: true, sortable: true, filterable: true, columnMenu: true, format: "{0:dd/MM/yyyy}"
+								}
+							],
+							listWidth: 500,
+							height: "100%",
+							editable: {
+								create: false,
+								reorder: false,
+								move: false,
+								clickMoveClick: false,
+								dependencyCreate: false
+							},
+							workWeekStart: 0,
+							workWeekEnd: 6,
+							workDayStart: new Date(1980, 0, 1, 0, 0, 0),
+							workDayEnd: new Date(1980, 0, 2, 0, 0, 0),
+							showWorkHours: false,
+							reorderable: false,
+							resizable: true,
+							rowHeight: 60,
+							tooltip: {
+								template: 'Doble click para ver detalles'	
+							},
+							currentTimeMarker: false,
+							views: [
+								{
+									type: "day",
+									title: 'Día',
+									dayHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "MMMM d, yyyy")#</h5>',
+									timeHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "H:mm")#</h5>'
+								},
+								{
+									type: "week", 
+									title: 'Semana',
+									selected: true, 
+									weekHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "MMMM d, yyyy")# - #=kendo.toString(kendo.date.addDays(end, -1), "MMMM d, yyyy")#</h5>', 
+									dayHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "dd/MM")#</h5>',
+									timeHeaderTemplate: kendo.template("#=kendo.toString(start, 'T')#")
+								}
+							],	
+							columnMenu: {
+								autoSize: true,
+								componentType: 'modern',
+								adaptiveMode: 'auto',
+								filterable: true
+							},
+							edit: function(e){
+								e.preventDefault();
+
+								let datos = JSON.parse(e.task.ws_bit_datos_json);
+
+								let descripcion = '<div class="ui segment raised blue grid">'+
+												  '<div class="eight wide column"><b>Usuario</b><br>'+ e.task.title+'</div>'+
+												  '<div class="eight wide column"><b>Acción</b><br>'+ e.task.acc_descripcion +'</div>'+
+												  '<div class="sixteen wide column"><b>Descripción</b><br>'+ e.task.ws_bit_descripcion +'</div>'+
+												  '<div class="eight wide column"><b>Fecha realizado</b><br>'+ kendo.toString(e.task.start, "D") + ' ' + kendo.toString(e.task.start, "hh:mm tt") +'</div>'+
+												  '<div class="eight wide column"><b>Puntero IP</b><br>'+ e.task.ws_bit_ip +'</div>'+
+												  '</div>';
+
+								let step = '<h4 class="ui horizontal divider header"><i class="center align icon"></i>Detalles Programador</h4>';
+
+								$.each(datos, function(element, key){
+
+									step += '<span class="ui text">'+element+'</span><div class="ui fluid steps">'+
+											'<div class="step"><i class="times icon"></i><div class="content"><div class="title">Antes</div><div class="description">'+ key.antes+'</div></div></div>'+
+											'<div class="completed step"><i class="payment icon"></i><div class="content"><div class="title">Despues</div><div class="description">'+ key.despues+'</div></div></div>'+
+											'</div>';
+
+								});
+
+								{% if idUser == 1 %}
+
+									descripcion += step;
+
+								{% endif %}
+
+								$.modal({
+									title: '<h4 class="ui header"><i class="list icon"></i><div class="content">Detalles<div class="sub header"><span class="ui small text red">Presione Esc para cerrar la ventana </span></div></div></h4>',
+									class: '',
+									classContent: 'scrolling',
+									blurring: true,
+									allowMultiple: true,
+									content: descripcion,
+								}).modal('show');
+							}
+						}
+					}
+                    
+                ],
+				onShow: function(){
+
+					let dimmerBitacoraNuevo = $(this).dimmer({
+						dimmerName: 'dimmerBitacoraNuevo',
+						displayLoader: true,
+						loaderVariation: 'slow orange medium elastic',
+						loaderText: 'cargando...'
+					}).dimmer('show');
+
+				},
+				onVisible: function(){
+
+					$(this).dimmer('hide');
+
+				},
+				onHide: function(){		
+
+				},
+				onHidden: function(){
+
+					$(this).remove();
+
+				}
+            }
+        });
+
+	}
+
+	function modalBitacoraCompleto(){
+
+		let modalBitacoraNuevo = modalRegistro({
+            modal: {
+				id: 'modalBitacoraNuevo',
+                title: {
+                    icon: 'file outline',
+                    content: 'Bitacora Programación',
+					detalle: '<span class="ui pulsating transition small text red">Presione Esc para cerrar la ventana</span>'
+                },
+				blurring: true,
+				closable: true,
+				class: 'fullscreen',
+				classContent: 'scrolling',
+				allowMultiple: true,
+				styles: function(modal){
+
+					// modal.css('height', '90%');
+					// modal.find('.content').css('height', 'calc(100% - 75px)');
+					// modal.find('.content').css('max-height', '100%');
+
+
+
+				},
+                content: [
+					{
+						type: 'grid',
+						id: 'GridBitacoraCompleto',
+						grid: {
+							height: 500,
+							dataSource: {
+								transport: {
+									read: {
+										url: '/ventas/wsg/procesos-venta/listado-datos',
+									},
+									parameterMap: function(options){
+										let params = JSON.stringify($.makeArray(options));
+										
+										options = {};
+										options.params = params;
+										options.table = 'Bitacora';
+										options.joins = JSON.stringify({ accion: true, persona: true, usuario: true, modulo: true, submodulo: true, empresa: true, localidad: true});
+										
+										return options;
+									}
+								},
+								pageSize: 20,
+								serverFiltering: true,
+								// sort: { field: "ws_bit_id", dir: "desc" },
+								filter: [ 
+									{ field: "ws_bit__edo_id", operator: "eq", value: {{ constant("ESTADO_REGISTRADO") }} }
+								],
+								schema: {
+									model: {
+										id: 'ws_bit_id',
+										fields: {
+											ws_bit_id: { type: 'number', editable: false },
+											// ven_prog__edo_id: { type: 'enums', editable: false },
+											// ven_prog_semana: { type: 'string', editable: false },
+											// ven_prog_semana_inicio: { type:  'date', editable: false },
+											// ven_prog_semana_final: { type: 'date', editable: false }
+										}
+									}
+								}
+							},
+							columns: [
+								{
+									title: "Listado Bitacora",
+									headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Listado Bitacorá</div>',
+									headerAttributes: { style: "background: white; text-align: center; color: blue;"},
+									columns: [
+										{
+											field: "usu_usuario", title: 'Usuario', width: 150, attributes:{ style: "text-align: center;" },
+											headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Usuario</div>',
+											hidden: false, sortable: false, filterable: false
+										},
+										{
+											field: "acc_descripcion", title: 'Acción', width: 150, attributes:{ style: "text-align: center;" },
+											headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Acción</div>',
+											hidden: false, sortable: false, filterable: true
+										},
+										{
+											field: "mod_nombre", title: 'Modulo', width: 150, attributes:{ style: "text-align: center;" },
+											headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Modulo</div>',
+											hidden: false, sortable: false, filterable: false, columnMenu: false
+										},
+										{
+											field: "smod_nombre", title: 'Sub Modulo', width: 300, attributes:{ style: "text-align: center;" },
+											headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Sub Modulo</div>',
+											hidden: false, sortable: false, filterable: false
+										},
+										{
+											field: "ws_bit_fecha_created_", title: 'Fecha', width: 300, attributes:{ style: "text-align: center;" },
+											headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Fecha</div>',
+											hidden: false, sortable: false, filterable: false, format: "{0:dd 'de' MMMM 'del' yyyy}"
+										}
+										
+									]
+									
+								}
+							],
+							scrollable: {
+								endless :true
+							},
+							columnMenu: {
+								autoSize: true,
+								componentType: 'modern',
+								adaptiveMode: 'auto',
+								filterable: true
+							},
+							pageable: {
+								refresh: true,
+								previousNext: false,
+								numeric: false,
+								messages: {
+									display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
+									empty: '<div class="ui basic red label">No se encontraron registros</div>'	
+								}
+							},
+							sortable: {
+								mode: 'multiple'
+							}
+						}
+						
+					}
+                    
+                ],
+				onShow: function(){
+
+					let dimmerBitacoraCompleto = $(this).dimmer({
+						dimmerName: 'dimmerBitacoraCompleto',
+						displayLoader: true,
+						loaderVariation: 'slow orange medium elastic',
+						loaderText: 'cargando...'
+					}).dimmer('show');
+
+				},
+				onVisible: function(){
+
+					$(this).dimmer('hide');
+
+				},
+				onHide: function(){		
+
+				},
+				onHidden: function(){
+
+					$(this).remove();
+
+				}
+            }
+        });
+
+		
+
+	}
+
+	// function modalBitacoraCompleto(id){
+
+	// 	var toast = $.toast();
+
+	// 	let modalAccionesProgramacion = $.modal({
+	// 		title: '<h4 class="ui header"><i class="settings icon"></i><div class="content">Movimientos Programación<div class="sub header">Detalles de las acciones realizadas en el Módulo de Programación</div></div></h4>',
+	// 		closable: false,
+	// 		closeIcon: true,
+	// 		autofocus: false,
+	// 		blurring: true,
+	// 		allowMultiple: false,
+	// 		class: 'fullscreen',
+	// 		content: '<div id="ListadoAccionProgramacion" class=""></div>',
+	// 		context: $("#ContenedorPrincipalExportacionesProgramacion").parent().parent(),
+	// 		classContent: 'scrolling',
+	// 		onShow: function(){
+
+	// 			$(this).css('max-height', '100%');
+	// 			$(this).find('.content').css('max-height', 'calc(90vh - 10rem)');
+	// 			$(this).find('.content.scrolling').css('height', 'calc(90vh - 10rem)');
+	// 			$(this).find('.content').css('max-width', 'unset');
+
+	// 			let dimmerAccionesProgramacion = $(this).dimmer({
+	// 				dimmerName: 'dimmerAccionesProgramacion',
+	// 				displayLoader: true,
+	// 				loaderVariation: 'slow orange medium elastic',
+	// 				loaderText: 'cargando...'
+	// 			}).dimmer('show');
+
+	// 			kendoGridNuevo({
+	// 				variable: 'ProgramacionAccion',
+	// 				input: $(this).find("#ListadoAccionProgramacion"),
+	// 				height: "calc(100%)",
+	// 				url: '/ventas/wsg/procesos-venta/listado-datos',
+	// 				template: '<div class="ui toggle checkbox"><input type="checkbox" id="checkAuto"><label>Automatico</label></div>',
+	// 				parameterMap: function(options){
+						
+	// 					let params = JSON.stringify($.makeArray(options));
+						
+	// 					options = {};
+	// 					options.params = params;
+	// 					options.table = 'ProgramacionAccion';
+	// 					options.joins = JSON.stringify({
+	// 						persona: true,
+	// 						empresa: true,
+	// 						localidad: true,
+	// 						programacion: true,
+	// 						programacion_orden_produccion: true,
+	// 						orden_produccion: true,
+	// 						archivo: true,
+	// 						programacion_orden_produccion_producto: true,
+	// 						orden_produccion_producto: true,
+	// 						producto: true
+
+	// 					});
+						
+	// 					return options;
+	// 				},
+	// 				fields: {
+	// 					id: 'ven_prog_acc_id',
+	// 					fields: {
+	// 						// ven_prog_semana: { type: 'number', editable: false },
+	// 						// ven_prog_semana_inicio: { type:  'date', editable: false },
+	// 						// ven_prog_semana_final: { type: 'date', editable: false }
+	// 					}
+	// 				},
+	// 				columns: [
+	// 					{
+	// 						title: "Listado Acción Programación",
+	// 						headerTemplate: '<div class="ui fluid blue top attached label" style="height: 100%;">Listado Acción Programación</div>',
+	// 						headerAttributes: { style: "background: white; text-align: center; color: blue;"},
+	// 						//sticky: true, stickable: true,
+	// 						columns: [
+	// 							{
+	// 								field: 'prs_nombres', title: 'Usuario', width: 150, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Usuario</div>',
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							{
+	// 								field: 'loc_nombre', title: 'Localidad', width: 100, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Localidad</div>',
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							{
+	// 								field: 'emp_nombre', title: 'Empresa', width: 150, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Empresa</div>',
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							{
+	// 								field: 'ven_prog_semana', title: 'Programación', width: 200, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Semana | Programación</div>',
+	// 								//template: '<div class="ui teal basic icon label" ><i class="eye icon"></i>Ver</div>',
+	// 								template: '<a class="ui basic teal label icon" data-content="Ver Programación" data-variation="tiny teal basic" data-position="top right" onclick="modalProgramacion(#= ven_prog_acc__ven_prog_id #);">#= ven_prog_semana #<div class="detail inverted"><i class="eye icon"></i>Ver</div></a>',
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							{
+	// 								field: 'ven_arc_numero', title: 'Orden Programación', width: 150, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Orden Producción</div>',
+	// 								template: function(dataItem){
+
+	// 									let numero = (dataItem.ven_arc_numero) ? dataItem.ven_arc_numero + '-' + dataItem.ven_arc_contenedor : '';
+
+	// 									return numero;
+
+	// 								},
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							{
+	// 								field: '', title: 'Orden Programación Producto', width: 200, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Orden Producción Producto</div>',
+	// 								template: function(dataItem){
+
+	// 									let title = dataItem.ven_ord_prod_prodc_titulo || dataItem.ven_prod_titulo || '';
+
+	// 									return title;
+
+	// 								},
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							{
+	// 								field: "", title: 'Accion', width: 100, attributes:{ style: "text-align: center;" },
+	// 								headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Acción</div>',
+	// 								template: '<div class="ui #= edo_color # label">#= edo_nombre #</div>',
+	// 								hidden: false, sortable: false, filterable: true
+	// 							},
+	// 							// {
+	// 							// 	field: "ven_prog_semana_inicio", title: 'Destino', width: 300, attributes:{ style: "text-align: center;" },
+	// 							// 	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Fecha Semana Inicio</div>',
+	// 							// 	hidden: false, sortable: false, filterable: true, format: "{0:D}"
+	// 							// },
+	// 							// {
+	// 							// 	field: "ven_prog_semana_final", title: 'Destino', width: 300, attributes:{ style: "text-align: center;" },
+	// 							// 	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Fecha Semana Final</div>',
+	// 							// 	hidden: false, sortable: false, filterable: true, format: "{0:D}"
+	// 							// },
+	// 							// {
+	// 							// 	field: "", title: 'Revisión', width: 150, attributes:{ style: "text-align: center;" },
+	// 							// 	headerAttributes: { style: " text-align: center;" }, headerTemplate: '<div class="ui fluid teal basic top attached label" style="height: 100%;">Revisión</div>',
+	// 							// 	template: '<div class="ui label small # if(ven_prog_v_orden.split(",").at(-1) == 0) { # orange "> Original # } else {  # green"> Revisión #= ven_prog_v_orden.split(",").at(-1) # # } # </div>',
+	// 							// 	hidden: false, sortable: false, filterable: true
+	// 							// },
+								
+	// 						]
+							
+	// 					}
+	// 				],
+	// 				dataBound: function (e) {
+	// 					UpdateMDL();
+
+	// 					$('.label.icon').popup();
+						
+	// 				}
+					
+	// 			});
+
+	// 			var interval = false;
+
+	// 			function toastMensaje(){
+
+	// 				if(interval == false){
+	// 					return false;
+	// 				}
+
+	// 				toast = $.toast({
+	// 					position: 'top attached',
+	// 					message: '<div>',
+	// 					opacity: 0,
+	// 					progressUp: true,
+	// 					showProgress: 'top',
+	// 					classProgress: 'olive',
+	// 					displayTime: 60000,
+	// 					pauseOnHover: false,
+	// 					closeOnClick: false,
+	// 					transition: {
+	// 						showMethod   : 'fade',
+	// 						showDuration : 0,
+	// 						hideMethod   : 'scale',
+	// 						hideDuration : 50,
+	// 						closeEasing  : 'easeOutCubic',
+	// 						closeDuration: 50,
+	// 					},
+	// 					onHidden: function(){
+
+	// 						modalAccionesProgramacion.find("#ListadoAccionProgramacion").data('kendoGrid').dataSource.read().then(function(){
+
+	// 							toastMensaje();
+
+	// 						});
+
+	// 					}
+	// 				});
+
+	// 			}
+
+	// 			$(this).find("#checkAuto").off('input').on("input", function (){
+
+	// 				if($(this).is(':checked')){
+
+	// 					interval = true;
+
+	// 					toastMensaje();
+
+	// 				}else{
+						
+	// 					interval = false;
+
+	// 					toast.toast('close');
+	// 				}
+
+	// 			});
+
+	// 		},
+	// 		onVisible: function(){
+
+	// 			modalAccionesProgramacion.dimmer('hide');
+
+	// 		},
+	// 		onHide: function(){
+
+	// 			toast.toast('destroy');
+	// 			modalAccionesProgramacion.find("#ListadoAccionProgramacion").data('kendoGrid').destroy();
+
+	// 		},
+	// 		onHidden: function(){
+
+	// 			modalAccionesProgramacion.remove();
+
+	// 		}
+	// 	}).modal('show');
+
+	// }
+
 	//--------- funciones para generar componentes de fomantic y kendo jquery ------------//
 	
 	function ExcelKendoGrid(variable){
 		
 		$("#Listado"+variable).data("kendoGrid").saveAsExcel();
-		
-	} // Kendo Ui - Jquery
-	
-	function TableKendo(data){
-		
-		if ($("#Listado"+data.variable).data("kendoGrid")) {
-			console.log('Ya existe el Kendo Grid '+ data.variable);
-			return false;
-			
-		}
-		
-		kendo.culture("es-PE");
-		
-		data.input.kendoGrid({
-			autoBind: (data.autoBind !== '') ? data.autoBind : true,
-			toolbar: (data.template) ? [{ template: data.template }] : '',
-			excel: {
-				allPages: true,
-				filterable: true,
-				filename: "Name.xlsx" 
-				
-			},
-			excelExport: function(e) {
-				var sheet = e.workbook.sheets[0];
-				sheet.title = 'Registros '+data.variable;
-				
-			},
-			dataSource: new kendo.data.DataSource({
-				transport: {
-					read: {
-						url: data.url,
-						dataType: "jsonp",
-						type:'post'
-						
-					},
-					parameterMap: data.parameterMap
-				},
-				pageSize: 50,//100
-				serverPaging: true,
-				serverFiltering: true,
-				serverSorting: true,
-				schema: {
-					data: 'data',
-					total: 'count',
-					model: data.fields
-				},
-			}),
-			detailInit: (data.detailInit) ? data.detailInit : '',
-			columns: data.columns,
-			height: data.height,
-			filterable: {
-				messages: {
-					info: "Filtrar Lista:", // sets the text on top of the Filter menu
-					filter: "Filtrar", // sets the text for the "Filter" button
-					clear: "Limpiar", // sets the text for the "Clear" button
-					isTrue: "custom is true", // sets the text for "isTrue" radio button
-					isFalse: "custom is false", // sets the text for "isFalse" radio button
-					and: "Y",
-					or: "O"
-					
-				},
-				operators: {
-					string: {
-						eq: "Igual a",
-						neq: "No es igual a",
-						startswith: "Empieza con",
-						contains: "Contiene",
-						endswith: "Termina con",
-						isempty: "Vacio",
-						isnotempty: "No Vacio"
-						
-					},
-					number: {
-						eq: "Igual a",
-						neq: "No es igual a",
-						gte: "Es mayor o igual a",
-						gt: "Es mayor que",
-						lte: "Es menor o igual que",
-						lt: "Es menor que"
-						
-					},
-					date: {
-						eq: "Es igual a",
-						neq: "No es igual a",
-						gte: "Es después o igual a",
-						gt: "Es después",
-						lte: "Es anterior o igual a",
-						lt: "Es anterior a"
-						
-					},
-					enums: {
-						eq: "Es igual a",
-						neq: "No es igual a"
-						
-					}
-					
-				}
-				
-			},
-			groupable: (data.groupable) ? { messages: { empty: "Arrastre o Seleccione" } } : false,
-			scrollable: {
-				endless: true
-			},
-			sortable: {
-				mode: "multiple",
-				allowUnsort: true
-			},
-			pageable: {
-				refresh: true,
-				previousNext: false,
-				numeric: false,
-				messages: {
-					display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
-					empty: '<div class="ui basic red label">No se encontraron registros</div>'	
-				}
-			},
-			columnMenu: {
-				autoSize: true,
-				componentType: "modern",
-				messages: {
-					columns: "Elegir Columnas",
-					filter: "Filtros",
-					apply: "Aplicar",
-					reset: "Limpiar",
-					sortAscending: "Orden Ascendente (asc)",
-					sortDescending: "Orden Descendente (desc)",
-					and: "Y",
-					or: "O"
-					
-				}
-				
-			},
-			reorderable: (data.reorderable) ?  { rows : { clickMoveClick: true } } : false,
-			rowReorder: function(e) {
-
-				$.toast({
-					message: 'Reordenaste una fila',
-					class : 'teal',
-					className: {
-						toast: 'ui message'
-					}
-				});
-			
-			},
-			dataBound: data.dataBound
-			
-		}).data("kendoGrid");
-		
-		data.input.find('table').css('min-width', '100%');
-		data.input.find('.k-toolbar-item').css('width', '100%');
 		
 	} // Kendo Ui - Jquery
 
@@ -2548,658 +3516,10 @@
 			dataBound: data.dataBound,
 			dataBinding: data.dataBinding
 		});
+
+		e.detailCell.find('table').css('min-width', '100%');
+		e.detailCell.find('.k-toolbar-item').css('width', '100%');
 	} // Kendo Ui - Jquery
-
-	function InputDateTime(data){
-		
-		data.input.calendar({
-			initialDate: data.setDate,
-			today: (data.today) ? data.today : false,
-			context: (data.context) ? data.context : false,
-			on: (data.on) ? data.on : "click",
-			formatter: {
-				date: data.formarter
-			},
-			text: {
-				days: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-				dayNamesShort: ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
-				dayNames: ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'],
-				months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
-				monthsShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
-				today: 'Today',
-				now: 'Now',
-				am: 'AM',
-				pm: 'PM',
-				today: 'Hoy'
-			},
-			minDate: data.date,
-			endCalendar: data.endCalendar,
-			startCalendar: data.startCalendar,
-			popupOptions: {
-    			forcePosition:true
-			},
-			type: data.type,
-			onSelect: data.onSelect,
-			onChange: data.onChange,
-			onShow: data.onShow,
-			onVisible: data.onVisible,
-			onHide: data.onHide,
-			onHidden: data.onHidden,
-			onBeforeChange: data.onBeforeChange,
-			eventDates: data.eventDates,
-			eventClass: data.eventClass,
-			multiMonth: (data.multiMonth) ? data.multiMonth : 1
-		});
-	} // Fomantic Ui - Semantic
-
-	function InputSearch(objeto){ // Fomantic Ui - Semantic
-		
-		objeto.input.search({
-			preserveHTML : objeto.preserveHTML || false,
-			//type: (objeto.category) ? objeto.category : 'standard',
-			apiSettings: {
-				url: objeto.url,
-				data: { params: JSON.stringify([{"take":5,"skip":0,"page":1,"pageSize":5}]) }
-			},
-			fields:{
-				results: 'data',
-				title: (objeto.title) ? objeto.title : 'title',
-				description: (objeto.description) ? objeto.description : 'description',
-			},
-			cache: objeto.cache || false,
-			minCharacters : objeto.minCharacters || 0,
-			maxResults: objeto.maxResults || 5,
-			searchOnFocus: objeto.searchOnFocus || false,
-			automatic: objeto.automatic || false,
-			transition: 'drop',
-			className: {
-				animating : 'animating',
-				active    : 'active',
-				category  : 'category',
-				empty     : 'empty',
-				focus     : 'focus',
-				hidden    : 'hidden',
-				loading   : 'loading',
-				results   : 'results',
-				pressed   : 'down'
-			},
-			duration: 500,
-			onSelect: objeto.onSelect,
-			onResultsOpen: objeto.onResultsOpen,
-			onResultsClose: objeto.onResultsClose,
-			onResults: objeto.onResults,
-			onResultsAdd: objeto.onResultsAdd,
-			error : {
-				source          : (objeto.error && objeto.error.source) || 'No se puede buscar. No se utilizó ninguna fuente y no se incluyó el módulo API semántica.',
-				noResultsHeader : (objeto.error && objeto.error.noResultsHeader) || 'Sin resultados',
-				noResults       : (objeto.error && objeto.error.noResults) || 'No se encontraron datos.',
-				noTemplate      : (objeto.error && objeto.error.noTemplate) || 'No se especificó un nombre de plantilla válido.',
-				oldSearchSyntax : (objeto.error && objeto.error.oldSearchSyntax) || 'La configuración de búsqueda de texto completo ha cambiado de nombre a Búsqueda de texto completo para mantener la coherencia; ajuste su configuración.',
-				serverError     : (objeto.error && objeto.error.serverError) || 'Hubo un problema al consultar el servidor.',
-				maxResults      : (objeto.error && objeto.error.maxResults) || 'Los resultados deben ser una matriz para usar la configuración maxResults.',
-				method          : (objeto.error && objeto.error.method) || 'El método que llamaste no está definido.',
-				noNormalize     : (objeto.error && objeto.error.noNormalize) || '"ignoreDiacritics" setting will be ignored. Browser does not support String().normalize(). You may consider including <https: cdn.jsdelivr.net="" npm="" unorm@1.4.1="" lib="" unorm.min.js=""> as a polyfill.'
-			}
-		});
-	} // fomantic Ui - semantic
-
-	function FormValidation2(objeto){  // fomantic Ui - semantic
-		
-		objeto.form.form({
-			on: 'change',
-			preventLeaving: true,
-			inline: true,
-			fields: objeto.rules,
-			keyboardShortcuts: false,
-			onSuccess: function(event, fields) {
-				event.preventDefault(); // Prevenir el envío del formulario
-
-				let loading = objeto.modal.dimmer({
-					closable: true,
-					displayLoader: true,
-					loaderVariation: 'slow blue medium elastic',
-					loaderText: 'Cargando...'
-				}).dimmer('show');
-				
-				$.ajax({
-					method: 'post',
-					url: objeto.url,
-					data: { datos: JSON.stringify(fields), table: objeto.table } 
-				}).done(function(jsn){
-					
-					$.toast({
-						class: (jsn.status == 1) ? 'error' : 'success',
-						message: (jsn.status == 1) ? jsn.error : jsn.success,
-						displayTime: 5000,
-						showProgress: 'bottom',
-						classProgress: 'black'
-					});
-					
-					if(jsn.field){
-
-						objeto.form.form('add prompt', jsn.field, 'El valor ingresado ya existe');
-					}
-
-					if(jsn.status == 1){
-
-						(objeto.fail) ? objeto.fail(jsn) : '';
-						
-					}
-					
-					if(jsn.status == 2){
-						
-						(!objeto.closeModal && objeto.closeModal != false) ?  objeto.modal.modal('hide') : '';
-						(objeto.grid && objeto.grid.data('kendoGrid')) ? objeto.grid.data('kendoGrid').dataSource.read() : ''; 
-						(objeto.view && objeto.view.data('kendoListView')) ? objeto.view.data('kendoListView').dataSource.read() : ''; 
-						(!objeto.clear && objeto.clear != false) ? objeto.form.form('clear') : '';
-
-						(objeto.success) ? objeto.success(jsn) : '';
-						
-					}
-					
-					loading.dimmer('hide');
-					
-				});
-				
-			},
-			onFailure: function(formErrors, fields) {
-				
-				$.toast({
-					class: 'warning',
-					message: 'Error de datos',
-					displayTime: 5000,
-					showProgress: 'bottom',
-					classProgress: 'black'
-				});
-				
-				return false; // Prevenir el envío del formulario
-			},
-			onValid: objeto.onValid,
-			text: {
-				and				   : 'y'
-			},
-			prompt: {
-			  range                : '{name} debe estar en un rango de {min} a {max}',
-			  maxValue             : '{name} debe tener un valor máximo de {ruleValue}',
-			  minValue             : '{name} debe tener un valor mínimo de {ruleValue}',
-			  empty                : '{name} debe tener un valor',
-			  checked              : '{name} debe ser comprobado',
-			  email                : '{name} debe ser un correo electrónico válido',
-			  url                  : '{name} debe ser una url válida',
-			  regExp               : '{name} no está formateado correctamente',
-			  integer              : '{name} debe ser un número entero',
-			  decimal              : '{name} debe ser un número decimal',
-			  number               : '{name} debe ser un número',
-			  is                   : '{name} debe ser \'{ruleValue}\'',
-			  isExactly            : '{name} debe ser exactamente \'{ruleValue}\'',
-			  not                  : '{name} no se puede establecer en \'{ruleValue}\'',
-			  notExactly           : '{name} no puede ser exactamente igual a \'{ruleValue}\'',
-			  contain              : '{name} no puede contener \'{ruleValue}\'',
-			  containExactly       : '{name} no puede contener exactamente \'{ruleValue}\'',
-			  doesntContain        : '{name} debe contener \'{ruleValue}\'',
-			  doesntContainExactly : '{name} debe contener exactamente \'{ruleValue}\'',
-			  minLength            : '{name} debe tener al menos {ruleValue} caracteres',
-			  exactLength          : '{name} debe tener exactamente {ruleValue} caracteres',
-			  maxLength            : '{name} no puede tener más de {ruleValue} caracteres',
-			  size                 : '{name} debe tener una longitud entre {min} y {max} caracteres',
-			  match                : '{name} debe coincidir con el campo {ruleValue}',
-			  different            : '{name} debe tener un valor diferente al campo {ruleValue}',
-			  creditCard           : '{name} debe ser un número de tarjeta de crédito válido',
-			  minCount             : '{name} debe tener al menos {ruleValue} opciones',
-			  exactCount           : '{name} debe tener exactamente {ruleValue} opciones',
-			  maxCount             : '{name} debe tener {ruleValue} o menos opciones',
-			  addErrors            : '{name}: {error}'
-			}
-		});
-		
-		let formValues = objeto.form.serializeArray(); // obtiene todos inputs y values que tengan asignado un name
-		
-		$.each(formValues, function(index, element){
-			
-			let validation = objeto.form.find('[name="'+element.name+'"]').data('validation'); // recibir las validaciones asignadas en data-validation
-			
-			(validation) ? objeto.form.form('add rule', element.name, validation.replace(/\s+/g, "").split(',')) : ''; // asignar las validaciones al form
-			
-			let optional = objeto.form.find('[name="'+element.name+'"]').data('optional'); // verificar si tiene el data-optional
-			
-			(optional) ? objeto.form.form('add rule', element.name, { optional: true }) : ''; // asignar el atributo optional dentro del form validation
-			
-		});
-
-		objeto.form.on('keydown', 'input', function (event) {
-			if (event.key === 'Enter') {
-				event.preventDefault(); // Evita el envío del formulario
-				
-			}
-		});
-
-		
-		
-	} // fomantic Ui - semantic
-
-	function KendoSpreadsheet(data){
-
-		if ($("#Listado"+data.variable).data("kendoGrid")) {
-			console.log('Ya existe el Kendo Spreadsheet '+ data.variable);
-			return false;
-			
-		}
-
-		data.input.kendoSpreadsheet({
-			sheetsbar: false,
-			columnWidth: 150,
-			toolbar: {
-				home: ['exportAs'],
-				insert: false,
-				data: false
-			},
-			tools: [
-				{name: 'Export', tooltip: 'Descargar' }
-			]
-		}).data("kendoSpreadsheet");
-
-		data.input.css('width', '100%');
-		data.input.find('.k-spreadsheet-quick-access-toolbar').css('display', 'none');
-		data.input.find('.k-tabstrip .k-tabstrip-items-wrapper .k-tabstrip-items.k-reset').css('display', 'none');
-
-		//data.input.find('table').css('min-width', '100%');
-		//data.input.find('.k-spreadsheet').css('width', '100%');
-
-	} // Kendo Ui - Jquery
-
-	function kendoDropDownList(objeto){
-		
-		if (objeto.input.data("kendoDropDownList")) {
-			console.log('Ya existe el kendoDropDownList '+ objeto.input.attr('id'));
-			return false;
-		}
-		
-		objeto.input.kendoDropDownList({
-			autoClose: false,
-			enable: (objeto.enable) ? objeto.enable : true ,
-			filter: "contains",
-			fillMode: "flat",
-			rounded: "large",
-            autoBind: (objeto.autoBind) ? objeto.autoBind : false,
-            noDataTemplate: '<div class="ui mini basic red label center aligned">Sin Datos</div>',
-			optionLabelTemplate: '<div class="ui mini basic blue label fluid center aligned">'+objeto.option+'</div>',
-			dataTextField: objeto.text,
-			dataValueField: objeto.value,
-			height: 400,
-			template: (objeto.template) ? objeto.template : '',
-			valueTemplate: (objeto.valueTemplate) ? objeto.valueTemplate : '',
-            value: (objeto.val) ? objeto.val : 0,
-			index: (objeto.index) ? objeto.index : 0,
-			dataSource: 
-			(objeto.dataSource) ? 
-				objeto.dataSource 
-			: 
-			{ transport: 
-				{ read: { 
-					url: objeto.url, 
-					dataType: "jsonp",
-					type:'post'
-                    }, 
-					parameterMap: objeto.parameterMap
-				}, 
-				pageSize: 20, 
-				serverPaging: true,
-				serverFiltering: true,
-				serverSorting: true,
-                schema: {
-					data: 'data',
-					total: 'count',
-					model: objeto.fields
-				}
-			},
-			label: (objeto.label) ? { content: objeto.label } : false,
-			change: objeto.change,
-			optionLabel: objeto.option,
-			select: objeto.select,
-			deselect: objeto.deselect,
-			close: objeto.close
-		});
-		
-		objeto.input.data("kendoDropDownList").wrapper.css('margin', 0);
-	} // Kendo Ui - Jquery
-
-	function kendoMultiSelect(objeto){
-		
-		if (objeto.input.data("kendoMultiSelect")) {
-			console.log('Ya existe el kendoMultiSelect '+ objeto.input.attr('id'));
-			return false;
-		}
-	
-		objeto.input.kendoMultiSelect({
-			autoClose: false,
-			enable: (objeto.enable) ? objeto.enable : true ,
-			filter: "contains",
-			fillMode: "flat",
-            rounded: "large",
-			autoBind: false,
-            noDataTemplate: '<div class="ui mini basic red label center aligned">Sin Datos</div>',
-            optionLabelTemplate: '<div class="ui mini basic blue label fluid center aligned">'+objeto.option+'</div>',
-			dataTextField: objeto.text,
-			dataValueField: objeto.value,
-			height: 300,
-			placeholder: objeto.placeholder,
-			dataSource: 
-			(objeto.dataSource) ? 
-				objeto.dataSource 
-			: 
-			{ transport: 
-				{ read: { 
-					url: objeto.url, 
-					dataType: "jsonp",
-					type:'post'
-                    }, 
-					parameterMap: objeto.parameterMap
-				}, 
-				pageSize: 20, 
-				serverPaging: true,
-				serverFiltering: true,
-				serverSorting: true,
-                schema: {
-					data: 'data',
-					total: 'count'
-				}
-			},
-			label: (objeto.label) ? { content: objeto.label } : false,
-			change: objeto.change,
-			optionLabel: objeto.option,
-			select: objeto.select,
-			deselect: objeto.deselect,
-			close: objeto.close
-		});
-
-		objeto.input.data("kendoMultiSelect").wrapper.css('margin', 0);
-		
-	} // kendo Ui - Jquery
-
-	function kendoTaskBoard(objeto){
-
-		if (objeto.input.data("kendoTaskBoard")) {
-			console.log('Ya existe el kendoTaskBoard '+ objeto.input.attr('id'));
-			return false;
-		}
-
-		objeto.input.kendoTaskBoard({
-			reorderable: false,
-			autobind: false,
-			dataTitleField: "ven_ord_prod_prodc_titulo",
-			dataCategoryField: "ven_prog_ord_prod_prodc_excel",
-			dataDescriptionField: "art_codigo",
-			dataStatusField: "ven_ord_prod_id",
-			dataOrderField: "",
-			dataSource: { 
-				transport: { 
-					read: { 
-						url: '/ventas/wsg/procesos-venta/listado-datos',
-						dataType: "jsonp",
-						type:'post'
-					},
-					update: { 
-						url: '/ventas/wsg/procesos-venta/registro-datos',
-						dataType: "json",
-						type:'post'
-					}
-				},
-				requestStart: objeto.requestStart,
-				requestEnd: objeto.requestEnd,
-				pageSize: 20, 
-				serverPaging: true,
-				serverFiltering: true,
-				serverSorting: true,
-				schema: {
-					data: 'data',
-					total: 'count',
-					model: {
-						id: 'ven_prog_ord_prod_prodc_id',
-						fields: {
-							ven_prog_ord_prod_prodc_id: { type: "number" },
-							ven_ord_prod_prodc_titulo: { type: "string" },
-							art_codigo: { type: "string" },
-							ven_ord_prod_prodc__ven_ord_prod_id: { type: "string" },
-							ven_prog_ord_prod_prodc_cantidad: { type: "number", validation: { required: { message: 'Ingrese la cantidad a programar.' } }},
-							ven_prog_ord_prod_prodc_divider: { type: "number", validation: { required: { message: 'El campo Divider necesita un valor' } } },
-							ven_prog_ord_prod_prodc_bulto: { type: "number",  validation: { required: { message: 'El campo Bulto necesita un valor' } } },
-							ven_prog_ord_prod_prodc_peso_bruto: { type: "number" },
-						}
-					}
-				}	
-			},
-			deleteColumn: objeto.deleteColumn,
-			editColumn: objeto.editColumn,
-			saveColumn: objeto.saveColumn,
-			editCard: objeto.editCard,
-			saveCard: objeto.saveCard,
-			addCard: function(e){
-
-				console.log('add card');
-
-				e.preventDefault();
-
-			},
-			select: function(e){
-
-				e.preventDefault();
-
-			},
-			columns: [],
-			resources: [{
-				field: "ven_prog_ord_prod_prodc_excel",
-				dataColorField: "Color",
-				dataTextField: "Text",
-				dataValueField: "Value",
-				dataSource: [
-					{ Value: 1, Text: "Considerar", Color: "green" },
-					{ Value: 2, Text: "No Considerar", Color: "red" },
-				]
-			}],
-			columnSettings: {
-				dataStatusField: "ven_ord_prod_id",
-				dataTextField: "ven_prog_ord_prod_contenedor",
-				dataOrderField: "",
-				buttons: ['editColumn', 'addCard'],
-				template: '#= ven_arc_numero# <span class="k-spacer"></span> <span>Contenedor:</span> #= ven_prog_ord_prod_contenedor# <span class="k-spacer"></span> #if(ven_prog_ord_prod_estado == "Registrado") { #  #=buttons# # } #'
-			},
-			cardMenu: ['editCard'],
-			toolbar: ['search'],
-			execute: objeto.execute,
-			// previewPane: {
-			// 	template: '<p>Codigo: #:art_codigo #</p><p>Disponible: #:ven_prog_ord_prod_prodc_cantidad#</p><p></p><p>Programado: #if(ven_prog_ord_prod_prodc_cantidad){ # #:ven_prog_ord_prod_prodc_cantidad# # } else { # 0 # } #</p><p></p><p>Bulto: #if(ven_prog_ord_prod_prodc_bulto){ # #:ven_prog_ord_prod_prodc_bulto# # } else { # 0 # } #</p><p></p><p>Excel: #if(ven_prog_ord_prod_prodc_excel == 1){ # Si # } else { # No # } # </p>',
-			// },
-			previewPane: false,
-			editable: {
-				headerTemplate: '<span>Editar:<span>&nbsp;  <strong> #= ven_ord_prod_prodc_titulo #</strong>',
-				buttons: ['saveChanges', 'cancel'],
-				form: {
-					buttonsTemplate: "",
-					items: [{
-						field: "ven_prog_ord_prod_prodc_id",
-						label: "Identificador:",
-						editor: "hidden"
-					}, 
-					{
-						field: "cantidad_disponible",
-						label: "Cantidad Disponible:",
-						editorOptions: {
-							readonly: true
-						}
-					},
-					{
-						field: "ven_prog_ord_prod_prodc_cantidad",
-						label: "Cantidad Programación:",
-						hint: 'Cantidad a Programar.'
-					},
-					{
-						field: "ven_prog_ord_prod_prodc_divider",
-						label: "Divider:",
-						hint: 'Valor que se procesará para obtener el Bulto.'
-					},
-					{
-						field: "ven_prog_ord_prod_prodc_bulto",
-						label: "Bulto:",
-						hint: 'Cantidad del Bulto.'
-					},
-					{
-						field: "ven_prog_ord_prod_prodc_excel",
-						label: "Excel:",
-						editor: "DropDownList",
-						editorOptions: {
-							dataTextField: "text",
-							dataValueField: "value",
-							dataSource: [
-								{ value: "1", text: "Considerar" },
-								{ value: "0", text: "No Considerar"},
-							]
-						}
-					}],
-					validateField: function(ev){
-
-					},
-					change: function(ev) {
-
-						var form = ev.sender.wrapper.getKendoForm();
-
-						if(ev.field == 'ven_prog_ord_prod_prodc_cantidad'){
-
-							let cantidadDisponible = objeto.input.find("[name='cantidad_disponible']").val();
-
-							// if(ev.value > cantidadDisponible){
-
-							// 	$.toast({
-							// 		class: 'error',
-							// 		message: 'El monto mayor programable es ' + cantidadDisponible,
-							// 		displayTime: 5000,
-							// 		showProgress: 'bottom attached',
-							// 		classProgress: 'black',
-							// 		position: 'bottom attached',
-							// 		newestOnTop: true
-							// 	});
-
-							// 	objeto.input.find("[name='ven_prog_ord_prod_prodc_cantidad']").val(cantidadDisponible);
-							// 	form.editable.options.model.set("ven_prog_ord_prod_prodc_cantidad", cantidadDisponible);
-
-							// 	return false;
-							// }	
-
-							let cantidad = ev.value;
-							let divider = (objeto.input.find("[name='ven_prog_ord_prod_prodc_divider']").val()) ? objeto.input.find("[name='ven_prog_ord_prod_prodc_divider']").val() : 0;
-
-							if(divider <= 0 || cantidad <= 0){
-
-								objeto.input.find("[name='ven_prog_ord_prod_prodc_bulto']").val(0);
-								form.editable.options.model.set("ven_prog_ord_prod_prodc_bulto", 0);
-								
-								return false;
-
-							}
-
-							objeto.input.find("[name='ven_prog_ord_prod_prodc_bulto']").val(cantidad / divider);
-							form.editable.options.model.set("ven_prog_ord_prod_prodc_bulto", cantidad / divider);
-
-						}
-
-						if(ev.field == 'ven_prog_ord_prod_prodc_divider'){
-
-							let cantidad = (objeto.input.find("[name='ven_prog_ord_prod_prodc_cantidad']").val()) ? objeto.input.find("[name='ven_prog_ord_prod_prodc_cantidad']").val() : 0;
-							let divider = ev.value;
-							
-							if(cantidad <= 0 || divider <= 0){
-
-								objeto.input.find("[name='ven_prog_ord_prod_prodc_bulto']").val(0);
-								form.editable.options.model.set("ven_prog_ord_prod_prodc_bulto", 0);
-
-								return false;
-
-							}
-
-							objeto.input.find("[name='ven_prog_ord_prod_prodc_bulto']").val(cantidad / divider);
-							form.editable.options.model.set("ven_prog_ord_prod_prodc_bulto", cantidad / divider);
-
-
-						}
-
-					}
-				}
-			},
-			messages: {
-				edit: 'Editar',
-				createNewCard: 'Crear Nueva Tarjeta',
-				create: 'Crear',
-				search: 'Buscar',
-				previewCard: 'Previsualizar Producto',
-				addCard: 'Agregar Producto', //
-				editCard: 'Editar Producto', //
-				deleteCard: 'Eliminar Producto',
-				addColumn: 'Agregar Columna',
-				editColumn: 'Editar Contenedor',
-				deleteColumn: 'Eliminar Columna',
-				close: 'Cerrar',
-				cancel: 'Cancelar',
-				delete: 'Eliminar',
-				saveChanges: 'Guardar',
-				title: 'Titulo',
-				description: 'Descripción',
-				newColumn: 'Nueva Columna',
-				deleteColumnConfirm: 'Deseas Eliminar la Orden de Producción?',
-				deleteCardConfirm: 'Deseas Eliminar este Producto?',	
-
-			}
-		});
-	}
-
-	function kendoTimeline(objeto){
-		
-		if (objeto.input.data("kendoTimeline")) {
-			console.log('Ya existe el kendoTimeline '+ objeto.input.attr('id'));
-			return false;
-		}
-
-		objeto.input.kendoTimeline({
-			dataSource: { 
-				transport: { 
-					read: { 
-						url: objeto.url,
-						dataType: "jsonp",
-						type:'post'
-					}, 
-					parameterMap: objeto.parameterMap
-				},
-				sort: [
-					{ field: "ven_prog_acc_fecha_created_", dir: "desc"},
-					{ field: "ven_prog_acc_id", dir: "desc"}
-				],
-				requestStart: objeto.requestStart,
-				requestEnd: objeto.requestEnd,
-				pageSize: 20, 
-				serverPaging: true,
-				serverFiltering: true,
-				serverSorting: true,
-				schema: {
-					data: 'data',
-					total: 'count',
-					model: {
-						id: 'ven_prog_acc_id',
-						fields: {
-							ven_prog_acc_fecha_created_: { type: "date" },
-							ven_prog_acc_estado: { type: "enum" },
-						}
-					}
-				}	
-			},
-			dataTitleField: "ven_prog_acc_estado",
-			dataDateField: "ven_prog_acc_fecha_created_",
-			dateFormat: "dd/MMMM H:mm:ss",
-			collapsibleEvents: true,
-			orientation: "vertical",
-			groupDateFormat: "MMMM yyyy",
-			eventTemplate: kendo.template($("#eventTemplate").html()),
-			dataBound: objeto.dataBound
-		});
-
-	}
 
 	//------------- //
 
@@ -3265,7 +3585,6 @@
 	}
 
 
-
 	function modalRegistro(objeto){
 
 		let dimmerBody = $("#ContenedorPrincipalVentas").dimmer({
@@ -3302,7 +3621,11 @@
 
 			dimmerBody.dimmer('hide');
 
-			return modalRegistroObjeto(objeto.modal, jsn.datos);
+			let modal = modalRegistroObjeto(objeto.modal, jsn.datos);
+
+			(objeto.data.ajax?.load) ? objeto.data.ajax?.load(jsn) : '';
+
+			return modal;
 
 		});
 
@@ -3311,7 +3634,8 @@
 	function modalRegistroObjeto(modal, datos){
 
 		let modalRegistro = $.modal({
-			title: '<h4 class="ui header"><i class="'+ ((modal.title?.icon) || 'settings') +' icon"></i><div class="content">'+ ((modal.title?.content) || 'Registro')+'<div class="sub header">Detalles de registro</div></div></h4>',
+			// title: '<h4 class="ui header"><i class="'+ ((modal.title?.icon) || 'settings') +' icon"></i><div class="content">'+ ((modal.title?.content) || 'Registro')+'<div class="sub header">Detalles de registro</div></div></h4>',
+			title: (modal.title === false ) ? '' : '<h4 class="ui header"><i class="'+ ((modal.title?.icon) || 'settings') +' icon"></i><div class="content">'+ ((modal.title?.content) || 'Registro')+'<div class="sub header">'+ (modal.title?.detalle || 'Detalles de registro')+'</div></div></h4>',
 			classTitle: modal.classTitle ?? '',
 			closable: modal.closable ?? false,
 			closeIcon: modal.closeIcon ?? false,
@@ -3652,6 +3976,20 @@
 				});
 
 				break;
+			case 'toolbar':
+
+				kendoToolBarNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					toolBar: component.toolBar
+				});
+
+				break;
+			case 'gantt':
+				kendoGanttNuevo({
+					input: modal.find('#'+ ((component.id) || component.name)),
+					gantt: component.gantt
+				});
+				break;
 		}
 
         //return ComponentKendo;
@@ -3870,6 +4208,14 @@
 				html += '<div id="'+ ((field.id) || '') +'">';
 
 				break;
+			case 'toolbar':
+
+				html += '<div id="'+ ((field.id) || '') +'" class="ui segment basic fitted"></div>';
+
+				break;
+			case 'gantt':
+				html += '<div id="'+ ((field.id) || '') +'">';
+				break;
 
 			default:
 				html += '';
@@ -3885,7 +4231,7 @@
 
 		let modalEstado = $.modal({
 			autofocus: false,
-			closable: true,
+			closable: false,
 			blurring: true,
 			inverted: true,
 			allowMultiple: true,
@@ -3904,7 +4250,8 @@
 						displayLoader: true,
 						loaderVariation: 'slow orange medium elastic',
 						loaderText: 'cargando...',
-						variation: 'inverted'
+						variation: 'inverted',
+						closable: false
 					}).dimmer('show');
 
 
@@ -4209,6 +4556,8 @@
 				serverPaging: objeto.listview.dataSource.serverPaging ?? true, // Paginación del servidor
 				serverFiltering: objeto.listview.dataSource.serverFiltering ?? true, // Filtrado del servidor
 				serverSorting: objeto.listview.dataSource.serverSorting ?? true, // Ordenamiento del servidor
+				sort: objeto.listview.dataSource?.sort,
+				filter: objeto.listview.dataSource?.filter,
 				schema: {
 					data: objeto.listview.dataSource.schema?.data ?? 'data', // Datos del ListView
 					total: objeto.listview.dataSource.schema?.total ?? 'count', // Total de registros
@@ -4228,7 +4577,7 @@
 				gutter: objeto.listview.grid?.gutter ?? '' // Espacio entre elementos en el diseño de cuadrícula
 			},
 			scrollable: objeto.listview.scrollable ?? "endless", // Desplazamiento del ListView
-			pageable: {
+			pageable: (objeto.listview.pageable) ? {
 				buttonCount: objeto.listview.pageable?.buttonCount ?? 10, // Número de botones de página
 				info: objeto.listview.pageable?.info ?? true, // Mostrar información de paginación
 				input: objeto.listview.pageable?.input ?? false, // Mostrar campo de entrada para la página
@@ -4253,7 +4602,7 @@
 				previousNext: objeto.listview.pageable?.previousNext ?? true, // Mostrar botones de página anterior y siguiente
 				refresh: objeto.listview.pageable?.refresh ?? false, // Mostrar botón de actualización
 				responsive: objeto.listview.pageable?.responsive ?? true, // Hacer que la paginación sea receptiva
-			},
+			} : false,
 			navigatable: objeto.listview.navigatable ?? false, // Hacer que el ListView sea navegable
 			selectable: objeto.listview.selectable ?? false, // Hacer que el ListView sea seleccionable
 			template: objeto.listview.template ?? 'Agregar Template al View', // Plantilla del ListView
@@ -4266,6 +4615,8 @@
 			remove: objeto.listview.remove, // Evento de eliminación
 			save: objeto.listview.save, // Evento de guardado
 		}).data("kendoListView");
+
+		// objeto.input.find('.k-listview-content').css('height', '100%');
 
 
 	}
@@ -4986,8 +5337,6 @@
 			console.log('Ya existe el kendoGrid '+ objeto.input.attr('id'));
 			return false;
 		}
-
-		kendo.culture("es-PE");
 		
 		let grid = objeto.input.kendoGrid({
 			adaptiveMode: objeto.grid.adaptiveMode ?? 'auto', // Modo adaptable del grid
@@ -5210,7 +5559,7 @@
 			rowTemplate: objeto.grid.rowTemplate, // Plantilla para filas
 			scrollable: (objeto.grid.scrollable) ? {
 				virtual: objeto.grid.scrollable?.virtual ?? false, // Habilitar desplazamiento virtual
-				endless: objeto.grid.sortable?.endless ?? false // Habilitar desplazamiento infinito
+				endless: objeto.grid.scrollable?.endless ?? false // Habilitar desplazamiento infinito
 			} : false,
 			search: objeto.grid.search, // Configuración de búsqueda
 			selectable: (objeto.grid.selectable) ? {
@@ -5268,152 +5617,6 @@
 			save: objeto.grid.save, // Guardar datos
 			saveChanges: objeto.grid.saveChanges, // Guardar cambios
 			sort: objeto.grid.sort // Ordenar datos
-
-			
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		// 	autoBind: (data.autoBind !== '') ? data.autoBind : true,
-		// 	toolbar: (data.template) ? [{ template: data.template }] : '',
-		// 	excel: {
-		// 		allPages: true,
-		// 		filterable: true,
-		// 		filename: "Name.xlsx" 
-				
-		// 	},
-		// 	excelExport: function(e) {
-		// 		var sheet = e.workbook.sheets[0];
-		// 		sheet.title = 'Registros '+data.variable;
-				
-		// 	},
-		// 	dataSource: new kendo.data.DataSource({
-		// 		transport: {
-		// 			read: {
-		// 				url: data.url,
-		// 				dataType: "jsonp",
-		// 				type:'post'
-						
-		// 			},
-		// 			parameterMap: data.parameterMap
-		// 		},
-		// 		pageSize: 50,//100
-		// 		serverPaging: true,
-		// 		serverFiltering: true,
-		// 		serverSorting: true,
-		// 		schema: {
-		// 			data: 'data',
-		// 			total: 'count',
-		// 			model: data.fields
-		// 		},
-		// 	}),
-		// 	detailInit: (data.detailInit) ? data.detailInit : '',
-		// 	columns: data.columns,
-		// 	height: data.height,
-		// 	filterable: {
-		// 		messages: {
-		// 			info: "Filtrar Lista:", // sets the text on top of the Filter menu
-		// 			filter: "Filtrar", // sets the text for the "Filter" button
-		// 			clear: "Limpiar", // sets the text for the "Clear" button
-		// 			isTrue: "custom is true", // sets the text for "isTrue" radio button
-		// 			isFalse: "custom is false", // sets the text for "isFalse" radio button
-		// 			and: "Y",
-		// 			or: "O"
-					
-		// 		},
-		// 		operators: {
-		// 			string: {
-		// 				eq: "Igual a",
-		// 				neq: "No es igual a",
-		// 				startswith: "Empieza con",
-		// 				contains: "Contiene",
-		// 				endswith: "Termina con"
-						
-		// 			},
-		// 			number: {
-		// 				eq: "Igual a",
-		// 				neq: "No es igual a",
-		// 				gte: "Es mayor o igual a",
-		// 				gt: "Es mayor que",
-		// 				lte: "Es menor o igual que",
-		// 				lt: "Es menor que"
-						
-		// 			},
-		// 			date: {
-		// 				eq: "Es igual a",
-		// 				neq: "No es igual a",
-		// 				gte: "Es después o igual a",
-		// 				gt: "Es después",
-		// 				lte: "Es anterior o igual a",
-		// 				lt: "Es anterior a"
-						
-		// 			},
-		// 			enums: {
-		// 				eq: "Es igual a",
-		// 				neq: "No es igual a"
-						
-		// 			}
-					
-		// 		}
-				
-		// 	},
-		// 	groupable: (data.groupable) ? { messages: { empty: "Arrastre o Seleccione" } } : false,
-		// 	scrollable: {
-		// 		endless: true
-		// 	},
-		// 	sortable: {
-		// 		mode: "multiple",
-		// 		allowUnsort: true
-		// 	},
-		// 	pageable: {
-		// 		refresh: true,
-		// 		previousNext: false,
-		// 		numeric: false,
-		// 		messages: {
-		// 			display: '<div class="ui basic teal label">Listando {0}-{1} de {2} registros</div>',
-		// 			empty: '<div class="ui basic red label">No se encontraron registros</div>'	
-		// 		}
-		// 	},
-		// 	columnMenu: {
-		// 		autoSize: true,
-		// 		componentType: "modern",
-		// 		messages: {
-		// 			columns: "Elegir Columnas",
-		// 			filter: "Filtros",
-		// 			apply: "Aplicar",
-		// 			reset: "Limpiar",
-		// 			sortAscending: "Orden Ascendente (asc)",
-		// 			sortDescending: "Orden Descendente (desc)",
-		// 			and: "Y",
-		// 			or: "O"
-					
-		// 		}
-				
-		// 	},
-		// 	reorderable: (data.reorderable) ?  { rows : { clickMoveClick: true } } : false,
-		// 	rowReorder: function(e) {
-
-		// 		$.toast({
-		// 			message: 'Reordenaste una fila',
-		// 			class : 'teal',
-		// 			className: {
-		// 				toast: 'ui message'
-		// 			}
-		// 		});
-			
-		// 	},
-		// 	dataBound: data.dataBound
-			
 		}).data("kendoGrid");
 		
 		objeto.input.find('table').css('min-width', '100%');
@@ -5706,6 +5909,232 @@
 				}
 			 }
 		}).data("kendoFileManager");
+
+	}
+
+	function kendoToolBarNuevo(objeto){
+
+		let toolBar = objeto.input.kendoToolBar({
+			resizable: objeto.toolBar.resizable ?? true,
+			items: objeto.toolBar.items,
+			navigateOnTab: objeto.toolBar.navigateOnTab ?? false,
+			overflow: objeto.toolBar.overflow ?? false,
+			size: objeto.toolBar.size ?? 'medium',
+			click: objeto.toolBar.click,
+			close: objeto.toolBar.close,
+			open: objeto.toolBar.open,
+			toggle: objeto.toolBar.toggle,
+			overflowClose: objeto.toolBar.overflowClose,
+			overflowOpen: objeto.toolBar.overflowOpen
+		});
+
+		return toolBar;
+	}
+
+	function kendoGanttNuevo(objeto){
+		
+		let gantt = objeto.input.kendoGantt({
+			autoBind: objeto.gantt.autoBind ?? true, // Activar carga automática
+			columnResizeHandleWidth: objeto.gantt.columnResizeHandleWidth ?? 3, // Ancho del controlador de cambio de tamaño de columna
+			columnMenu: {
+				adaptiveMode: objeto.gantt.columnMenu?.adaptiveMode ?? 'none', // Modo adaptable del menú de columnas
+				autoSize: objeto.gantt.columnMenu?.autoSize ?? false, // Ajustar automáticamente el tamaño de las columnas
+				columns: {
+					sort: objeto.gantt.columnMenu?.columns?.sort ?? null, // Ordenamiento de columnas
+					groups: objeto.gantt.columnMenu?.columns?.groups ?? [] // Grupos de columnas
+				},
+				filterable: objeto.gantt.columnMenu?.filterable ?? false, // Activar filtros en el menú de columnas
+				componentType: objeto.gantt.columnMenu?.componentType ?? 'clasic', // Tipo de componente del menú de columnas
+				clearAllFilters: objeto.gantt.columnMenu?.clearAllFilters ?? false, // Limpiar todos los filtros
+				sortable: objeto.gantt.columnMenu?.sortable ?? true, // Activar ordenamiento en el menú de columnas
+				messages: {
+					apply: objeto.gantt.columnMenu?.messages?.apply ?? 'Aplicar', // Mensaje para aplicar cambios
+					autoSizeColumn: objeto.gantt.columnMenu?.messages?.autoSizeColumn ?? 'Ajustar automaticamente esta Columna', // Mensaje para ajustar automáticamente una columna
+					autoSizeAllColumns: objeto.gantt.columnMenu?.messages?.autoSizeAllColumns ?? 'Ajustar automaticamente todas las columnas', // Mensaje para ajustar automáticamente todas las columnas
+					buttonTitle: objeto.gantt.columnMenu?.messages?.buttonTitle ?? '{0} Editar la configuración de la columna', // Título del botón para editar configuración
+					clear: objeto.gantt.columnMenu?.messages?.clear ?? 'Limpiar', // Mensaje para limpiar configuración
+					clearAllFilters: objeto.gantt.columnMenu?.messages?.clearAllFilters ?? 'Borrar todos los filtros', // Mensaje para borrar todos los filtros
+					column: objeto.gantt.columnMenu?.messages?.column ?? 'Columna', // Mensaje para columna
+					columns: objeto.gantt.columnMenu?.messages?.columns ?? 'Columnas', // Mensaje para columnas
+					columnVisibility: objeto.gantt.columnMenu?.messages?.columnVisibility ?? 'Visibilidad de columna', // Mensaje para visibilidad de columna
+					filter: objeto.gantt.columnMenu?.messages?.filter ?? 'Filtro', // Mensaje para filtro
+					lock: objeto.gantt.columnMenu?.messages?.lock ?? 'Bloquear Columna', // Mensaje para bloquear columna
+					moveNext: objeto.gantt.columnMenu?.messages?.moveNext ?? 'Sigue adelante', // Mensaje para mover siguiente
+					movePrev: objeto.gantt.columnMenu?.messages?.movePrev ?? 'Mover anterior', // Mensaje para mover anterior
+					groupColumn: objeto.gantt.columnMenu?.messages?.groupColumn ?? 'Agrupar Columna', // Mensaje para agrupar columna
+					ungroupColumn: objeto.gantt.columnMenu?.messages?.ungroupColumn ?? 'Desagrupar columna', // Mensaje para desagrupar columna
+					reset: objeto.gantt.columnMenu?.messages?.reset ?? 'Limpiar', // Mensaje para restablecer configuración
+					sortAscending: objeto.gantt.columnMenu?.messages?.sortAscending ?? 'Ordenar de forma ascendente', // Mensaje para ordenar ascendente
+					sortDescending: objeto.gantt.columnMenu?.messages?.sortDescending ?? 'Ordenar de forma descendente', // Mensaje para ordenar descendente
+					setColumnPosition: objeto.gantt.columnMenu?.messages?.setColumnPosition ?? 'Establecer posición de columna', // Mensaje para establecer posición de columna
+					settings: objeto.gantt.columnMenu?.messages?.settings ?? 'Configuración de columna', // Mensaje para configuración de columna
+					stick: objeto.gantt.columnMenu?.messages?.stick ?? 'Pegar Columna', // Mensaje para pegar columna
+					unstick: objeto.gantt.columnMenu?.messages?.unstick ?? 'Despegar columna', // Mensaje para despegar columna
+					unlock: objeto.gantt.columnMenu?.messages?.unlock ?? 'Desbloquear columna', // Mensaje para desbloquear columna
+				}
+			},
+			columns: objeto.gantt.columns ?? [
+				{ field: "title", title: "Tarea", editable: true, sortable: true, filterable: true },
+				{ field: "start", title: "Inicio", format: "{0:MM/dd/yyyy}", editable: true, sortable: true, filterable: true },
+				{ field: "end", title: "Fin", format: "{0:MM/dd/yyyy}", editable: true, sortable: true, filterable: true },
+				{ field: "percentComplete", title: "% Completado", format: "{0:P}", editable: true, sortable: true, filterable: true },
+				{ field: "parentId", title: "ID Padre", editable: true, sortable: true, filterable: true }
+			],
+			currentTimeMarker: objeto.gantt.currentTimeMarker ?? false, // Activar marcador de tiempo actual
+			dataSource: new kendo.data.GanttDataSource({
+				transport: {
+					read: {
+						url: objeto.gantt.dataSource?.transport?.read.url ?? '', // URL para leer los datos
+						dataType: objeto.gantt.dataSource?.transport?.read.dataType ?? "jsonp", // Tipo de datos de respuesta
+						type: objeto.gantt.dataSource?.transport?.read.type ?? 'post' // Método HTTP para la solicitud
+					},
+					parameterMap: objeto.gantt.dataSource?.transport?.parameterMap, // Mapeo de parámetros para la solicitud
+					requestEnd: objeto.gantt.dataSource?.transport?.requestEnd //  Evento que se dispara al finalizar una solicitud en el dataSource del gantt.
+				},
+				pageSize: objeto.gantt.dataSource?.pageSize ?? 500, // Tamaño de página
+				serverPaging: objeto.gantt.dataSource?.serverPaging ?? true, // Paginación del servidor
+				serverFiltering: objeto.gantt.dataSource?.serverFiltering ?? true, // Filtrado del servidor
+				serverSorting: objeto.gantt.dataSource?.serverSorting ?? true, // Ordenamiento del servidor
+				filter: objeto.gantt.dataSource?.filter,
+				schema: {
+					data: objeto.gantt.dataSource?.schema?.data ?? 'data', // Datos del gantt
+					total: objeto.gantt.dataSource?.schema?.total ?? 'count', // Total de registros
+					model: objeto.gantt.dataSource?.schema?.model
+				},
+			}),
+			date: objeto.gantt.date ?? new Date(), // Fecha inicial del gantt
+			dependencies: objeto.gantt.dependencies ?? [], // Dependencias entre tareas
+			editable: {
+				clickMoveClick: objeto.gantt.editable?.clickMoveClick ?? true, // Permitir mover tareas con clic
+				confirmation: objeto.gantt.editable?.confirmation ?? true, // Mostrar confirmación al eliminar tareas
+				create: objeto.gantt.editable?.create ?? true, // Permitir creación de tareas
+				dependencyCreate: objeto.gantt.editable?.dependencyCreate ?? true, // Permitir creación de dependencias
+				dependencyDestroy: objeto.gantt.editable?.dependencyDestroy ?? true, // Permitir eliminación de dependencias
+				gragPercentComplete: objeto.gantt.editable?.gragPercentComplete ?? true, // Permitir arrastrar para cambiar el porcentaje completado
+				destroy: objeto.gantt.editable?.destroy ?? true, // Permitir eliminación de tareas
+				move: objeto.gantt.editable?.move ?? true, // Permitir mover tareas
+				plannedTasks: objeto.gantt.editable?.plannedTasks ?? false, // Permitir edición de tareas planificadas
+				reorder: objeto.gantt.editable?.reorder ?? true, // Permitir reordenar tareas
+				resize: objeto.gantt.editable?.resize ?? true, // Permitir redimensionar tareas
+				template: objeto.gantt.editable?.template, // Plantilla para edición de tareas
+				update: objeto.gantt.editable?.update ?? true, // Permitir actualización de tareas
+			}, // Permitir edición de tareas
+			filterable: {
+				extra: objeto.gantt.filterable?.extra ?? true, // Mostrar filtros adicionales
+				messages: {
+					and: objeto.gantt.filterable?.messages?.and ?? 'y', // Mensaje para "y"
+					buttonTitle: objeto.gantt.filterable?.messages?.buttonTitle ?? '{0} Configuración de la columna de filtro', // Título del botón de filtro
+					clear: objeto.gantt.filterable?.messages?.clear ?? 'Limpiar', // Mensaje para limpiar filtro
+					filter: objeto.gantt.filterable?.messages?.filter ?? 'Filtro', // Mensaje para aplicar filtro
+					info: objeto.gantt.filterable?.messages?.info ?? 'Mostrar elementos con valor que:', // Información del filtro
+					title: objeto.gantt.filterable?.messages?.title ?? 'Mostrar elementos con valor que:', // Título del filtro
+					isFalse: objeto.gantt.filterable?.messages?.isFalse ?? 'Es falso', // Mensaje para falso
+					isTrue: objeto.gantt.filterable?.messages?.isTrue ?? 'Es verdadero', // Mensaje para verdadero
+					or: objeto.gantt.filterable?.messages?.or ?? 'o', // Mensaje para "o"
+					search: objeto.gantt.filterable?.messages?.search ?? 'Buscar', // Mensaje para buscar
+					selectValue: objeto.gantt.filterable?.messages?.selectValue ?? '-Seleccionar Valor-', // Mensaje para seleccionar valor
+					selectedItemsFormat: objeto.gantt.filterable?.messages?.selectedItemsFormat ?? '{0} Items Seleccionados', // Formato de elementos seleccionados
+					operator: objeto.gantt.filterable?.messages?.operator ?? 'Operador', // Mensaje para operador
+					additionalOperator: objeto.gantt.filterable?.messages?.additionalOperator ?? 'Operador adicional', // Mensaje para operador adicional
+					value: objeto.gantt.filterable?.messages?.value ?? 'Valor', // Mensaje para valor
+					additionalValue: objeto.gantt.filterable?.messages?.additionalValue ?? 'Valor Adicional', // Mensaje para valor adicional
+					logic: objeto.gantt.filterable?.messages?.logic ?? 'Lógico', // Mensaje para lógica
+					checkAll: objeto.gantt.filterable?.messages?.checkAll ?? 'Seleccionar Todo' // Mensaje para seleccionar todo
+				},
+				mode: objeto.gantt.filterable?.mode ?? 'menu', // Modo de filtro
+				operators: {
+					string: {
+						eq: objeto.gantt.filterable?.operators?.string?.eq ?? 'Es igual a', // Operador "igual a" para cadenas
+						neq: objeto.gantt.filterable?.operators?.string?.neq ?? 'No es igual a', // Operador "no igual a" para cadenas
+						isnull: objeto.gantt.filterable?.operators?.string?.isnull ?? 'Es null', // Operador "es null" para cadenas
+						isnotnull: objeto.gantt.filterable?.operators?.string?.isnotnull ?? 'No es null', // Operador "no es null" para cadenas
+						isempty: objeto.gantt.filterable?.operators?.string?.isempty ?? 'Está vacío', // Operador "está vacío" para cadenas
+						isnotempty: objeto.gantt.filterable?.operators?.string?.isnotempty ?? 'No está vacío', // Operador "no está vacío" para cadenas
+						isnullorempty: objeto.gantt.filterable?.operators?.string?.isnullorempty ?? 'No tiene valor', // Operador "no tiene valor" para cadenas
+						isnotnullorempty: objeto.gantt.filterable?.operators?.string?.isnotnullorempty ?? 'Tiene valor', // Operador "tiene valor" para cadenas
+						startswith: objeto.gantt.filterable?.operators?.string?.startswith ?? 'Comienza con', // Operador "comienza con" para cadenas
+						doesnotstartwith: objeto.gantt.filterable?.operators?.string?.doesnotstartwith ?? 'No empieza con', // Operador "no empieza con" para cadenas
+						contains: objeto.gantt.filterable?.operators?.string?.contains ?? 'Contiene', // Operador "contiene" para cadenas
+						doesnotcontain: objeto.gantt.filterable?.operators?.string?.doesnotcontain ?? 'No contiene', // Operador "no contiene" para cadenas
+						endswith: objeto.gantt.filterable?.operators?.string?.endswith ?? 'Termina con', // Operador "termina con" para cadenas
+						doesnotendwith: objeto.gantt.filterable?.operators?.string?.doesnotendwith ?? 'No termina con' // Operador "no termina con" para cadenas
+					},
+					number: {
+						eq: objeto.gantt.filterable?.operators?.number?.eq ?? 'Es igual a', // Operador "igual a" para números
+						neq: objeto.gantt.filterable?.operators?.number?.neq ?? 'No es igual a', // Operador "no igual a" para números
+						isnull: objeto.gantt.filterable?.operators?.number?.isnull ?? 'Es null', // Operador "es null" para números
+						isnotnull: objeto.gantt.filterable?.operators?.number?.isnotnull ?? 'No es null', // Operador "no es null" para números
+						gte: objeto.gantt.filterable?.operators?.number?.gte ?? 'Es mayor o igual a', // Operador "mayor o igual a" para números
+						gt: objeto.gantt.filterable?.operators?.number?.gt ?? 'Es mayor que', // Operador "mayor que" para números
+						lte: objeto.gantt.filterable?.operators?.number?.lte ?? 'Es menor o igual a', // Operador "menor o igual a" para números
+						lt: objeto.gantt.filterable?.operators?.number?.lt ?? 'Es menor que' // Operador "menor que" para números
+					},
+					date: {
+						eq: objeto.gantt.filterable?.operators?.date?.eq ?? 'Es igual a', // Operador "igual a" para fechas
+						neq: objeto.gantt.filterable?.operators?.date?.neq ?? 'No es igual a', // Operador "no igual a" para fechas
+						isnull: objeto.gantt.filterable?.operators?.date?.isnull ?? 'Es null', // Operador "es null" para fechas
+						isnotnull: objeto.gantt.filterable?.operators?.date?.isnotnull ?? 'No es null', // Operador "no es null" para fechas
+						gte: objeto.gantt.filterable?.operators?.date?.gte ?? 'Es posterior o igual a', // Operador "posterior o igual a" para fechas
+						gt: objeto.gantt.filterable?.operators?.date?.gt ?? 'Es después', // Operador "después" para fechas
+						lte: objeto.gantt.filterable?.operators?.date?.lte ?? 'Es anterior o igual a', // Operador "anterior o igual a" para fechas
+						lt: objeto.gantt.filterable?.operators?.date?.lt ?? 'Es antes' // Operador "antes" para fechas
+					},
+					enums: {
+						eq: objeto.gantt.filterable?.operators?.enums?.eq ?? 'Es igual a', // Operador "igual a" para enumeraciones
+						neq: objeto.gantt.filterable?.operators?.enums?.neq ?? 'No es igual a', // Operador "no igual a" para enumeraciones
+						isnull: objeto.gantt.filterable?.operators?.enums?.isnull ?? 'Es null', // Operador "es null" para enumeraciones
+						isnotnull: objeto.gantt.filterable?.operators?.enums?.isnotnull ?? 'No es null' // Operador "no es null" para enumeraciones
+					}
+				}
+			},
+			reorderable: (objeto.gantt.reorderable) ? {
+				rows: (objeto.gantt.reorderable?.rows) ? {
+					clickMoveClick: objeto.gantt.reorderable?.rows?.clickMoveClick ?? true // Habilitar reordenamiento de filas
+				} : false
+			} : false,
+			navigatable: objeto.gantt.navigatable ?? false, // Habilitar navegación
+			workDayStart: objeto.gantt.workDayStart, // Hora de inicio del día laboral
+			workDayEnd: objeto.gantt.workDayEnd, // Hora de fin del día laboral
+			workWeekStart: objeto.gantt.workWeekStart ?? 1, // Día de inicio de la semana laboral (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
+			workWeekEnd: objeto.gantt.workWeekEnd ?? 5, // Día de fin de la semana laboral (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
+			hourSpan: objeto.gantt.hourSpan ?? 1, // Intervalo de horas en la escala de tiempo
+			snap: objeto.gantt.snap ?? true, // Habilitar ajuste de tareas a la escala de tiempo
+			height: objeto.gantt.height ?? 600, // Altura del Gantt
+			listWidth: objeto.gantt.listWidth ?? 200, // Ancho de la lista de tareas
+			range: objeto.gantt.range, // Rango de fechas para mostrar en el Gantt
+			resizable: objeto.gantt.resizable ?? false, // Habilitar redimensionamiento de tareas
+			selectable: objeto.gantt.selectable ?? true, // Habilitar selección de tareas
+			showPlannedTasks: objeto.gantt.showPlannedTasks ?? false, // Mostrar tareas planificadas
+			showWorkDays: objeto.gantt.showWorkDays ?? true, // Mostrar días laborales
+			showWorkHours: objeto.gantt.showWorkHours ?? true, // Mostrar horas laborales
+			taskTemplate: objeto.gantt.taskTemplate, // Plantilla personalizada para tareas
+			toolbar: objeto.gantt.toolbar, // Configuración de la barra de herramientas
+			tooltip: objeto.gantt.tooltip, // Configuración de las herramientas emergentes
+			views: objeto.gantt.views, // Configuración de las vistas del Gantt
+			resources: objeto.gantt.resources, // Configuración de recursos
+			rowHeight: objeto.gantt.rowHeight ?? 50, // Altura de las filas
+			dataBinding: objeto.gantt.dataBinding, // Evento que se dispara antes de que los datos se enlacen al Gantt
+			dataBound: objeto.gantt.dataBound, // Evento que se dispara después de que los datos se enlazan al Gantt
+			add: objeto.gantt.add, // Evento que se dispara al agregar una tarea
+			edit: objeto.gantt.edit, // Evento que se dispara al editar una tarea
+			remove: objeto.gantt.remove, // Evento que se dispara al eliminar una tarea
+			cancel: objeto.gantt.cancel, // Evento que se dispara al cancelar la edición de una tarea
+			save: objeto.gantt.save, // Evento que se dispara al guardar una tarea
+			change: objeto.gantt.change, // Evento que se dispara al cambiar la selección de tareas
+			columnHide: objeto.gantt.columnHide, // Evento que se dispara al ocultar una columna
+			columnReorder: objeto.gantt.columnReorder, // Evento que se dispara al reordenar una columna
+			columnResize: objeto.gantt.columnResize, // Evento que se dispara al cambiar el tamaño de una columna
+			columnShow: objeto.gantt.columnShow, // Evento que se dispara al mostrar una columna
+			navigate: objeto.gantt.navigate, // Evento que se dispara al navegar a una fecha específica
+			moveStart: objeto.gantt.moveStart, // Evento que se dispara al iniciar el movimiento de una tarea
+			move: objeto.gantt.move, // Evento que se dispara durante el movimiento de una tarea
+			moveEnd: objeto.gantt.moveEnd, // Evento que se dispara al finalizar el movimiento de una tarea
+			pdfExport: objeto.gantt.pdfExport, // Evento que se dispara al exportar el Gantt a PDF
+			resizeStart: objeto.gantt.resizeStart, // Evento que se dispara al iniciar el redimensionamiento de una tarea
+			resize: objeto.gantt.resize, // Evento que se dispara durante el redimensionamiento de una tarea
+			resizeEnd: objeto.gantt.resizeEnd, // Evento que se dispara al finalizar el redimensionamiento de una tarea
+			togglePlannedTasks: objeto.gantt.togglePlannedTasks, // Evento que se dispara al mostrar u ocultar tareas planificadas
+			});
 
 	}
 

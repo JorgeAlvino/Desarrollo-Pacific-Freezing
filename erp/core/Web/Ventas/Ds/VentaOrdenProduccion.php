@@ -18,6 +18,7 @@
 		public function Listado($datos){
 			
 			$listaCampos = [
+				'ven_ord_prod_id' => '_vop.ven_ord_prod_id',
 				'estado' => '_vop.ven_ord_prod__edo_id',
 				'ven_ord_prod_cliente' => 'COALESCE(NULLIF(_vop.ven_ord_prod_cliente, ""), NULLIF(_va.ven_arc_comprador_nombre, ""), _ve_c.ven_emp_nombre)',
 				'ven_ord_prod__edo_id' => '_vop.ven_ord_prod__edo_id',

@@ -3,10 +3,250 @@
 class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 {
 	private $tableName = TBL_PRP_ORDEN_PAGO;
+	private $tableId = 'pop_id';
+	private $tableEstado = 'pop_estado';
+
+	public function getTable() {
+		return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];
+	}
 
 	function __construct()
 	{
 		$this->table = $this->tableName;
+	}
+
+	public function Listado($datos){
+
+		$listaCampos = [
+			
+		];
+
+		$jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
+
+		$joins = [
+
+		];
+		
+		$sql = new Fw_Ds_Select();
+		
+		$sql->select()
+			->from(['_pop' => $this->tableName]);
+		
+		return $this->paramsNuevo('', $sql , json_decode($datos['params']) , $listaCampos);
+
+	}
+
+
+	public function getPagosPrepare($idsPagos = [], $params = '')
+	{
+		$listaCampos =	[
+			'id_pago'    		=> 'pd.pgd_id',
+			'semana'  			=> 'pi.pdi_id',
+			'nombre_proveedor'  => 'do.dcu_rte_nombre',
+			'codigo_proveedor'  => 'do.dcu_rte_numero',
+			'serie_documento'  	=> 'do.dcu_serie',
+			'numero_documento'  => 'do.dcu_numero',
+			'tipo_pago'  		=> 'tp.ptp_id',
+			'forma_pago' 		=> 'fp.pfp_id',
+			'tipo_moneda'		=> 'mo.tim_id',
+			'banco'				=> 'IF(ef.efi_id != "", efi_id, "0")',
+			'area'        		=> 'ea.ema_area',
+			'localidad'			=> 'lo.loc_id',
+			'importe'     		=> 'pd.pgd_monto_pago',
+			'f_registro'  		=> 'pd.pgd_fecha_registro',
+			'h_registro'		=> 'pd.pgd_hora_registro'
+		];
+
+		$listaOperadores =	[
+			'eq'				=> ['expr' => '%s = :%s', 				'val' => '%s'],
+			'neq'				=> ['expr' => '%s != :%s',				'val' => '%s'],
+			'isnull' 			=> ['expr' =>	'%s IS NULL', 			'val' => '%s'],
+			'isnotnull' 		=> ['expr' =>	'%s IS NOT NULL', 		'val' => '%s'],
+			'lt' 				=> ['expr' =>	'%s < :%s', 			'val' => '%s'],
+			'lte' 				=> ['expr' =>	'%s <= :%s', 			'val' => '%s'],
+			'gt' 				=> ['expr' =>	'%s > :%s', 			'val' => '%s'],
+			'gte' 				=> ['expr' =>	'%s >= :%s', 			'val' => '%s'],
+			'startswith' 		=> ['expr' =>	'%s LIKE :%s', 			'val' => '%s%%'],
+			'endswith' 			=> ['expr' =>	'%s LIKE :%s', 			'val' => '%%%s'],
+			'contains' 			=> ['expr' =>	'%s LIKE :%s', 			'val' => '%%%s%%'],
+			'doesnotcontain'	=> ['expr' =>	'%s NOT LIKE :%s', 		'val' => '%%%s%%'],
+			'isempty' 			=> ['expr' =>	'TRIM(%s) IS NULL', 	'val' => ''],
+			'isnotempty' 		=> ['expr' =>	'TRIM(%s) IS NOT NULL', 'val' => '']
+		];
+
+		$sql = new Fw_Ds_Select();
+
+		$sql->select()
+			->from(array('pd' => TBL_PRP_PROGRAMACION_DETALLE), array('pgd_id', 'pgd_monto_pago', 'pgd_fecha_registro', 'pgd_hora_registro', 'pgd_emp_id', 'pgd_estado'))
+			->joinLeft(array('fp' => TBL_PRP_FORMA_PAGO), 'pd.pgd_pfp_id = fp.pfp_id', array('pfp_id', 'pfp_nombre'))
+			->joinLeft(array('tp' => TBL_PRP_TIPO_PAGO), 'pd.pgd_ptp_id = tp.ptp_id', array('ptp_id', 'ptp_nombre'))
+			->joinLeft(array('mo' => TBL_FCT_TIPO_MONEDA), 'pd.pgd_tim_id = mo.tim_id', array('tim_id', 'tim_codigo', 'tim_simbolo', 'tim_descripcion'))
+			->joinLeft(array('ea' => TBL_EMPRESA_AREA), 'pd.pgd_ema_id = ea.ema_id', array('ema_id', 'ema_area'))
+			->joinLeft(array('lo' => TBL_LOCALIDAD), 'pd.pgd_loc_id = lo.loc_id', array('loc_id', 'loc_nombre'))
+			->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'pd.pgd_dcu_id = do.dcu_id')
+			->joinLeft(array('op' => TBL_DCN_DOCUMENTO_ORDEN_PAGO), 'op.op_id = pd.pgd_op_id', ['op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'])
+			->joinLeft(array('td' => TBL_DCN_TIPO_DOCUMENTO), 'do.dcu_tdo_id = td.tdo_id', array('tdo_id', 'tdo_nombre'))
+			->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'do.dcu_pdi_id = pi.pdi_id', array('pdi_id', 'pdi_numero'))
+			->joinLeft(array('dc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'dc.dre_dcu_id = do.dcu_id and dc.dre_dcc_id IS NULL', array('dre_id'))
+			->joinLeft(array('rc' => TBL_DCN_REMITENTE_CUENTA), 'dc.dre_drc_id = rc.drc_id', array('drc_id', 'drc_por_defecto'))
+			->joinLeft(array('ef' => TBL_ENTIDAD_FINANCIERA), 'rc.drc_efi_id = ef.efi_id', array('efi_id', 'efi_abreviacion' => 'IF(ef.efi_abreviacion != "", ef.efi_abreviacion, "N/A")'))
+			->joinLeft(array('tc' => TBL_TIPO_CUENTA), 'rc.drc_tcu_id = tc.tcu_id', array('tcu_id', 'tcu_abreviatura' => 'IF(tc.tcu_abreviatura != "", tc.tcu_abreviatura, "- - -")'))
+			// CUOTAS
+			->joinLeft(array('dcu' => TBL_DCN_DOCUMENTO_CUOTA), 'pd.pgd_dcc_id = dcu.dcc_id', array('dcc_id', 'dcc_numero'))
+			->joinLeft(array('cpi' => TBL_PERIODO_SEMANA_ISO), 'dcu.dcc_pdi_id = cpi.pdi_id', array('pdi_id', 'pdi_numero_cuota' => 'IF(cpi.pdi_numero != "", cpi.pdi_numero, "- - -")'))
+			->joinLeft(array('cdc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'cdc.dre_dcc_id = dcu.dcc_id', array('dre_id'))
+			->joinLeft(array('crc' => TBL_DCN_REMITENTE_CUENTA), 'cdc.dre_drc_id = crc.drc_id', array('drc_id'))
+			->joinLeft(array('cef' => TBL_ENTIDAD_FINANCIERA), 'crc.drc_efi_id = cef.efi_id', array('efi_id', 'efi_abreviacion_cuota' => 'IF(cef.efi_abreviacion != "", cef.efi_abreviacion, "- - -")'))
+			->joinLeft(array('ctc' => TBL_TIPO_CUENTA), 'crc.drc_tcu_id = ctc.tcu_id', array('tcu_id', 'tcu_abreviatura_cuota' => 'IF(ctc.tcu_abreviatura != "", ctc.tcu_abreviatura, "- - -")'))
+			->where('pd.pgd_estado in (:pendiente, :reprogramado)', array('pendiente' => 0, 'reprogramado' => 3), TRUE)
+			->where('pd.pgd_situacion = :en_proceso', ['en_proceso' => 2], TRUE)
+			->where('pd.pgd_eliminado = :eliminado', ['eliminado' => 0], TRUE);
+
+		if (is_array($idsPagos) && count($idsPagos) > 0) {
+			$sql->where('pd.pgd_id IN(' . implode(',', $idsPagos) . ')', [], FALSE);
+		} else {
+			$sql->where('pd.pgd_id IN(:idpago)', ['idpago' => 0], TRUE);
+		}
+
+		$order = 'pd.pgd_id DESC';
+
+		if ($params != '' && is_array($params)) // Para aplicación de filtros y órdenes segun envío del kendo
+		{
+			if (is_object($params[0]->filter)) {
+				if (count($params[0]->filter->filters) <= 2) {
+					$where = [];
+					$valWhere = [];
+
+					foreach ($params[0]->filter->filters as $key => $filter) {
+						if (count($filter->filters) == 2) {
+							$iWhere = [];
+							$iValWhere = [];
+
+							foreach ($filter->filters as $iKey => $iFilter) {
+								if ($iFilter->field == 'f_registro') // Excepción para campo del tipo fecha
+								{
+									if ($iFilter->value != '') {
+										$fechaFiltro = new DateTime($iFilter->value);
+										$iValFilter = $fechaFiltro->format('Y-m-d');
+									} else {
+										$iValFilter = $iFilter->value;
+									}
+								} else {
+									$iValFilter = $iFilter->value;
+								}
+
+								$iWhere[] = sprintf($listaOperadores[$iFilter->operator]['expr'], $listaCampos[$iFilter->field], $iFilter->field . $iKey);
+								$iValWhere[$iFilter->field . $iKey] = sprintf($listaOperadores[$iFilter->operator]['val'], $iValFilter);
+							}
+
+							$iExpWhere = implode(' ' . $filter->logic . ' ', $iWhere);
+
+							$sql->where($iExpWhere, $iValWhere, TRUE);
+						} else {
+							if ($filter->field == 'f_registro') // Excepción para campo del tipo fecha
+							{
+								if ($filter->value != '') {
+									$fechaFiltro = new DateTime($filter->value);
+									$valFilter = $fechaFiltro->format('Y-m-d');
+								} else {
+									$valFilter = $filter->value;
+								}
+							} else {
+								$valFilter = $filter->value;
+							}
+
+							$where[] = sprintf($listaOperadores[$filter->operator]['expr'], $listaCampos[$filter->field], $filter->field . $key);
+							$valWhere[$filter->field . $key] = sprintf($listaOperadores[$filter->operator]['val'], $valFilter);
+						}
+					}
+
+					$expWhere = implode(' ' . $params[0]->filter->logic . ' ', $where);
+
+					$sql->where($expWhere, $valWhere, TRUE);
+				} else {
+					$where = [];
+					$valWhere = [];
+
+					foreach ($params[0]->filter->filters as $key => $filter) {
+						if (count($filter->filters) == 2) {
+							$iWhere = [];
+							$iValWhere = [];
+
+							foreach ($filter->filters as $iKey => $iFilter) {
+								if ($iFilter->field == 'f_registro') // Excepción para campo del tipo fecha
+								{
+									if ($iFilter->value != '') {
+										$fechaFiltro = new DateTime($iFilter->value);
+										$iValFilter = $fechaFiltro->format('Y-m-d');
+									} else {
+										$iValFilter = $iFilter->value;
+									}
+								} else {
+									$iValFilter = $iFilter->value;
+								}
+
+								$iWhere[] = sprintf($listaOperadores[$iFilter->operator]['expr'], $listaCampos[$iFilter->field], $iFilter->field . $iKey);
+								$iValWhere[$iFilter->field . $iKey] = sprintf($listaOperadores[$iFilter->operator]['val'], $iValFilter);
+							}
+							$iExpWhere = implode(' ' . $filter->logic . ' ', $iWhere);
+
+							$sql->where($iExpWhere, $iValWhere, TRUE);
+						} else {
+							if ($filter->field == 'f_registro') // Excepción para campo del tipo fecha
+							{
+								if ($filter->value != '') {
+									$fechaFiltro = new DateTime($filter->value);
+									$valFilter = $fechaFiltro->format('Y-m-d');
+								} else {
+									$valFilter = $filter->value;
+								}
+							} else {
+								$valFilter = $filter->value;
+							}
+
+							$where[] = sprintf($listaOperadores[$filter->operator]['expr'], $listaCampos[$filter->field], $filter->field . $key);
+							$valWhere[$filter->field . $key] = sprintf($listaOperadores[$filter->operator]['val'], $valFilter);
+						}
+					}
+
+					$expWhere = implode(' ' . $params[0]->filter->logic . ' ', $where);
+
+					$sql->where($expWhere, $valWhere, TRUE);
+				}
+			}
+
+			if (is_array($params[0]->sort)) {
+				$orders = [];
+
+				foreach ($params[0]->sort as $sort) {
+					$orders[] = $listaCampos[$sort->field] . ' ' . $sort->dir;
+				}
+
+				if (count($orders) > 0) {
+					$sql->order(implode(', ', $orders));
+				} else {
+					$sql->order($order);
+				}
+			} else {
+				$sql->order($order);
+			}
+		} else {
+			$sql->order($order);
+		}
+
+		$sql->prepare();
+
+		$TotalRegistros = count($sql->fetchAll());
+
+		if ($params != '' && is_array($params)) {
+			if (is_object($params[0])) {
+				$sql->limit($params[0]->skip, $params[0]->pageSize);
+			}
+		}
+
+		$sql->prepare();
+
+		return ['rs' => $sql->fetchAll(), 'total' => $TotalRegistros];
 	}
 
 	public function getListadoOrdenesPagoPendientes($idUsuario)
@@ -340,8 +580,10 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 			$sql = new Fw_Ds_Select;
 
 			$sql->select()
-				->from(array('od' => TBL_PRP_ORDEN_PAGO_DETALLE), array('numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'SUM(pd.pgd_monto_pago)'))
+				->from(array('od' => TBL_PRP_ORDEN_PAGO_DETALLE), array('numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'SUM(op.op_importe)'))
+				//->from(array('od' => TBL_PRP_ORDEN_PAGO_DETALLE), array('numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'SUM(pd.pgd_monto_pago)'))
 				->joinLeft(array('pd' => TBL_PRP_PROGRAMACION_DETALLE), 'od.ppd_pgd_id = pd.pgd_id', array('pgd_id', 'pgd_monto_pago'))
+				->joinLeft(array('op' => TBL_DCN_DOCUMENTO_ORDEN_PAGO), 'op.op_id = pd.pgd_op_id', ['op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'])
 				->where('od.ppd_pop_id = :idordenpago', array('idordenpago' => $idOrdenPago), TRUE)
 				->where('od.ppd_eliminado = :eliminado', array('eliminado' => 0), TRUE)
 				->group('od.ppd_pop_id');
@@ -362,7 +604,8 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 			$sql = new Fw_Ds_Select();
 
 			$sql->select()
-				->from(array('op' => $this->tableName), array('pop_id', 'pop_emp_id', 'pop_efi_id', 'pop_codigo', 'pop_usu_id_creador', 'pop_fecha_registro', 'pop_hora_registro', 'pop_estado', 'pop_tip_id', 'pop_fecha_proceso', 'pop_hora_proceso', 'pop_validacion', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'SUM(pd.pgd_monto_pago)'))
+				->from(array('op' => $this->tableName), array('pop_id', 'pop_emp_id', 'pop_efi_id', 'pop_codigo', 'pop_usu_id_creador', 'pop_fecha_registro', 'pop_hora_registro', 'pop_estado', 'pop_tip_id', 'pop_fecha_proceso', 'pop_hora_proceso', 'pop_validacion', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'SUM(_op.op_importe)'))
+				//->from(array('op' => $this->tableName), array('pop_id', 'pop_emp_id', 'pop_efi_id', 'pop_codigo', 'pop_usu_id_creador', 'pop_fecha_registro', 'pop_hora_registro', 'pop_estado', 'pop_tip_id', 'pop_fecha_proceso', 'pop_hora_proceso', 'pop_validacion', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'SUM(pd.pgd_monto_pago)'))
 				->joinLeft(array('pe' => TBL_PERIODO), 'op.pop_prd_id = pe.prd_id', array('prd_id', 'prd_periodo'))
 				->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'op.pop_pdi_id = pi.pdi_id', array('pdi_id', 'pdi_numero'))
 				->joinLeft(array('em' => TBL_EMPRESA), 'op.pop_emp_id = em.emp_id', array('emp_id', 'emp_nombre', 'emp_abreviatura'))
@@ -375,6 +618,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 				->joinLeft(array('dc' => TBL_DCN_DESTINATARIO_CUENTA), 'op.pop_ddc_id = dc.ddc_id', array('ddc_id', 'ddc_numero_cuenta', 'ddc_tcu_id'))
 				->joinLeft(array('od' => TBL_PRP_ORDEN_PAGO_DETALLE), 'od.ppd_pop_id = op.pop_id', array('ppd_id', 'ppd_pgd_id'))
 				->joinLeft(array('pd' => TBL_PRP_PROGRAMACION_DETALLE), 'od.ppd_pgd_id = pd.pgd_id', array('pgd_id', 'pgd_monto_pago'))
+				->joinLeft(array('_op' => TBL_DCN_DOCUMENTO_ORDEN_PAGO), '_op.op_id = pd.pgd_op_id', ['op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'])
 				->where('op.pop_id = :idordenpago', ['idordenpago' => $idOrdenPago], TRUE)
 				->where('op.pop_eliminado = :eliminado', ['eliminado' => 0], TRUE)
 				->where('od.ppd_eliminado = :eliminado', ['eliminado' => 0], TRUE)
@@ -430,7 +674,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 		$sql = new Fw_Ds_Select();
 
 		$sql->select()
-			->from(array('op' => $this->tableName), array('pop_id', 'pop_codigo', 'pop_fecha_registro', 'pop_usu_id_creador', 'pop_hora_registro', 'pop_estado', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'CONCAT(mo.tim_simbolo, " ", SUM(pd.pgd_monto_pago))'))
+			->from(array('op' => $this->tableName), array('pop_id', 'pop_codigo', 'pop_fecha_registro', 'pop_usu_id_creador', 'pop_hora_registro', 'pop_estado', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'CONCAT(mo.tim_simbolo, " ", SUM(dop.op_importe))'))
 			->joinLeft(array('pe' => TBL_PERIODO), 'op.pop_prd_id = pe.prd_id', array('prd_id', 'prd_periodo'))
 			->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'op.pop_pdi_id = pi.pdi_id', array('pdi_id', 'pdi_numero'))
 			->joinLeft(array('em' => TBL_EMPRESA), 'op.pop_emp_id = em.emp_id', array('emp_id', 'emp_nombre', 'emp_abreviatura'))
@@ -441,6 +685,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 			->joinLeft(array('mo' => TBL_FCT_TIPO_MONEDA), 'op.pop_tim_id = mo.tim_id', array('tim_id', 'tim_simbolo', 'tim_descripcion'))
 			->joinLeft(array('od' => TBL_PRP_ORDEN_PAGO_DETALLE), 'od.ppd_pop_id = op.pop_id', array('ppd_id', 'ppd_pgd_id'))
 			->joinLeft(array('pd' => TBL_PRP_PROGRAMACION_DETALLE), 'od.ppd_pgd_id = pd.pgd_id', array('pgd_id', 'pgd_monto_pago'))
+			->joinLeft(array('dop' => TBL_DCN_DOCUMENTO_ORDEN_PAGO), 'dop.op_id = pd.pgd_op_id', ['op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'])
 			->where('op.pop_eliminado = :eliminado', ['eliminado' => 0], TRUE)
 			->where('od.ppd_eliminado = :eliminado', ['eliminado' => 0], TRUE)
 			->group('op.pop_id');
@@ -632,7 +877,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 		$sql = new Fw_Ds_Select();
 
 		$sql->select()
-			->from(array('op' => $this->tableName), array('pop_id', 'pop_codigo', 'pop_fecha_registro', 'pop_hora_registro', 'pop_estado', 'pop_usu_id_creador', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'CONCAT(mo.tim_simbolo, " ", SUM(pd.pgd_monto_pago))'))
+			->from(array('op' => $this->tableName), array('pop_id', 'pop_codigo', 'pop_fecha_registro', 'pop_hora_registro', 'pop_estado', 'pop_usu_id_creador', 'numero_pagos' => 'COUNT(pd.pgd_id)', 'importe_sumado' => 'CONCAT(mo.tim_simbolo, " ", SUM(dop.op_importe))'))
 			->joinLeft(array('pe' => TBL_PERIODO), 'op.pop_prd_id = pe.prd_id', array('prd_id', 'prd_periodo'))
 			->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'op.pop_pdi_id = pi.pdi_id', array('pdi_id', 'pdi_numero'))
 			->joinLeft(array('em' => TBL_EMPRESA), 'op.pop_emp_id = em.emp_id', array('emp_id', 'emp_nombre', 'emp_abreviatura'))
@@ -643,6 +888,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 			->joinLeft(array('mo' => TBL_FCT_TIPO_MONEDA), 'op.pop_tim_id = mo.tim_id', array('tim_id', 'tim_simbolo', 'tim_descripcion'))
 			->joinLeft(array('od' => TBL_PRP_ORDEN_PAGO_DETALLE), 'od.ppd_pop_id = op.pop_id', array('ppd_id', 'ppd_pgd_id'))
 			->joinLeft(array('pd' => TBL_PRP_PROGRAMACION_DETALLE), 'od.ppd_pgd_id = pd.pgd_id', array('pgd_id', 'pgd_monto_pago'))
+			->joinLeft(array('dop' => TBL_DCN_DOCUMENTO_ORDEN_PAGO), 'dop.op_id = pd.pgd_op_id', ['op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'])
 			->where('op.pop_eliminado = :eliminado', ['eliminado' => 0], TRUE)
 			->where('od.ppd_eliminado = :eliminado', ['eliminado' => 0], TRUE)
 			->group('op.pop_id');
@@ -813,216 +1059,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 		return ['rs' => $sql->fetchAll(), 'total' => $TotalRegistros];
 	}
 
-	public function getPagosPrepare($idsPagos = [], $params = '')
-	{
-		$listaCampos =	[
-			'id_pago'    		=> 'pd.pgd_id',
-			'semana'  			=> 'pi.pdi_id',
-			'nombre_proveedor'  => 'do.dcu_rte_nombre',
-			'codigo_proveedor'  => 'do.dcu_rte_numero',
-			'serie_documento'  	=> 'do.dcu_serie',
-			'numero_documento'  => 'do.dcu_numero',
-			'tipo_pago'  		=> 'tp.ptp_id',
-			'forma_pago' 		=> 'fp.pfp_id',
-			'tipo_moneda'		=> 'mo.tim_id',
-			'banco'				=> 'IF(ef.efi_id != "", efi_id, "0")',
-			'area'        		=> 'ea.ema_area',
-			'localidad'			=> 'lo.loc_id',
-			'importe'     		=> 'pd.pgd_monto_pago',
-			'f_registro'  		=> 'pd.pgd_fecha_registro',
-			'h_registro'		=> 'pd.pgd_hora_registro'
-		];
-
-		$listaOperadores =	[
-			'eq'				=> ['expr' => '%s = :%s', 				'val' => '%s'],
-			'neq'				=> ['expr' => '%s != :%s',				'val' => '%s'],
-			'isnull' 			=> ['expr' =>	'%s IS NULL', 			'val' => '%s'],
-			'isnotnull' 		=> ['expr' =>	'%s IS NOT NULL', 		'val' => '%s'],
-			'lt' 				=> ['expr' =>	'%s < :%s', 			'val' => '%s'],
-			'lte' 				=> ['expr' =>	'%s <= :%s', 			'val' => '%s'],
-			'gt' 				=> ['expr' =>	'%s > :%s', 			'val' => '%s'],
-			'gte' 				=> ['expr' =>	'%s >= :%s', 			'val' => '%s'],
-			'startswith' 		=> ['expr' =>	'%s LIKE :%s', 			'val' => '%s%%'],
-			'endswith' 			=> ['expr' =>	'%s LIKE :%s', 			'val' => '%%%s'],
-			'contains' 			=> ['expr' =>	'%s LIKE :%s', 			'val' => '%%%s%%'],
-			'doesnotcontain'	=> ['expr' =>	'%s NOT LIKE :%s', 		'val' => '%%%s%%'],
-			'isempty' 			=> ['expr' =>	'TRIM(%s) IS NULL', 	'val' => ''],
-			'isnotempty' 		=> ['expr' =>	'TRIM(%s) IS NOT NULL', 'val' => '']
-		];
-
-		$sql = new Fw_Ds_Select();
-
-		$sql->select()
-			->from(array('pd' => TBL_PRP_PROGRAMACION_DETALLE), array('pgd_id', 'pgd_monto_pago', 'pgd_fecha_registro', 'pgd_hora_registro', 'pgd_emp_id', 'pgd_estado'))
-			->joinLeft(array('fp' => TBL_PRP_FORMA_PAGO), 'pd.pgd_pfp_id = fp.pfp_id', array('pfp_id', 'pfp_nombre'))
-			->joinLeft(array('tp' => TBL_PRP_TIPO_PAGO), 'pd.pgd_ptp_id = tp.ptp_id', array('ptp_id', 'ptp_nombre'))
-			->joinLeft(array('mo' => TBL_FCT_TIPO_MONEDA), 'pd.pgd_tim_id = mo.tim_id', array('tim_id', 'tim_codigo', 'tim_simbolo', 'tim_descripcion'))
-			->joinLeft(array('ea' => TBL_EMPRESA_AREA), 'pd.pgd_ema_id = ea.ema_id', array('ema_id', 'ema_area'))
-			->joinLeft(array('lo' => TBL_LOCALIDAD), 'pd.pgd_loc_id = lo.loc_id', array('loc_id', 'loc_nombre'))
-			->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'pd.pgd_dcu_id = do.dcu_id')
-			->joinLeft(array('td' => TBL_DCN_TIPO_DOCUMENTO), 'do.dcu_tdo_id = td.tdo_id', array('tdo_id', 'tdo_nombre'))
-			->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'do.dcu_pdi_id = pi.pdi_id', array('pdi_id', 'pdi_numero'))
-			->joinLeft(array('dc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'dc.dre_dcu_id = do.dcu_id and dc.dre_dcc_id IS NULL', array('dre_id'))
-			->joinLeft(array('rc' => TBL_DCN_REMITENTE_CUENTA), 'dc.dre_drc_id = rc.drc_id', array('drc_id', 'drc_por_defecto'))
-			->joinLeft(array('ef' => TBL_ENTIDAD_FINANCIERA), 'rc.drc_efi_id = ef.efi_id', array('efi_id', 'efi_abreviacion' => 'IF(ef.efi_abreviacion != "", ef.efi_abreviacion, "N/A")'))
-			->joinLeft(array('tc' => TBL_TIPO_CUENTA), 'rc.drc_tcu_id = tc.tcu_id', array('tcu_id', 'tcu_abreviatura' => 'IF(tc.tcu_abreviatura != "", tc.tcu_abreviatura, "- - -")'))
-			// CUOTAS
-			->joinLeft(array('dcu' => TBL_DCN_DOCUMENTO_CUOTA), 'pd.pgd_dcc_id = dcu.dcc_id', array('dcc_id', 'dcc_numero'))
-			->joinLeft(array('cpi' => TBL_PERIODO_SEMANA_ISO), 'dcu.dcc_pdi_id = cpi.pdi_id', array('pdi_id', 'pdi_numero_cuota' => 'IF(cpi.pdi_numero != "", cpi.pdi_numero, "- - -")'))
-			->joinLeft(array('cdc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'cdc.dre_dcc_id = dcu.dcc_id', array('dre_id'))
-			->joinLeft(array('crc' => TBL_DCN_REMITENTE_CUENTA), 'cdc.dre_drc_id = crc.drc_id', array('drc_id'))
-			->joinLeft(array('cef' => TBL_ENTIDAD_FINANCIERA), 'crc.drc_efi_id = cef.efi_id', array('efi_id', 'efi_abreviacion_cuota' => 'IF(cef.efi_abreviacion != "", cef.efi_abreviacion, "- - -")'))
-			->joinLeft(array('ctc' => TBL_TIPO_CUENTA), 'crc.drc_tcu_id = ctc.tcu_id', array('tcu_id', 'tcu_abreviatura_cuota' => 'IF(ctc.tcu_abreviatura != "", ctc.tcu_abreviatura, "- - -")'))
-			->where('pd.pgd_estado in (:pendiente, :reprogramado)', array('pendiente' => 0, 'reprogramado' => 3), TRUE)
-			->where('pd.pgd_situacion = :en_proceso', ['en_proceso' => 2], TRUE)
-			->where('pd.pgd_eliminado = :eliminado', ['eliminado' => 0], TRUE);
-
-		if (is_array($idsPagos) && count($idsPagos) > 0) {
-			$sql->where('pd.pgd_id IN(' . implode(',', $idsPagos) . ')', [], FALSE);
-		} else {
-			$sql->where('pd.pgd_id IN(:idpago)', ['idpago' => 0], TRUE);
-		}
-
-		$order = 'pd.pgd_id DESC';
-
-		if ($params != '' && is_array($params)) // Para aplicación de filtros y órdenes segun envío del kendo
-		{
-			if (is_object($params[0]->filter)) {
-				if (count($params[0]->filter->filters) <= 2) {
-					$where = [];
-					$valWhere = [];
-
-					foreach ($params[0]->filter->filters as $key => $filter) {
-						if (count($filter->filters) == 2) {
-							$iWhere = [];
-							$iValWhere = [];
-
-							foreach ($filter->filters as $iKey => $iFilter) {
-								if ($iFilter->field == 'f_registro') // Excepción para campo del tipo fecha
-								{
-									if ($iFilter->value != '') {
-										$fechaFiltro = new DateTime($iFilter->value);
-										$iValFilter = $fechaFiltro->format('Y-m-d');
-									} else {
-										$iValFilter = $iFilter->value;
-									}
-								} else {
-									$iValFilter = $iFilter->value;
-								}
-
-								$iWhere[] = sprintf($listaOperadores[$iFilter->operator]['expr'], $listaCampos[$iFilter->field], $iFilter->field . $iKey);
-								$iValWhere[$iFilter->field . $iKey] = sprintf($listaOperadores[$iFilter->operator]['val'], $iValFilter);
-							}
-
-							$iExpWhere = implode(' ' . $filter->logic . ' ', $iWhere);
-
-							$sql->where($iExpWhere, $iValWhere, TRUE);
-						} else {
-							if ($filter->field == 'f_registro') // Excepción para campo del tipo fecha
-							{
-								if ($filter->value != '') {
-									$fechaFiltro = new DateTime($filter->value);
-									$valFilter = $fechaFiltro->format('Y-m-d');
-								} else {
-									$valFilter = $filter->value;
-								}
-							} else {
-								$valFilter = $filter->value;
-							}
-
-							$where[] = sprintf($listaOperadores[$filter->operator]['expr'], $listaCampos[$filter->field], $filter->field . $key);
-							$valWhere[$filter->field . $key] = sprintf($listaOperadores[$filter->operator]['val'], $valFilter);
-						}
-					}
-
-					$expWhere = implode(' ' . $params[0]->filter->logic . ' ', $where);
-
-					$sql->where($expWhere, $valWhere, TRUE);
-				} else {
-					$where = [];
-					$valWhere = [];
-
-					foreach ($params[0]->filter->filters as $key => $filter) {
-						if (count($filter->filters) == 2) {
-							$iWhere = [];
-							$iValWhere = [];
-
-							foreach ($filter->filters as $iKey => $iFilter) {
-								if ($iFilter->field == 'f_registro') // Excepción para campo del tipo fecha
-								{
-									if ($iFilter->value != '') {
-										$fechaFiltro = new DateTime($iFilter->value);
-										$iValFilter = $fechaFiltro->format('Y-m-d');
-									} else {
-										$iValFilter = $iFilter->value;
-									}
-								} else {
-									$iValFilter = $iFilter->value;
-								}
-
-								$iWhere[] = sprintf($listaOperadores[$iFilter->operator]['expr'], $listaCampos[$iFilter->field], $iFilter->field . $iKey);
-								$iValWhere[$iFilter->field . $iKey] = sprintf($listaOperadores[$iFilter->operator]['val'], $iValFilter);
-							}
-							$iExpWhere = implode(' ' . $filter->logic . ' ', $iWhere);
-
-							$sql->where($iExpWhere, $iValWhere, TRUE);
-						} else {
-							if ($filter->field == 'f_registro') // Excepción para campo del tipo fecha
-							{
-								if ($filter->value != '') {
-									$fechaFiltro = new DateTime($filter->value);
-									$valFilter = $fechaFiltro->format('Y-m-d');
-								} else {
-									$valFilter = $filter->value;
-								}
-							} else {
-								$valFilter = $filter->value;
-							}
-
-							$where[] = sprintf($listaOperadores[$filter->operator]['expr'], $listaCampos[$filter->field], $filter->field . $key);
-							$valWhere[$filter->field . $key] = sprintf($listaOperadores[$filter->operator]['val'], $valFilter);
-						}
-					}
-
-					$expWhere = implode(' ' . $params[0]->filter->logic . ' ', $where);
-
-					$sql->where($expWhere, $valWhere, TRUE);
-				}
-			}
-
-			if (is_array($params[0]->sort)) {
-				$orders = [];
-
-				foreach ($params[0]->sort as $sort) {
-					$orders[] = $listaCampos[$sort->field] . ' ' . $sort->dir;
-				}
-
-				if (count($orders) > 0) {
-					$sql->order(implode(', ', $orders));
-				} else {
-					$sql->order($order);
-				}
-			} else {
-				$sql->order($order);
-			}
-		} else {
-			$sql->order($order);
-		}
-
-		$sql->prepare();
-
-		$TotalRegistros = count($sql->fetchAll());
-
-		if ($params != '' && is_array($params)) {
-			if (is_object($params[0])) {
-				$sql->limit($params[0]->skip, $params[0]->pageSize);
-			}
-		}
-
-		$sql->prepare();
-
-		return ['rs' => $sql->fetchAll(), 'total' => $TotalRegistros];
-	}
+	
 
 	public function getPagosPendientes($params = '')
 	{
@@ -1071,6 +1108,8 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 			->joinLeft(array('ea' => TBL_EMPRESA_AREA), 'pd.pgd_ema_id = ea.ema_id', array('ema_id', 'ema_area'))
 			->joinLeft(array('lo' => TBL_LOCALIDAD), 'pd.pgd_loc_id = lo.loc_id', array('loc_id', 'loc_nombre'))
 			->joinLeft(array('do' => TBL_DCN_DOCUMENTO), 'pd.pgd_dcu_id = do.dcu_id')
+			->joinLeft(array('op' => TBL_DCN_DOCUMENTO_ORDEN_PAGO), 'op.op_id = pd.pgd_op_id', ['op_importe', 'op_fecha_venc', 'op_id', 'op_dcu_id', 'op_estado', 'op_usu_id_creador', 'op_pdi_id', 'op_tipo_regimen', 'op_importe_retenido'])
+			->joinLeft(array('do_pi' => TBL_PERIODO_SEMANA_ISO), 'do.dcu_pdi_id = do_pi.pdi_id', array('_do_pdi_id' => 'do_pi.pdi_id', '_do_pdi_numero' => 'do_pi.pdi_numero'))
 			->joinLeft(array('td' => TBL_DCN_TIPO_DOCUMENTO), 'do.dcu_tdo_id = td.tdo_id', array('tdo_id', 'tdo_nombre'))
 			->joinLeft(array('pi' => TBL_PERIODO_SEMANA_ISO), 'do.dcu_pdi_id = pi.pdi_id', array('pdi_id', 'pdi_numero'))
 			->joinLeft(array('dc' => TBL_DCN_DOCUMENTO_DCN_REMITENTE_CUENTA), 'dc.dre_dcu_id = do.dcu_id and dc.dre_dcc_id IS NULL', array('dre_id'))
@@ -1087,6 +1126,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 			->where('pd.pgd_estado in (:pendiente, :reprogramado)', array('pendiente' => 0, 'reprogramado' => 3), TRUE)
 			->where('pd.pgd_situacion = :fuera_orden_pago', array('fuera_orden_pago' => 1), TRUE)
 			->where('pd.pgd_eliminado = :eliminado', array('eliminado' => 0), TRUE);
+			//->where('do.dcu_id in (79732)', array('eliminado' => 0), TRUE);
 
 		$idEmpresa = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
 		$idLocalidad = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];

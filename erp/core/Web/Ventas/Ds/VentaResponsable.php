@@ -18,6 +18,7 @@
 		public function Listado($datos){
 			
 			$listaCampos = [
+				'ven_resp_id' => '_vr.ven_resp_id',
 				'ven_resp__edo_id' => '_vr.ven_resp__edo_id',
 				//'prs_nombre_completo' => 'CONCAT_WS(" ", _p.prs_nombres, _p.prs_apellido_paterno, _p.prs_apellido_materno)',
 				'ven_resp_descripcion' => '_vr.ven_resp_descripcion',

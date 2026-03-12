@@ -35,7 +35,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                     ->setKeywords($xlsCategory)
                     ->setCategory($xlsCategory);
                     
-        $objPHPExcel->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
+        // $objPHPExcel->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
 
         $sheet = $objPHPExcel->getActiveSheet();
         $sheet->setTitle('PROG'); 
@@ -52,18 +52,22 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
         $sheet->setCellValue('A6', 'DEL:');
         $sheet->getStyle('A6')->getFont()->setBold(true);
-        $sheet->mergeCells('B6:C6');
+        $sheet->mergeCells('B6:D6');
 
         $fechaSemanaInicio = new DateTime($rsVentaProgramacion['ven_prog_semana_inicio']);
         $fechaSemanaFinal = new DateTime($rsVentaProgramacion['ven_prog_semana_final']);
         
-        $sheet->setCellValue('B6', $fechaSemanaInicio->format('d').' AL '. $fechaSemanaFinal->format('d').' DE '. mb_strtoupper($meses[$fechaSemanaFinal->format('F')]). ' DEL '. $fechaSemanaFinal->format('Y'));
         $sheet->setCellValue('A7', 'MES:');
         $sheet->getStyle('A7')->getFont()->setBold(true);
-        $sheet->mergeCells('B7:C7');
+        $sheet->mergeCells('B7:D7');
+        if ($fechaSemanaInicio->format('F') !== $fechaSemanaFinal->format('F')) {
+            $sheet->setCellValue('B6', $fechaSemanaInicio->format('d').' DE '. mb_strtoupper($meses[$fechaSemanaInicio->format('F')]). ' AL '. $fechaSemanaFinal->format('d').' DE '. mb_strtoupper($meses[$fechaSemanaFinal->format('F')]). ' DEL '. $fechaSemanaFinal->format('Y'));
+        } else {
+            $sheet->setCellValue('B6', $fechaSemanaInicio->format('d').' AL '. $fechaSemanaFinal->format('d').' DE '. mb_strtoupper($meses[$fechaSemanaFinal->format('F')]). ' DEL '. $fechaSemanaFinal->format('Y'));
+        }
         $sheet->setCellValue('B7', mb_strtoupper($meses[$fechaSemanaFinal->format('F')]). ' '. $fechaSemanaFinal->format('Y'));
 
-        $cabecera = ['OP', 'CLIENTE / CONSIGNAT', 'DESTINO', 'FCL', 'PRODUCTO', 'CODIGO CONTABLE', 'PESO NETO (KG)', ' BULTOS ', 'PESO BRUTO (TM)', 'LOCALIDAD EMBARQUE' , 'NAVE', 'BOOKING', 'ST', 'PLAZO DE CANCE / ROLEA', 'CARGAR DESDE', 'CARGAR HASTA', 'ETA PAITA', 'ETA DESTINO', 'T.T', 'AGENTE', 'RETIRO DE CNTR', 'INGRESO DE CNTR LLENO', 'PAQUETE', 'OBSERVACIONES VENTAS', 'OBSERVACIONES EXPORTACIONES', 'OBSERVACIONES CALIDAD']; // Se agrega espacios en algunas columnas para que se adecue bien en el excel
+        $cabecera = ['OP', 'CLIENTE / CONSIGNAT', 'DESTINO', 'FCL', 'PRODUCTO', 'CODIGO CONTABLE', 'PESO NETO (KG)', 'BULTOS', 'PESO BRUTO (TM)', 'LOCALIDAD EMBARQUE' , 'NAVE', 'BOOKING', 'ST', 'PLAZO DE CANCE / ROLEA', 'CARGAR DESDE', 'CARGAR HASTA', 'ETA PAITA', 'ETA DESTINO', 'T.T', 'AGENTE', 'RETIRO DE CNTR', 'INGRESO DE CNTR LLENO', 'PAQUETE', 'OBSERVACIONES VENTAS', 'OBSERVACIONES EXPORTACIONES', 'OBSERVACIONES CALIDAD']; // Se agrega espacios en algunas columnas para que se adecue bien en el excel
 
         $sheet->fromArray( $cabecera, NULL, 'A9' );
             
@@ -71,16 +75,45 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
             switch($key){
                 case 0:
+                case 2:
                     $sheet->getColumnDimensionByColumn($key)->setWidth(15);
                     break;
                 case 1: 
-                    $sheet->getColumnDimensionByColumn($key)->setWidth(50);
-                    break;
-                case 4:
-                    $sheet->getColumnDimensionByColumn($key)->setWidth(30);
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(26.7);
                     break;
                 case 3:
-                    $sheet->getColumnDimensionByColumn($key)->setWidth(10);
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(4.5);
+                    break;
+                case 6:
+                case 9:
+                case 20:
+                case 21:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(12.5);
+                    break;
+                case 7:
+                case 19:
+                case 22:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(8.5);
+                    break;
+                case 8:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(10.5);
+                    break;
+                case 10:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(15.2);
+                    break;
+                case 11:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(14.5);
+                    break;
+                case 12:
+                case 18:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(6.5);
+                    break;
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                    $sheet->getColumnDimensionByColumn($key)->setWidth(13.5);
                     break;
                 case 23:
                 case 24:
@@ -96,7 +129,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
         $sheet->getStyle('A9:Z9')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
         $sheet->getStyle('A9:Z9')->getFill()->getStartColor()->setRGB('FFF2CC');
         $sheet->getStyle('A9:Z9')->getFont()->setBold(true);
-        $sheet->getStyle('A9:Z9')->getFont()->setSize(9);
+        $sheet->getStyle('A9:Z9')->getFont()->setSize(10);
         $sheet->getStyle('A9:Z9')->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
         $sheet->getStyle('A9:Z9')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
         $sheet->getStyle('A9:Z9')->getAlignment()->setWrapText(true);
@@ -122,13 +155,15 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                 'exportaciones_agente' => true,
                 'exportaciones_cntr_r' => true,
                 'exportaciones_cntr_i' => true,
-                'exportaciones_paquete' => true
+                'exportaciones_paquete' => true,
+                'programacion_orden_produccion_destino' => true
             ]
         ]);
 
+        $row = 10;
+
         if($rsVentaProgramacionOrdenProduccion['total'] > 0){
 
-            $row = 10;
             $totalContenedor = 0;
 
             foreach($rsVentaProgramacionOrdenProduccion['rs'] as $ordenProduccion){
@@ -164,7 +199,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                 //---------------------------------------------------------------------------------------
 
-                $sheet->setCellValue('C'.$row, ( empty($ordenProduccion['ven_prt_id_od']) ? $ordenProduccion['ven_prt_nombre_d'] : $ordenProduccion['ven_prt_nombre_od'] ));
+                $sheet->setCellValue('C'.$row, (empty($ordenProduccion['ven_prog_ord_prod_destino__ven_prt_id']) ? (empty($ordenProduccion['ven_prt_id_od']) ? $ordenProduccion['ven_prt_nombre_d'] : $ordenProduccion['ven_prt_nombre_od'] ) : $ordenProduccion['ven_prt_nombre_pod'] ) ); 
                 $sheet->getStyle('C'.$row)->getFont()->setBold(true);
 
                 $sheet->setCellValue('D'.$row, $ordenProduccion['ven_prog_ord_prod_contenedor']);
@@ -187,7 +222,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                 $sheet->setCellValue('J'.$row, $ordenProduccion['loc_nombre']);
 
-                $sheet->setCellValue('K'.$row, (($ordenProduccion['exp_nav_empresa']) ? $ordenProduccion['exp_nav_empresa'] : '').(($ordenProduccion['exp_nav_barco']) ? ' / '.$ordenProduccion['exp_nav_barco'] : '').(($ordenProduccion['exp_nav_numero']) ? ' '.$ordenProduccion['exp_nav_numero'] : ''));
+                $sheet->setCellValue('K'.$row, (($ordenProduccion['exp_nav_empresa']) ? $ordenProduccion['exp_nav_empresa'] : '').(($ordenProduccion['exp_nav_barco']) ? ' / '.$ordenProduccion['exp_nav_barco'] : '').(($ordenProduccion['ven_prog_ord_prod_numero_viaje']) ? ' '.$ordenProduccion['ven_prog_ord_prod_numero_viaje'] : ''));
 
                 $sheet->setCellValue('L'.$row, $ordenProduccion['ven_prog_ord_prod_booking']);
                 $sheet->getStyle('L'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
@@ -197,7 +232,15 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                 $sheet->getStyle('M'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $sheet->getStyle('M'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
-                $sheet->setCellValue('N'.$row, ($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion']))->format('d-m-Y') : '');
+                $vencimiento = ($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion']))->format('d-m-Y') : '';
+
+                if(!empty($ordenProduccion['ven_prog_ord_prod_plazo_cancelacion_vencido'])){
+                    $vencimiento .= "\r\n vencido";
+                    $sheet->getStyle('N'.$row)->getFont()->setBold(true);
+                    $sheet->getStyle('N'.$row)->getFont()->getColor()->setRGB('FF0000');
+                }
+
+                $sheet->setCellValue('N'.$row, $vencimiento);
 
                 $sheet->setCellValue('O'.$row, ($ordenProduccion['ven_prog_ord_prod_cargar_desde']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_cargar_desde']))->format('d-m-Y') : '');
                 $sheet->getStyle('O'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
@@ -209,6 +252,8 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
 
                 $sheet->setCellValue('R'.$row, ($ordenProduccion['ven_prog_ord_prod_eta_destino']) ? (new DateTime($ordenProduccion['ven_prog_ord_prod_eta_destino']))->format('d-m-Y') : '');
 
+                $dias = '';
+                
                 if($ordenProduccion['ven_prog_ord_prod_eta_paita'] && $ordenProduccion['ven_prog_ord_prod_eta_destino']){
 
                     $etaPaita = new DateTime($ordenProduccion['ven_prog_ord_prod_eta_paita']);
@@ -240,11 +285,11 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                     'joins' => 
                         [
                             'orden_produccion_producto' => true,
+                            'archivo_producto' => true,
                             'producto' => true,
                             'articulo' => true
                         ]
                     ]);
-
 
                 $rowInicial = $row;
 
@@ -291,7 +336,9 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                         $sheet->getStyle('F'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('F'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
 
-                        $sheet->setCellValue('G'.$row, $this->formatearNumero($ordenProduccionProducto['ven_prog_ord_prod_prodc_cantidad']));
+                        $unidadCantidad = $ordenProduccionProducto['ven_ord_prod_prodc_unidad_cantidad'] ?? $ordenProduccionProducto['ven_arc_prod_unidad_cantidad'] ?? 'KG';
+
+                        $sheet->setCellValue('G'.$row, $this->formatearNumero($ordenProduccionProducto['ven_prog_ord_prod_prodc_cantidad']) . (($unidadCantidad !== 'KG') ? "\r\n" . $unidadCantidad : ''));
                         $sheet->getStyle('G'.$row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                         $sheet->getStyle('G'.$row)->getFill()->getStartColor()->setRGB('E8E8E8');
                         $sheet->getStyle('G'.$row)->getFont()->setBold(true);
@@ -338,7 +385,7 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
                     
                     $observacionVenta = trim($observacionVenta); // Elimina espacios en blanco al inicio y al final
 
-                    $observacionVenta = iconv('UTF-8', 'ASCII//TRANSLIT', $observacionVenta); // Convierte a ASCII para evitar problemas con caracteres especiales
+                    // $observacionVenta = iconv('UTF-8', 'ASCII//TRANSLIT', $observacionVenta); // Convierte a ASCII para evitar problemas con caracteres especiales
 
                     $limiteWidth = 25; // Define el límite de caracteres por línea
                     $maxHeight = 15; // Altura base de la fila
@@ -482,6 +529,15 @@ class Ventas_Fe_Wgt_ExcelGeneracionProgramacion
             $sheet->getStyle('D'.$row)->getFont()->setBold(true);
 
         }
+
+
+        $objPHPExcel->getActiveSheet()
+            ->getStyle('A1:Z'.$row)
+            ->applyFromArray(['font' => [
+                // 'name' => 'Calibri',
+                'name' => 'Aptos Narrow, Arial',
+                'size' => 10,
+            ]]);
 
         $sheet->setSelectedCell('A3');
 

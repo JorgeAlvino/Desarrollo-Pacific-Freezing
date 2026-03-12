@@ -10,14 +10,16 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
 			exit();
 		}
 
-        $tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
-
-        $rsVentaExportacionesProgramacionOrdenProduccionMain = $tblVentaProgramacionOrdenProduccion->Listado([
+        $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+		
+        $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->Listado([
             'params' => $this->crearParamsKendo([
-                [ 'field' => 'ven_prog_ord_prod__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
-                [ 'field' => 'ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $id]
+                [ 'field' => 'exp_prog_ord_prod_m__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                [ 'field' => 'exp_prog_ord_prod_m_id', 'operator' => 'eq', 'value' => $id]
             ]),
             'joins' => [
+                'persona' => true,
+                'programacion_orden_produccion' => true,
                 'orden_produccion' => true,
                 'archivo' => true,
                 'incotermino' => true,
@@ -27,42 +29,11 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
                 'archivo_empresa_comprador' => true,
                 'exportaciones_agente' => true,
                 'exportaciones_nave' => true,
-                'exportaciones_paquete' => true,
-                'exportaciones_main' => true
+                'exportaciones_paquete' => true
             ]
-        ])['rs'][0];
+        ])['rs'][0];      
 
-        if($rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']){
-
-            $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
-		
-            $rsVentaExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->Listado([
-                'params' => $this->crearParamsKendo([
-                    [ 'field' => 'exp_prog_ord_prod_m__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
-                    [ 'field' => 'exp_prog_ord_prod_m_id', 'operator' => 'eq', 'value' => $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']]
-                ]),
-                'joins' => [
-                    'persona' => true,
-                    'programacion_orden_produccion' => true,
-                    'orden_produccion' => true,
-                    'archivo' => true,
-                    'incotermino' => true,
-                    'archivo_detalle' => true,
-                    'archivo_puerto_origen' => true,
-                    'archivo_puerto_descarga' => true,
-                    'archivo_empresa_comprador' => true,
-                    'exportaciones_agente' => true,
-                    'exportaciones_nave' => true,
-                    'exportaciones_paquete' => true
-                    ]
-                ])['rs'][0];
-
-
-        }
-
-        
-
-		if(!$rsVentaExportacionesProgramacionOrdenProduccionMain){
+		if(!$rsExportacionesProgramacionOrdenProduccionMain){
 			exit();
 		}
 
@@ -111,7 +82,7 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
             
         }
 
-        $descripcion = $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_shipper'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_ord_prod_productor'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_vendedor_nombre'] ?: '';
+        $descripcion = $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_shipper'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_ord_prod_productor'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_vendedor_nombre'] ?: '';
 
         $descripcion = iconv('UTF-8', 'ASCII//TRANSLIT', $descripcion); // Convierte a ASCII para evitar problemas con caracteres especiales
 
@@ -131,7 +102,7 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
         $sheet->setCellValue('C5', $descripcion);
 
 
-        $descripcion = $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_customer'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_ord_prod_cliente'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_comprador_nombre'] ?: '';
+        $descripcion = $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_customer'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_ord_prod_cliente'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_comprador_nombre'] ?: '';
 
         $descripcion = iconv('UTF-8', 'ASCII//TRANSLIT', $descripcion); // Convierte a ASCII para evitar problemas con caracteres especiales
 
@@ -150,9 +121,9 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
 
         $sheet->setCellValue('C6', $descripcion);
 
-        $sheet->setCellValue('C7', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_numero_contrato'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_numero'].'-'.$rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_contenedor']);
+        $sheet->setCellValue('C7', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_numero_contrato'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_numero'].'-'.$rsExportacionesProgramacionOrdenProduccionMain['ven_arc_contenedor']);
 
-        $descripcion = $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_orden_embarque'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_numero'].'-'.$rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_contenedor'].' / '. ($rsVentaExportacionesProgramacionOrdenProduccionMain['ven_ord_prod_cliente'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_comprador_nombre'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_emp_nombre_c'] ?: '---------');
+        $descripcion = $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_orden_embarque'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_numero'].'-'.$rsExportacionesProgramacionOrdenProduccionMain['ven_arc_contenedor'].' / '. ($rsExportacionesProgramacionOrdenProduccionMain['ven_ord_prod_cliente'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_comprador_nombre'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_emp_nombre_c'] ?: '---------');
 
         $descripcion = iconv('UTF-8', 'ASCII//TRANSLIT', $descripcion); // Convierte a ASCII para evitar problemas con caracteres especiales
 
@@ -171,21 +142,22 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
 
         $sheet->setCellValue('C8', $descripcion);
         
-        $sheet->setCellValue('C9', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_shipping_line'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_nav_empresa']);
-        $sheet->setCellValue('C10', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_booking'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_booking']);
-        $sheet->setCellValue('C11', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_vessel'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_nav_barco']);
-        $sheet->setCellValue('C12', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_voyage'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_numero_viaje']);
+        $sheet->setCellValue('C9', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_shipping_line'] ?: $rsExportacionesProgramacionOrdenProduccionMain['exp_nav_empresa']);
+        // $sheet->setCellValue('C10', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_booking'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_booking']);
+        $sheet->setCellValueExplicit('C10', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_booking'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_booking'], PHPExcel_Cell_DataType::TYPE_STRING);
+        $sheet->setCellValue('C11', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_vessel'] ?: $rsExportacionesProgramacionOrdenProduccionMain['exp_nav_barco']);
+        $sheet->setCellValue('C12', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_voyage'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_numero_viaje']);
 
-        $sheet->setCellValue('C13', (new DateTime($rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_date_shipment'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_fecha_envio']))->format('M d, Y'));
+        $sheet->setCellValue('C13', (new DateTime($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_date_shipment'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_fecha_envio']))->format('M d, Y'));
 
-        $sheet->setCellValue('C14', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_port_discharge'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prt_nombre_d'].', '.$rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prt_pais_d']);
-        $sheet->setCellValue('C15', (new DateTime($rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_eta_destino'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_eta_destino']))->format('M d, Y'));
-        $sheet->setCellValueExplicit('C16', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_AWB_OBL'] ?: '------' ,PHPExcel_Cell_DataType::TYPE_STRING);
-        $sheet->setCellValue('C17', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_numero_invoice'] ?: '----');
-        $sheet->setCellValue('C18', (new DateTime($rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_date_invoice'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_arc_fecha_archivo']))->format('M d, Y'));
-        $sheet->setCellValue('C19', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_price_terms'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_inc_descripcion']);
-        $sheet->setCellValue('C20', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_payment_terms'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_det_descripcion']);
-        $sheet->setCellValueExplicit('C21', $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_type_packaging'] ?: $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_pqt_descripcion'],PHPExcel_Cell_DataType::TYPE_STRING);
+        $sheet->setCellValue('C14', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_port_discharge'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_prt_nombre_d'].', '.$rsExportacionesProgramacionOrdenProduccionMain['ven_prt_pais_d']);
+        $sheet->setCellValue('C15', (new DateTime($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_eta_destino'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_eta_destino']))->format('M d, Y'));
+        $sheet->setCellValueExplicit('C16', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_AWB_OBL'] ?: '------' ,PHPExcel_Cell_DataType::TYPE_STRING);
+        $sheet->setCellValue('C17', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_numero_invoice'] ?: '----');
+        $sheet->setCellValue('C18', (new DateTime($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_date_invoice'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_arc_fecha_archivo']))->format('M d, Y'));
+        $sheet->setCellValue('C19', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_price_terms'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_inc_descripcion']);
+        $sheet->setCellValue('C20', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_payment_terms'] ?: $rsExportacionesProgramacionOrdenProduccionMain['ven_det_descripcion']);
+        $sheet->setCellValueExplicit('C21', $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_type_packaging'] ?: $rsExportacionesProgramacionOrdenProduccionMain['exp_pqt_descripcion'],PHPExcel_Cell_DataType::TYPE_STRING);
         $sheet->setCellValue('C22', 'DELIA ALBURQUEQUE');
 
         $sheet->getStyle('A5:C22')->getAlignment()->setWrapText(true);
@@ -220,149 +192,120 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
             
         }
 
-        $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+        $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
 
-        $rsVentaProgramacionOrdenProduccionProducto = $tblVentaProgramacionOrdenProduccionProducto->Listado([ 
+        $rsExportacionesProgramacionOrdenProduccionMainProducto = $tblExportacionesProgramacionOrdenProduccionMainProducto->Listado([
             'params' => $this->crearParamsKendo([
-                [ 'field' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id']],
-                [ 'field' => 'ven_prog_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                [ 'field' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id']],
+                [ 'field' => 'ven_prog_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                [ 'field' => 'exp_prog_ord_prod_m_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
             ]),
             'joins' => [
+                'programacion_orden_produccion_producto' => true,
                 'orden_produccion_producto' => true,
                 'archivo_producto' => true,
                 'producto' => true,
-                'articulo' => true
+                'articulo' => true,
+                'programacion_orden_produccion_guia_producto' => true,
+                'programacion_orden_produccion_guia' => true
             ]
         ]);
 
-        $tblProduccionProgramacionOrdenProduccionGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
-
-        $rsProduccionProgramacionOrdenProduccionGuiaProducto = $tblProduccionProgramacionOrdenProduccionGuiaProducto->Listado([
-            'params' => $this->crearParamsKendo([
-                [ 'field' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id']],
-                [ 'field' => 'prod_prog_ord_prod_gui_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
-                [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
-            ]),
-            'joins' => [
-                'programacion_orden_produccion_producto_guia' => true
-            ]
-        ])['rs'];
-
-        if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
+        if($rsExportacionesProgramacionOrdenProduccionMainProducto['total'] > 0){
 
             $row = 26;
 
-            foreach($rsVentaProgramacionOrdenProduccionProducto['rs'] as $key => $producto){
+            foreach($rsExportacionesProgramacionOrdenProduccionMainProducto['rs'] as $key => $producto){
 
-                $guia_productos = array_keys(array_column($rsProduccionProgramacionOrdenProduccionGuiaProducto, 'prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'), $producto['ven_prog_ord_prod_prodc_id']);
+                $sheet->getRowDimension($row)->setRowHeight(30);
 
-                $guia_productos = $guia_productos ?: ['-'];
+                $sheet->setCellValue('A'.$row, $key + 1);
 
-                foreach ($guia_productos as $key => $item) {
+                $name = $producto['exp_prog_ord_prod_m_prodc_product_name'] ?: $producto['ven_ord_prod_prodc_titulo'] ?: $producto['ven_prod_titulo_op'] ?: str_repeat('-', 10);
 
-                    $guia_producto = $rsProduccionProgramacionOrdenProduccionGuiaProducto[$item];
+                $name = iconv('UTF-8', 'ASCII//TRANSLIT', $name); // Convierte a ASCII para evitar problemas con caracteres especiales
 
-                    $sheet->getRowDimension($row)->setRowHeight(30);
+                $caracteres = mb_strlen($name, 'UTF-8');
 
-                    $sheet->setCellValue('A'.$row, $key + 1);
+                if($caracteres > 30){
 
-                    $name = $producto['ven_ord_prod_prodc_titulo'] ?: $producto['ven_prod_titulo_op'] ?: str_repeat('-', 10);
+                    $rowHeight = 15 + (12 * ceil($caracteres / 30));
+                    $actualHeight = $sheet->getRowDimension($row)->getRowHeight();
 
-                    $name = iconv('UTF-8', 'ASCII//TRANSLIT', $name); // Convierte a ASCII para evitar problemas con caracteres especiales
-
-                    $caracteres = mb_strlen($name, 'UTF-8');
-
-                    if($caracteres > 30){
-
-                        $rowHeight = 15 + (12 * ceil($caracteres / 30));
-                        $actualHeight = $sheet->getRowDimension($row)->getRowHeight();
-
-                        if($actualHeight < $rowHeight){
-                            $sheet->getRowDimension($row)->setRowHeight($rowHeight);
-                        }
-
+                    if($actualHeight < $rowHeight){
+                        $sheet->getRowDimension($row)->setRowHeight($rowHeight);
                     }
-
-                    $sheet->setCellValue('B'.$row, $name); // descripcion producto
-
-                    if(!empty($producto['ven_ord_prod_prodc_descripcion'])){
-
-                        $saltos = 0;
-                        $descripcion = $producto['ven_ord_prod_prodc_descripcion'] ?: $producto['ven_prod_descripcion_op'] ?: $guia_producto['prod_prog_ord_prod_gui_prodc_descripcion'] ?: str_repeat('-', 10);
-
-                        $descripcion = html_entity_decode($descripcion, ENT_QUOTES | ENT_HTML5, 'UTF-8'); // Decodifica entidades HTML
-
-                        $descripcion = preg_replace_callback(
-                            '/<br\s*\/?>/i', 
-                            function($matches) use (&$saltos) {
-                                $saltos++;
-                                return "\r\n";
-                            }, 
-                            $descripcion
-                        );
-
-                        $descripcion = preg_replace_callback(
-                            '/<\/p>/i', 
-                            function($matches) use (&$saltos) {
-                                $saltos += 2;
-                                return "\r\n\r\n";
-                            }, 
-                            $descripcion
-                        );
-
-                        $descripcion = strip_tags($descripcion); // Remueve todas las etiquetas HTML
-                        
-                        $descripcion = trim($descripcion); // Elimina espacios en blanco al inicio y al final
-
-                        $descripcion = iconv('UTF-8', 'ASCII//TRANSLIT', $descripcion); // Convierte a ASCII para evitar problemas con caracteres especiales
-
-                        $limiteWidth = 30; // Define el límite de caracteres por línea
-                        $maxHeight = 0; // Altura base de la fila
-                        
-                        $cantidadCaracteres = mb_strlen($descripcion, 'UTF-8'); // Cuenta la cantidad de caracteres en UTF-8
-
-                        if($cantidadCaracteres > $limiteWidth){
-
-                            $maxHeight += (10 * ceil($cantidadCaracteres / $limiteWidth)) + ($saltos * 10);  // 10 es el alto extra por cada linea adicional
-
-                        }
-
-                        if($rowHeight < $maxHeight){
-
-                            $sheet->getRowDimension($row)->setRowHeight($maxHeight);
-
-                        }
-
-                    }
-
-                    $sheet->setCellValue('C'.$row, $descripcion);
-
-                    //$sheet->setCellValue('B'.$row, $producto['ven_ord_prod_prodc_titulo'] ?: $producto['ven_arc_prod_titulo'] ?: $producto['ven_prod_titulo'] ?: str_repeat('-', 10));
-                    //$sheet->setCellValue('C'.$row, $producto['ven_ord_prod_prodc_descripcion']);
-                    $sheet->setCellValue('D'.$row, $producto['ven_ord_prod_prodc_unidad_cantidad']);
-                    $sheet->setCellValue('E'.$row, $guia_producto['prod_prog_ord_prod_gui_fcl_xml']);
-                    $sheet->setCellValue('F'.$row, $guia_producto['prod_prog_ord_prod_gui_linea_xml']);
-                    $sheet->setCellValue('G'.$row, $guia_producto['prod_prog_ord_prod_gui_prodc_bultos_codigo']);
-                    $sheet->setCellValue('H'.$row, $guia_producto['prod_prog_ord_prod_gui_prodc_peso_codigo']);
-                    $sheet->setCellValue('I'.$row, $guia_producto['prod_prog_ord_prod_gui_peso_bruto_xml']);
-
-                    // $sheet->setCellValue('G'.$row, $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_contenedor']);
-                    // $sheet->setCellValue('H'.$row, $producto['ven_prog_ord_prod_prodc_cantidad']);
-                    // $sheet->setCellValue('I'.$row, $producto['ven_prog_ord_prod_peso_bruto']);
-                    $sheet->setCellValue('J'.$row, $producto['ven_arc_prod_precio']);
-                    $sheet->setCellValue('K'.$row, '=(H'.$row.' * J'.$row.')');
-                    $sheet->getStyle('K'.$row)
-                    ->getNumberFormat()
-                    ->setFormatCode('"USD "#,##0.00');
-
-                    $row++;
 
                 }
+
+                $sheet->setCellValue('B'.$row, $name); // descripcion producto
+
+                $saltos = 0;
+                $descripcion = $producto['exp_prog_ord_prod_m_prodc_secondary_description'] ?: $producto['ven_ord_prod_prodc_descripcion'] ?: $producto['ven_prod_descripcion_op'] ?: $producto['prod_prog_ord_prod_gui_prodc_descripcion'] ?: str_repeat('-', 10);
+
+                $descripcion = html_entity_decode($descripcion, ENT_QUOTES | ENT_HTML5, 'UTF-8'); // Decodifica entidades HTML
+
+                $descripcion = preg_replace_callback(
+                    '/<br\s*\/?>/i', 
+                    function($matches) use (&$saltos) {
+                        $saltos++;
+                        return "\r\n";
+                    }, 
+                    $descripcion
+                );
+
+                $descripcion = preg_replace_callback(
+                    '/<\/p>/i', 
+                    function($matches) use (&$saltos) {
+                        $saltos += 2;
+                        return "\r\n\r\n";
+                    }, 
+                    $descripcion
+                );
+
+                $descripcion = strip_tags($descripcion); // Remueve todas las etiquetas HTML
                 
+                $descripcion = trim($descripcion); // Elimina espacios en blanco al inicio y al final
+
+                $descripcion = iconv('UTF-8', 'ASCII//TRANSLIT', $descripcion); // Convierte a ASCII para evitar problemas con caracteres especiales
+
+                $limiteWidth = 30; // Define el límite de caracteres por línea
+                $maxHeight = 0; // Altura base de la fila
+                
+                $cantidadCaracteres = mb_strlen($descripcion, 'UTF-8'); // Cuenta la cantidad de caracteres en UTF-8
+
+                if($cantidadCaracteres > $limiteWidth){
+
+                    $maxHeight += (10 * ceil($cantidadCaracteres / $limiteWidth)) + ($saltos * 10);  // 10 es el alto extra por cada linea adicional
+
+                }
+
+                if($rowHeight < $maxHeight){
+
+                    $sheet->getRowDimension($row)->setRowHeight($maxHeight);
+
+                }
+
+                $sheet->setCellValue('C'.$row, $descripcion);
+
+                $sheet->setCellValue('D'.$row, $producto['exp_prog_ord_prod_m_prodc_measure_unit'] ?: $producto['ven_prog_ord_prod_prodc_cantidad']);
+                $sheet->setCellValue('E'.$row, $producto['exp_prog_ord_prod_m_prodc_container_nro'] ?: $producto['prod_prog_ord_prod_gui_fcl_xml']);
+                $sheet->setCellValue('F'.$row, $producto['exp_prog_ord_prod_m_prodc_seal_number'] ?: $producto['prod_prog_ord_prod_gui_linea_xml']);
+                $sheet->setCellValue('G'.$row, $producto['exp_prog_ord_prod_m_prodc_qty_count'] ?: $producto['prod_prog_ord_prod_gui_prodc_bultos_codigo']);
+                $sheet->setCellValue('H'.$row, $producto['exp_prog_ord_prod_m_prodc_net_weight'] ?: $producto['prod_prog_ord_prod_gui_prodc_peso_codigo']);
+                $sheet->setCellValue('I'.$row, $producto['exp_prog_ord_prod_m_prodc_gross_weight'] ?: $producto['prod_prog_ord_prod_gui_peso_bruto_xml']);
+
+                $sheet->setCellValue('J'.$row, $producto['exp_prog_ord_prod_m_prodc_unit_price'] ?? $producto['ven_prog_ord_prod_prodc_precio_unitario'] ??  $producto['ven_arc_prod_precio']);
+                $sheet->setCellValue('K'.$row, '=(H'.$row.' * J'.$row.')');
+                $sheet->getStyle('K'.$row)
+                ->getNumberFormat()
+                ->setFormatCode('"USD "#,##0.00');
+
+                $row++;
+
             }
 
             $row--;
-
         }
 
         $sheet->getStyle('A25:K'.$row)->getAlignment()->setWrapText(true);
@@ -371,32 +314,35 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
 
         $sheet->getStyle('C26:C'.$row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_LEFT)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
-        $sheet->setSelectedCell('A2');
-
+        $sheet->setSelectedCell('A1');
+      
         try{
 
-            $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+            $tblExportacionesProgramacionOrdenProduccionMainVersion = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainVersion();
 
-            $rsVentaExportacionesProgramacionOrdenProduccionMainExcel = $tblExportacionesProgramacionOrdenProduccionMain->Listado(['programacionOrdenProduccion' => $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id']]);
+            $rsExportacionesProgramacionOrdenProduccionMainVersion = $tblExportacionesProgramacionOrdenProduccionMainVersion->Listado([
+                'params' => $this->crearParamsKendo([
+                    [ 'field' => 'exp_prog_ord_prod_m_v__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                    [ 'field' => 'exp_prog_ord_prod_m_v__exp_prog_ord_prod_m_id', 'operator' => 'eq', 'value' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']]
+                ])
+            ]);
 
-            if($rsVentaExportacionesProgramacionOrdenProduccionMainExcel['total'] > 0 && $rsVentaExportacionesProgramacionOrdenProduccionMainExcel['rs'][0]['exp_prog_ord_prod_m__edo_id'] == 1){
+            if($rsExportacionesProgramacionOrdenProduccionMainVersion['total'] > 0 && $rsExportacionesProgramacionOrdenProduccionMainVersion['rs'][0]['exp_prog_ord_prod_m_v__edo_id'] == 1){
 
                 $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
-                $objWriter->save(DATA_DIR . DS . $rsVentaExportacionesProgramacionOrdenProduccionMainExcel['rs'][0]['exp_prog_ord_prod_m_directorio']);
+                $objWriter->save(DATA_DIR . DS . $rsExportacionesProgramacionOrdenProduccionMainVersion['rs'][0]['exp_prog_ord_prod_m_v_directorio']);
     
-                return;
+                return $rsExportacionesProgramacionOrdenProduccionMainVersion['rs'][0]['exp_prog_ord_prod_m_v_id'];
     
             }
-            
-            if($rsVentaExportacionesProgramacionOrdenProduccionMainExcel['total'] == 0 || $rsVentaExportacionesProgramacionOrdenProduccionMainExcel['rs'][0]['exp_prog_ord_prod_m_orden'] == 0){
 
-                $version = 0;
+            if($rsExportacionesProgramacionOrdenProduccionMainVersion['total'] == 0 || $rsExportacionesProgramacionOrdenProduccionMainVersion['rs'][0]['exp_prog_ord_prod_m_v_orden'] == 0){
 
             }else{
     
-                $version = $rsVentaExportacionesProgramacionOrdenProduccionMainExcel['rs'][0]['exp_prog_ord_prod_m_orden'];
+                $version = $rsExportacionesProgramacionOrdenProduccionMainVersion['rs'][0]['exp_prog_ord_prod_m_v_orden'];
     
-                if($rsVentaExportacionesProgramacionOrdenProduccionMainExcel['rs'][0]['exp_prog_ord_prod_m__edo_id'] != 1){
+                if($rsExportacionesProgramacionOrdenProduccionMainVersion['rs'][0]['exp_prog_ord_prod_m_v__edo_id'] != 1){
     
                     $version++;
     
@@ -404,19 +350,19 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionMain
     
             }
 
-            $directorio = 'exportacion' . DS . 'main' . DS . 'main_'.$rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id'].'_'.(new DateTime('now'))->format('Ymd_His').'.xlsx';
+            $directorio = 'exportacion' . DS . 'main' . DS . 'main_'.$rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'].'_'.(new DateTime('now'))->format('Ymd_His').'.xlsx';
 
             $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
             $objWriter->save(DATA_DIR . DS . $directorio);
     
             if(file_exists(DATA_DIR . DS . $directorio)){
 
-                $tblExportacionesProgramacionOrdenProduccionMain->insert([
-                    'exp_prog_ord_prod_m__ven_prog_ord_prod_id'   => $rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id'],
-                    'exp_prog_ord_prod_m_nombre'         => 'Programacion-Orden-Produccion-main-'.$rsVentaExportacionesProgramacionOrdenProduccionMain['ven_prog_ord_prod_id'],
-                    'exp_prog_ord_prod_m_extension'      => 'xlsx',
-                    'exp_prog_ord_prod_m_directorio'     => $directorio,
-                    'exp_prog_ord_prod_m_orden'          => $version ?? 0
+                $tblExportacionesProgramacionOrdenProduccionMainVersion->insert([
+                    'exp_prog_ord_prod_m_v__exp_prog_ord_prod_m_id'   => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                    'exp_prog_ord_prod_m_v_nombre'         => 'Programacion-Orden-Produccion-main-'.$rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                    'exp_prog_ord_prod_m_v_extension'      => 'xlsx',
+                    'exp_prog_ord_prod_m_v_directorio'     => $directorio,
+                    'exp_prog_ord_prod_m_v_orden'          => $version ?? 0
                 ]);
 
                 return $directorio;

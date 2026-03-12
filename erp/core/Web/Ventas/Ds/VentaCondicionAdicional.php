@@ -18,6 +18,7 @@
 		public function Listado($datos){
 
 			$listaCampos = [
+				'ven_cond_adc_id' => '_vc.ven_cond_adc_id',
 				'ven_cond_adc__edo_id' => '_vc.ven_cond_adc__edo_id',
 				'ven_cond_adc_descripcion' => '_vc.ven_cond_adc_descripcion',
 				'ven_cond_adc_descripcion_truncado' => '_vc.ven_cond_adc_descripcion'

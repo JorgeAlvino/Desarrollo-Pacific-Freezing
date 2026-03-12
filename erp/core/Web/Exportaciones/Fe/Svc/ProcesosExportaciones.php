@@ -18,6 +18,7 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
             'ExportacionesProgramacionOrdenProduccionVersion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionVersion(),
             'ExportacionesProgramacionOrdenProduccionAccion' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionAccion(),
             'ExportacionesProgramacionOrdenProduccionMain' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain(),
+            'ExportacionesProgramacionOrdenProduccionMainProducto' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto(),
             'Programacion' => new Ventas_Ds_VentaProgramacion(),
             'ProgramacionOrdenProduccion' => new Ventas_Ds_VentaProgramacionOrdenProduccion(),
             'ProgramacionAccion' => new Ventas_Ds_VentaProgramacionAccion(),
@@ -81,79 +82,91 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
 
         if($table == 'ProgramacionOrdenProduccion'){
 
-            if (isset($datos->ven_prog_ord_prod_plazo_cancelacion)) {
+            if (isset($datos->ven_prog_ord_prod_plazo_cancelacion) && !empty($datos->ven_prog_ord_prod_plazo_cancelacion)) {
 
                 $datos->ven_prog_ord_prod_plazo_cancelacion = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_plazo_cancelacion);
 
                 if(DateTime::getLastErrors()['error_count'] > 0){
 
-                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_plazo_cancelacion' ]);
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato dd/MM/yyyy', 'field' => 'ven_prog_ord_prod_plazo_cancelacion' ]);
 					exit();
 						
                 }
 
                 $datos->ven_prog_ord_prod_plazo_cancelacion =  $datos->ven_prog_ord_prod_plazo_cancelacion->format('Y-m-d');
 
+            }else{
+
+                unset($datos->ven_prog_ord_prod_plazo_cancelacion);
+
             }
 
-            if (isset($datos->ven_prog_ord_prod_cargar_desde)) {
+            if (isset($datos->ven_prog_ord_prod_cargar_desde) && !empty($datos->ven_prog_ord_prod_cargar_desde)) {
 
                 $datos->ven_prog_ord_prod_cargar_desde = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_cargar_desde);
 
                 if(DateTime::getLastErrors()['error_count'] > 0){
 
-                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_cargar_desde' ]);
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato dd/MM/yyyy', 'field' => 'ven_prog_ord_prod_cargar_desde' ]);
 					exit();
 						
                 }
 
                 $datos->ven_prog_ord_prod_cargar_desde =  $datos->ven_prog_ord_prod_cargar_desde->format('Y-m-d');
 
+            }else{
+                unset($datos->ven_prog_ord_prod_cargar_desde);
             }
 
-            if (isset($datos->ven_prog_ord_prod_cargar_hasta)) {
+            if (isset($datos->ven_prog_ord_prod_cargar_hasta) && !empty($datos->ven_prog_ord_prod_cargar_hasta)) {
 
                 $datos->ven_prog_ord_prod_cargar_hasta = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_cargar_hasta);
 
                 if(DateTime::getLastErrors()['error_count'] > 0){
 
-                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_cargar_hasta' ]);
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato dd/MM/yyyy', 'field' => 'ven_prog_ord_prod_cargar_hasta' ]);
 					exit();
 						
                 }
 
                 $datos->ven_prog_ord_prod_cargar_hasta =  $datos->ven_prog_ord_prod_cargar_hasta->format('Y-m-d');
 
+            }else{
+                unset($datos->ven_prog_ord_prod_cargar_hasta);
             }
 
-            if (isset($datos->ven_prog_ord_prod_eta_paita)) {
+            if (isset($datos->ven_prog_ord_prod_eta_paita) && !empty($datos->ven_prog_ord_prod_eta_paita)) {
 
                 $datos->ven_prog_ord_prod_eta_paita = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_eta_paita);
 
                 if(DateTime::getLastErrors()['error_count'] > 0){
 
-                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_eta_paita' ]);
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato dd/MM/yyyy', 'field' => 'ven_prog_ord_prod_eta_paita' ]);
 					exit();
 						
                 }
 
                 $datos->ven_prog_ord_prod_eta_paita =  $datos->ven_prog_ord_prod_eta_paita->format('Y-m-d');
 
+            }else{
+                unset($datos->ven_prog_ord_prod_eta_paita);
             }
 
-            if (isset($datos->ven_prog_ord_prod_eta_destino)) {
+            if (isset($datos->ven_prog_ord_prod_eta_destino) && !empty($datos->ven_prog_ord_prod_eta_destino)) {
 
                 $datos->ven_prog_ord_prod_eta_destino = DateTime::createFromFormat('d/m/Y', $datos->ven_prog_ord_prod_eta_destino);
 
                 if(DateTime::getLastErrors()['error_count'] > 0){
 
-                    echo json_encode(['status' => 1, 'error' => 'Error de formato', 'field' => 'ven_prog_ord_prod_eta_destino' ]);
+                    echo json_encode(['status' => 1, 'error' => 'Error de formato dd/MM/yyyy', 'field' => 'ven_prog_ord_prod_eta_destino' ]);
 					exit();
 						
                 }
 
                 $datos->ven_prog_ord_prod_eta_destino =  $datos->ven_prog_ord_prod_eta_destino->format('Y-m-d');
 
+            }else{
+                unset($datos->ven_prog_ord_prod_eta_destino );
             }
 
             if (isset($datos->ven_prog_ord_prod_observacion_exportacion)) {
@@ -442,9 +455,23 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
                     ])
                 ])['rs'][0];
 
-                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__ven_prog_ord_prod_id']);
+                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
 
                 $response =  ['id' => $id];
+
+                break;
+            case TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN_PRODUCTO:
+
+                $rsExportacionesProgramacionOrdenProduccionMainProducto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'exp_prog_ord_prod_m_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                        [ 'field' => 'exp_prog_ord_prod_m_prodc_id', 'operator' => 'eq', 'value' => $id]
+                    ])
+                ])['rs'][0];
+
+                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMainProducto['exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id']);
+
+                $response =  ['id' => $id, 'exportacionesProgramacionOrdenProduccionMain' => $rsExportacionesProgramacionOrdenProduccionMainProducto['exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id']];
 
                 break;
             default:
@@ -489,7 +516,7 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
 
         }
 
-        $response = $this->ProcesosDatosActualizados($_POST['id']);
+        $response = $this->ProcesosEstadoActualizado($_POST['id']);
 
         http_response_code(200);
         echo json_encode(['status' => 2, 'success' => 'Estado Actualizado'] + $response );
@@ -528,6 +555,39 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
                 }
                 $tblVentaProgramacionAccion->insert($dataAccion);
                 break;
+            case TBL_EXPORTACIONES_PROGRAMACION_ORDEN_PRODUCCION_MAIN:
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'exp_prog_ord_prod_m_id', 'operator' => 'eq', 'value' => $id]
+                    ])
+                ])['rs'][0];
+
+                switch($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__edo_id']){
+                    case ESTADO_REGISTRADO:
+
+                        $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+                        
+                        break;
+                    case ESTADO_FINALIZADO:
+
+                        $tblExportacionesProgramacionOrdenProduccionMainVersion = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainVersion();
+
+                        $tblExportacionesProgramacionOrdenProduccionMainVersion->update(['exp_prog_ord_prod_m_v__edo_id' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__edo_id']], ['conditions' => 'exp_prog_ord_prod_m_v__exp_prog_ord_prod_m_id = ? ORDER BY exp_prog_ord_prod_m_v_id DESC LIMIT 1', 'bind' => [$rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']]]);
+
+                        break;
+                }
+
+                $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+
+                $tblExportacionesProgramacionOrdenProduccionMainProducto->update(['exp_prog_ord_prod_m_prodc__edo_id' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__edo_id']], ['conditions' => 'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ? AND exp_prog_ord_prod_m_prodc__edo_id != ?', 'bind' => [$rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'], ESTADO_ELIMINADO]]);
+
+                $tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
+
+                $tblVentaProgramacionOrdenProduccion->update(['ven_prog_ord_prod__edo_id' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__edo_id']], ['conditions' => 'ven_prog_ord_prod_id = ? AND ven_prog_ord_prod__edo_id != ?', 'bind' => [$rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m__ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
+
+
+                break;
             default:
                 
                 break;
@@ -558,20 +618,25 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
         if (isset($_GET['ProgramacionOrdenProduccion'])) {
             $tblExportacionesProgramacionOrdenProduccionVersion = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionVersion();
 
-            $rsVentaExportacionesProgramacionOrdenProduccionVersion = $tblExportacionesProgramacionOrdenProduccionVersion->Listado(['programacionOrdenProduccion' => $_GET['ProgramacionOrdenProduccion']])['rs'][0];
+            $rsExportacionesProgramacionOrdenProduccionVersion = $tblExportacionesProgramacionOrdenProduccionVersion->Listado(['programacionOrdenProduccion' => $_GET['ProgramacionOrdenProduccion']])['rs'][0];
 
-            if ($rsVentaExportacionesProgramacionOrdenProduccionVersion) {
-                $file_path = DATA_DIR . DS . $rsVentaExportacionesProgramacionOrdenProduccionVersion['exp_prog_ord_prod_v_directorio'];
+            if ($rsExportacionesProgramacionOrdenProduccionVersion) {
+                $file_path = DATA_DIR . DS . $rsExportacionesProgramacionOrdenProduccionVersion['exp_prog_ord_prod_v_directorio'];
             }
         }
 
         if (isset($_GET['ProgramacionOrdenProduccionMain'])) {
-            $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+            $tblExportacionesProgramacionOrdenProduccionMainVersion = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainVersion();
 
-            $rsVentaExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->Listado(['id' => $_GET['ProgramacionOrdenProduccionMain']])['rs'][0];
+            $rsExportacionesProgramacionOrdenProduccionMainVersion = $tblExportacionesProgramacionOrdenProduccionMainVersion->Listado([
+                'params' => $this->crearParamsKendo([
+                    [ 'field' => 'exp_prog_ord_prod_m_v__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                    [ 'field' => 'exp_prog_ord_prod_m_v__exp_prog_ord_prod_m_id', 'operator' => 'eq', 'value' => $_GET['ProgramacionOrdenProduccionMain']]
+                ])
+            ])['rs'][0];
 
-            if ($rsVentaExportacionesProgramacionOrdenProduccionMain) {
-                $file_path = DATA_DIR . DS . $rsVentaExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_directorio'];
+            if ($rsExportacionesProgramacionOrdenProduccionMainVersion) {
+                $file_path = DATA_DIR . DS . $rsExportacionesProgramacionOrdenProduccionMainVersion['exp_prog_ord_prod_m_v_directorio'];
             }
         }
 
@@ -677,6 +742,40 @@ class Exportaciones_Fe_Svc_ProcesosExportaciones
     
         // Si no coincide con ningún formato
         return false;
+    }
+
+    public function responsePrueba(){
+        header('Content-Type: application/json');
+			
+		$callback = $_GET['callback'];
+
+        $data = [];
+
+        $obj1 = new stdClass();
+        $obj1->id = 1;
+        $obj1->text = "Producto 1";
+        $obj1->HasEmployees = true;
+        $obj1->precio = 10.50;
+
+        $obj3 = new stdClass();
+        $obj3->id = 3;
+        $obj3->text = "Producto 3";
+        $obj3->precio = 10.50;
+
+        $obj2 = new stdClass();
+        $obj2->id = 2;
+        $obj2->text = "Producto 2";
+        $obj2->precio = 20.00;
+        $obj1->HasEmployees = true;
+        $obj2->items[] = $obj1;
+        $obj2->items[] = $obj3;
+
+        $data[] = $obj1;
+        $data[] = $obj2;
+
+
+        echo $callback . '(' . json_encode(['data' => $data, 'count' => 2 ]) . ')';
+
     }
 
 }

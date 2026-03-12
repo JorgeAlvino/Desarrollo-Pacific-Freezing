@@ -19,7 +19,7 @@
 
 			$listaCampos = [
 				'prod_prog_ord_prodc_v_id' => '_ppopv.prod_prog_ord_prodc_v_id',
-				'prod_prog_ord_prodc_v__ven_prog_ord_prodc_id' => '_ppopv.prod_prog_ord_prodc_v__ven_prog_ord_prodc_id',
+				'prod_prog_ord_prodc_v__ven_prog_ord_prod_id' => '_ppopv.prod_prog_ord_prodc_v__ven_prog_ord_prod_id',
 				'prod_prog_ord_prodc_v__edo_id' => '_ppopv.prod_prog_ord_prodc_v__edo_id'
 			];
 
@@ -36,7 +36,7 @@
 			$sql->select()
 				->from(['_ppopv' => $this->tableName]);
 
-			//if($joins['programacion']){ $sql->joinLeft(['_vp' => TBL_VENTA_PROGRAMACION], '_vp.ven_prog_id = _ppopv.prod_prog_ord_prodc_v__ven_prog_ord_prodc_id'); }
+			//if($joins['programacion']){ $sql->joinLeft(['_vp' => TBL_VENTA_PROGRAMACION], '_vp.ven_prog_id = _ppopv.prod_prog_ord_prodc_v__ven_prog_ord_prod_id'); }
 
 			if($joins['estado']){ $sql->joinLeft(['_edo' => TBL_ESTADO], '_edo.edo_id = _ppopv.prod_prog_ord_prodc_v__edo_id', ['edo_id', 'edo_nombre', 'edo_color']); }
 

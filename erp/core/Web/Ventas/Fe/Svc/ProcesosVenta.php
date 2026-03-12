@@ -8,10 +8,13 @@ ini_set('max_execution_time', '300');
 class Ventas_Fe_Svc_ProcesosVenta
 {
     private $table;
+    private $old_bitacora;
+    private $new_bitacora;
 
     protected function selectTable($table, $datos){
 
         $listTable = [
+            'Bitacora' => new Bitacora_Ds_Bitacora(),
             'Archivo' => new Ventas_Ds_VentaArchivo(),
             'ArchivoProducto' => new Ventas_Ds_VentaArchivoProducto(),
             'ArchivoDocumento' => new Ventas_Ds_VentaArchivoDocumento(),
@@ -64,6 +67,17 @@ class Ventas_Fe_Svc_ProcesosVenta
             http_response_code(400);
             echo json_encode(['status' => 1, 'error' => 'Table no reconocida: ' . $table]);
             exit();
+        }
+
+        if($table == 'Bitacora'){
+
+            $datos->ws_bit_datos_json = json_encode( $this->table->VerificarCambiosBitacora($this->old_bitacora, $this->new_bitacora));
+            $datos->ws_bit_ip = getHostByName(getHostName());
+            $datos->ws_bit__prs_id = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
+            $datos->ws_bit__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->ws_bit__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->ws_bit__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+
         }
 
         if($table === 'EmpresaFirma'){
@@ -150,6 +164,12 @@ class Ventas_Fe_Svc_ProcesosVenta
 
             if (isset($datos->ven_prod_descripcion_op)) {
                 $datos->ven_prod_descripcion_op = preg_replace('/<[^\/>][^>]*>\s*<\/[^>]+>/', '', html_entity_decode($datos->ven_prod_descripcion_op ));
+            }
+
+            if (isset($datos->ven_prod_descripcion)) {
+
+                $datos->ven_prod_descripcion_resumen = $this->obtenerPrimeraLineaHtml(html_entity_decode($datos->ven_prod_descripcion ));
+                $datos->ven_prod_descripcion = preg_replace('/<[^\/>][^>]*>\s*<\/[^>]+>/', '', html_entity_decode($datos->ven_prod_descripcion ));
             }
 
         }
@@ -376,6 +396,8 @@ class Ventas_Fe_Svc_ProcesosVenta
                 // Calcular cuántos días hasta el primer miércoles
                 $diasHastaMiercoles = ($diaSemana <= 3) ? (3 - $diaSemana) : (10 - $diaSemana);
                 $primerMiercoles = (clone $primerDiaAño)->modify("+$diasHastaMiercoles days");
+
+                $primerMiercoles->modify('-7 days');
 
                 // Calcular la diferencia de días entre la fecha dada y el primer miércoles
                 $diferenciaDias = $primerMiercoles->diff($fechaObjeto)->days;
@@ -619,8 +641,12 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 $datos->ven_prog_ord_prod_contenedor = $result;
 
+                $this->new_bitacora = $datos;
+
                 break;
             default:
+
+                $this->new_bitacora = $datos;
                 break;
         }
 
@@ -631,6 +657,12 @@ class Ventas_Fe_Svc_ProcesosVenta
     public function ValidarActualizarDatos($datos){
 
         switch($this->table->getTable()['name']){
+            case TBL_VENTA_PROGRAMACION:
+
+                $this->old_bitacora = $this->table->getRow(['ven_prog_id' => $datos->ven_prog_id]);
+                $this->new_bitacora = $datos;
+
+                break;
             case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION:
 
                 $rsVentaProgramacionOrdenProduccion = $this->table->Listado(['id' => $datos->ven_prog_ord_prod_id])['rs'][0];
@@ -673,44 +705,49 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 }
 
+                $this->old_bitacora = $rsVentaProgramacionOrdenProduccion;
+                $this->new_bitacora = $datos;
+
                 break;
-            // case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO:
+            case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO:
 
-            //     $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
+                // $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
 
-            //     $rsVentaOrdenProduccionProducto = $tblVentaOrdenProduccionProducto->Listado(['id' => $datos->ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id], [])['rs'][0]; // total cantidad producto
+                // $rsVentaOrdenProduccionProducto = $tblVentaOrdenProduccionProducto->Listado(['id' => $datos->ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id], [])['rs'][0]; // total cantidad producto
 
-            //     $rsVentaProgramacionOrdenProduccionProducto =  $this->table->getAllNuevo(
-            //         [ // Condiciones
-            //             'ven_prog_ord_prod_prodc_id !=' => $datos->ven_prog_ord_prod_prodc_id,
-            //             'ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id =' => $datos->ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id,  // Que tenga el id del producto
-            //             'ven_prog_ord_prod_prodc_excel =' => 1, // que este considerado en el excel de la programacion
-            //             'ven_prog_ord_prod_prodc_estado !=' => 'Eliminado' // Que no este eliminado
-            //         ],
-            //         [ // seleccion
-            //             'CantidadProgramada' => 'IFNULL(SUM(ven_prog_ord_prod_prodc_cantidad), 0)'
-            //         ])[0];
+                // $rsVentaProgramacionOrdenProduccionProducto =  $this->table->getAllNuevo(
+                //     [ // Condiciones
+                //         'ven_prog_ord_prod_prodc_id !=' => $datos->ven_prog_ord_prod_prodc_id,
+                //         'ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id =' => $datos->ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id,  // Que tenga el id del producto
+                //         'ven_prog_ord_prod_prodc_excel =' => 1, // que este considerado en el excel de la programacion
+                //         'ven_prog_ord_prod_prodc_estado !=' => 'Eliminado' // Que no este eliminado
+                //     ],
+                //     [ // seleccion
+                //         'CantidadProgramada' => 'IFNULL(SUM(ven_prog_ord_prod_prodc_cantidad), 0)'
+                //     ])[0];
                 
                 
-            //     if($rsVentaProgramacionOrdenProduccionProducto['CantidadProgramada'] >= $rsVentaOrdenProduccionProducto['ven_ord_prod_prodc_cantidad']){ // validar si la suma programada es igual o superior a la cantidad total del producto
+                // if($rsVentaProgramacionOrdenProduccionProducto['CantidadProgramada'] >= $rsVentaOrdenProduccionProducto['ven_ord_prod_prodc_cantidad']){ // validar si la suma programada es igual o superior a la cantidad total del producto
 
-            //         echo json_encode(['status' => 1, 'error' => 'Error de Registro', 'details' => 'No es posible programar. La cantidad total permitida del producto ya ha sido alcanzada.']);
-            //         exit();
+                //     echo json_encode(['status' => 1, 'error' => 'Error de Registro', 'details' => 'No es posible programar. La cantidad total permitida del producto ya ha sido alcanzada.']);
+                //     exit();
 
-            //     }
+                // }
 
-            //     //se resta la cantidad programada a la cantidad total del producto, para obtener la cantidad disponible
-            //     $Disponible = floatval($rsVentaOrdenProduccionProducto['ven_ord_prod_prodc_cantidad']) - floatval($rsVentaProgramacionOrdenProduccionProducto['CantidadProgramada']);
+                // //se resta la cantidad programada a la cantidad total del producto, para obtener la cantidad disponible
+                // $Disponible = floatval($rsVentaOrdenProduccionProducto['ven_ord_prod_prodc_cantidad']) - floatval($rsVentaProgramacionOrdenProduccionProducto['CantidadProgramada']);
 
-            //     if($datos->ven_prog_ord_prod_prodc_cantidad > $Disponible){ // validar si el contenedor ingresado esta dentro del limite disponible
+                // if($datos->ven_prog_ord_prod_prodc_cantidad > $Disponible){ // validar si el contenedor ingresado esta dentro del limite disponible
 
-            //         echo json_encode(['status' => 1, 'error' => 'Error de Registro', 'details' => 'No es posible programar. Cantidad disponible para programar es: ' . $Disponible]);
-            //         exit();
+                //     echo json_encode(['status' => 1, 'error' => 'Error de Registro', 'details' => 'No es posible programar. Cantidad disponible para programar es: ' . $Disponible]);
+                //     exit();
 
-            //     }
+                // }
 
+                $this->old_bitacora = $this->table->getRow(['ven_prog_ord_prod_prodc_id' => $datos->ven_prog_ord_prod_prodc_id]);
+                $this->new_bitacora = $datos;
 
-            //     break;
+                break;
             default:
                 break;
         }
@@ -998,16 +1035,17 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
-                
-                $accion->ven_prog_acc__ven_prog_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_REGISTRADO;
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Fecha' => $rsVentaProgramacion['ven_prog_fecha'],
-                    'Semana' => $rsVentaProgramacion['ven_prog_semana'],
-                    'Fecha Inicio' => $rsVentaProgramacion['ven_prog_semana_inicio'],
-                    'Fecha Final' => $rsVentaProgramacion['ven_prog_semana_final']
-                ]);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacion['ven_prog_id'];
+                $accion->ws_bit_entidad_id = $rsVentaProgramacion['ven_prog_id'];
+                $accion->ws_bit_parent_id = NULL;
+                $accion->ws_bit_descripcion = 'Registro de Programación en la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                $this->selectTable('Bitacora', $accion);
 
                 $this->table->insert((array)$accion);
 
@@ -1018,21 +1056,30 @@ class Ventas_Fe_Svc_ProcesosVenta
                 break;
             case TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION:
 
-                $rsVentaProgramacionOrdenProduccion = $this->table->getRow([$this->table->getTable()['id'] => $id]);
+                $rsVentaProgramacionOrdenProduccion = $this->table->Listado([
+                    'id' => $id,
+                    'joins' => [
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true
+                    ]
+                ])['rs'][0];
+
+                $event = false;
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
-                
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_REGISTRADO;
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Contenedor' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_contenedor'],
-                    'Localidad Llenado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_llenado__loc_id']
-                ]);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacionOrdenProduccion['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_descripcion = 'Registro de la Orden de Producción '. $rsVentaProgramacionOrdenProduccion['ven_arc_numero'] . '-'. $rsVentaProgramacionOrdenProduccion['ven_arc_contenedor'] . ' en la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccion['ven_prog_semana'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
 
-                $this->table->insert((array)$accion);
+                $this->selectTable('Bitacora', $accion);
 
                 $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
 
@@ -1043,39 +1090,55 @@ class Ventas_Fe_Svc_ProcesosVenta
                     ]),
                     'joins' => [
                         'archivo_producto' => true,
+                        'producto' => true
                     ]
                 ]);
 
                 if($rsVentaOrdenProduccionProducto['total'] > 0){
 
+                    $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+                    $this->table->insert((array)$accion);
+
+                    $event = true;
+
+
                     $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
 
                     foreach($rsVentaOrdenProduccionProducto['rs'] as $producto){
 
-                        $dataProgramacionOrdenProduccionProducto = [];
+                        $item = new stdClass();
 
-                        $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'] = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
-                        $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id'] = $producto['ven_ord_prod_prodc_id'];
-                        $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prod_id'] = $producto['ven_ord_prod_prodc__ven_prod_id'];
-                        $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_cantidad'] = $producto['ven_ord_prod_prodc_cantidad'] ?? $producto['ven_arc_prod_cantidad'] ?? 0;
+                        $item->ven_prog_ord_prod_prodc__ven_prog_ord_prod_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
+                        $item->ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id = $producto['ven_ord_prod_prodc_id'];
+                        $item->ven_prog_ord_prod_prodc__ven_prod_id = $producto['ven_ord_prod_prodc__ven_prod_id'];
+                        $item->ven_prog_ord_prod_prodc_cantidad = $producto['ven_ord_prod_prodc_cantidad'] ?? $producto['ven_arc_prod_cantidad'] ?? 0;
+                        $item->ven_prog_ord_prod_prodc_precio_unitario = $producto['ven_arc_prod_precio'] ?? $producto['ven_arc_prod_precio'] ?? 0;
 
-                        $insert = $tblVentaProgramacionOrdenProduccionProducto->insert($dataProgramacionOrdenProduccionProducto);
+                        $insert = $tblVentaProgramacionOrdenProduccionProducto->insert((array)$item);
 
                         if($insert){
 
-                            $accion->ven_prog_acc__ven_prog_ord_prod_prodc_id = $insert;
-                            $accion->ven_prog_acc_json_data = json_encode([
-                                'Cantidad' => $dataProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_cantidad'],
-                                'Divider' => '',
-                                'Bulto' => ''
-                            ]);
+                            $this->new_bitacora = $item;
 
+                            $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO;
+                            $accion->ws_bit_entidad_id = $insert;
+                            $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
+                            $accion->ws_bit_descripcion = 'Registro del producto ' . ($producto['ven_arc_prod_titulo'] ?? $producto['ven_prod_titulo']) . ' en la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccion['ven_prog_semana'] . ' para la Orden de Producción '. $rsVentaProgramacionOrdenProduccion['ven_arc_numero'] . '-'. $rsVentaProgramacionOrdenProduccion['ven_arc_contenedor'];
+                            $accion->ws_bit__acc_id = ACCION_CREAR;
+                            $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                            $this->selectTable('Bitacora', $accion);
                             $this->table->insert((array)$accion);
-
                             
                         }
 
                     }
+                }
+
+                if(!$event){
+
+                    $this->table->insert((array)$accion);
+
                 }
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
@@ -1088,27 +1151,47 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $rsVentaProgramacionOrdenProduccionProducto = $this->table->Listado([
                     'id' => $id,
                     'joins' => [
-                        'programacion_orden_produccion' => true
+                        'programacion_orden_produccion' => true,
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true,
+                        'orden_produccion_producto' => true,
+                        'archivo_producto' => true,
+                        'producto' => true
                     ]
                 ])['rs'][0];
-        
+
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
-                
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_prodc_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_REGISTRADO;
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Cantidad' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_cantidad'],
-                    'Divider' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_divider'],
-                    'Bulto' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_bulto']
-                ]);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];
+                $accion->ws_bit_descripcion =  'Registro del producto ' . ($rsVentaProgramacionOrdenProduccionProducto['ven_arc_prod_titulo'] ?? $rsVentaProgramacionOrdenProduccionProducto['ven_prod_titulo']) . ' en la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccionProducto['ven_prog_semana'] . ' para la Orden de Producción '. $rsVentaProgramacionOrdenProduccionProducto['ven_arc_numero'] . '-'. $rsVentaProgramacionOrdenProduccionProducto['ven_arc_contenedor'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
 
+                $this->selectTable('Bitacora', $accion);
                 $this->table->insert((array)$accion);
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id']);
+
+                //------------------------------------------------------------------------------------------------------------//
+                // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                    $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                }
+
+                //------------------------------------------------------------------------------------------------------------//
 
                 $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'], 'programacion' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id']];
 
@@ -1126,24 +1209,6 @@ class Ventas_Fe_Svc_ProcesosVenta
     public function ProcesosDatosActualizados($id){
 
         switch($this->table->getTable()['name']){
-            case TBL_VENTA_EMPRESA_FIRMA_IMAGEN:
-
-                // $rsEmpresaFirma = $this->table->getRow([$this->table->getTable()['id'] => $id]);
-
-                // $this->table->update([ 'ven_emp_firm_img_principal' => 0 ], ['conditions' => 'ven_emp_firm_img__ven_emp_id = ? and ven_emp_firm_img_id != ?', 'bind' => [$rsEmpresaFirma['ven_emp_firm_img__ven_emp_id'], $id]]);
-
-                $response = [];
-
-                break;
-            case TBL_VENTA_EMPRESA_SELLO_IMAGEN:
-
-                // $rsEmpresaSello = $this->table->getRow([$this->table->getTable()['id'] => $id]);
-
-                // $this->table->update([ 'ven_emp_sell_img_principal' => 0 ], ['conditions' => 'ven_emp_sell_img__ven_emp_id = ? and ven_emp_sell_img_id != ?', 'bind' => [$rsEmpresaSello['ven_emp_sell_img__ven_emp_id'], $id]]);
-
-                $response = [];
-
-                break;
             case TBL_VENTA_ARCHIVO:
 
                 $rsArchivo = $this->table->Listado([
@@ -1327,26 +1392,17 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacion['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacion['ven_prog_id'];
+                $accion->ws_bit_parent_id = NULL;
+                $accion->ws_bit_descripcion = 'Actualización de Programación en la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+                $accion->ws_bit__acc_id = ACCION_EDITAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
 
-                $rsProgramacionAccion = $this->table->Listado([
-                    'params' => $this->crearParamsKendo([
-                        [ 'field' => 'ven_prog_acc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
-                        [ 'field' => 'ven_prog_acc__ven_prog_id', 'operator' => 'eq', 'value' => $id]
-                    ])
-                ]);
-
-                $accion->ven_prog_acc__ven_prog_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_ACTUALIZADO;
-                $accion->ven_prog_acc__ven_prog_acc_id = $rsProgramacionAccion['rs'][0]['ven_prog_acc_id'];
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Fecha' => $rsVentaProgramacion['ven_prog_fecha'],
-                    'Semana' => $rsVentaProgramacion['ven_prog_semana'],
-                    'Fecha Inicio' => $rsVentaProgramacion['ven_prog_semana_inicio'],
-                    'Fecha Final' => $rsVentaProgramacion['ven_prog_semana_final']
-                ]);
-
-
+                $this->selectTable('Bitacora', $accion);
                 $this->table->insert((array)$accion);
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($id);
@@ -1360,23 +1416,27 @@ class Ventas_Fe_Svc_ProcesosVenta
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'ven_prog_ord_prod__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
                         [ 'field' => 'ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $id]
-                    ])
+                    ]),
+                    'joins' => [
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true
+                    ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
-                
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_ACTUALIZADO;
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Contenedor' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_contenedor'],
-                    'Localidad Llenado' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_llenado__loc_id'],
-                    'Peso Bruto' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_peso_bruto'],
-                    'Observacion Venta' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_observacion_venta']
-                ]);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacionOrdenProduccion['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_descripcion = 'Actualización de la Orden de Producción '. $rsVentaProgramacionOrdenProduccion['ven_arc_numero'] . '-'. $rsVentaProgramacionOrdenProduccion['ven_arc_contenedor'] . ' en la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccion['ven_prog_semana'];
+                $accion->ws_bit__acc_id = ACCION_EDITAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
 
+                $this->selectTable('Bitacora', $accion);
                 $this->table->insert((array)$accion);
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
@@ -1389,27 +1449,47 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $rsVentaProgramacionOrdenProduccionProducto = $this->table->Listado([
                     'id' => $id,
                     'joins' => [
-                        'programacion_orden_produccion' => true
+                        'programacion_orden_produccion' => true,
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true,
+                        'orden_produccion_producto' => true,
+                        'archivo_producto' => true,
+                        'producto' => true
                     ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];
+                $accion->ws_bit_descripcion =  'Actualización del producto ' . ($rsVentaProgramacionOrdenProduccionProducto['ven_arc_prod_titulo'] ?? $rsVentaProgramacionOrdenProduccionProducto['ven_prod_titulo']) . ' en la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccionProducto['ven_prog_semana'] . ' para la Orden de Producción '. $rsVentaProgramacionOrdenProduccionProducto['ven_arc_numero'] . '-'. $rsVentaProgramacionOrdenProduccionProducto['ven_arc_contenedor'];
+                $accion->ws_bit__acc_id = ACCION_EDITAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
 
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_prodc_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_ACTUALIZADO;
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Cantidad' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_cantidad'],
-                    'Divider' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_divider'],
-                    'Bulto' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_bulto']
-                ]);
-
+                $this->selectTable('Bitacora', $accion);
                 $this->table->insert((array)$accion);
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id']);
+
+                 //------------------------------------------------------------------------------------------------------------//
+                // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                    $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                }
+
+                //------------------------------------------------------------------------------------------------------------//
 
                 $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'],  'programacion' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id']];
 
@@ -1735,9 +1815,32 @@ class Ventas_Fe_Svc_ProcesosVenta
 
     public function ValidarActualizarEstado($datos){
 
+        $estado = $this->table->getTable()['estado'];
+        $id = $this->table->getTable()['id'];
+
+        switch($this->table->getTable()['name']){
+            default:
+
+                $rsDatos = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => $id, 'operator' => 'eq', 'value' => $datos['id']]
+                    ])
+                ])['rs'][0];
+
+                $this->old_bitacora = [ $estado => $rsDatos['edo_nombre'] ];
+
+                break;
+
+        }
+
+        return $datos;
+
     }
 
     public function ProcesosEstadoActualizado($id){
+
+        $estado = $this->table->getTable()['estado'];
+        $name = $this->table->getTable()['name'];
 
         $response = [];
 
@@ -1895,6 +1998,83 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                         break;
                     case ESTADO_INGRESADO:
+
+                        $tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
+
+                        $rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'ven_prog_ord_prod__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsOrdenProduccion['ven_ord_prod_id']],
+                                [ 'field' => 'ven_prog_ord_prod__edo_id', 'operator' => 'lte', 'value' => ESTADO_INGRESADO],
+                                [ 'field' => 'ven_prog__edo_id', 'operator' => 'lte', 'value' => ESTADO_INGRESADO]
+                            ]),
+                            'joins' => [
+                                'programacion' => true
+                            ]
+                        ]);
+
+                        if($rsVentaProgramacionOrdenProduccion['total'] > 0){
+
+                            $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
+
+                            $rsVentaOrdenProduccionProducto = $tblVentaOrdenProduccionProducto->Listado([
+                                'params' => $this->crearParamsKendo([
+                                    [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsOrdenProduccion['ven_ord_prod_id']]
+                                ]),
+                                'joins' => [
+                                    'archivo_producto' => true,
+                                ]
+                            ]);
+
+                            $tblProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+
+                            foreach($rsVentaProgramacionOrdenProduccion['rs'] as $ProgramacionOrdenProduccion){
+
+                                foreach($rsVentaOrdenProduccionProducto['rs'] as $ordenProduccionProducto){
+
+                                    $rsProgramacionOrdenProduccionProducto = $tblProgramacionOrdenProduccionProducto->getRowNuevo([
+                                        'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id =' => $ProgramacionOrdenProduccion['ven_prog_ord_prod_id'], 
+                                        'ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id =' => $ordenProduccionProducto['ven_ord_prod_prodc_id']
+                                    ]);
+
+                                    if($rsProgramacionOrdenProduccionProducto){
+
+                                        if($ordenProduccionProducto['ven_ord_prod_prodc__edo_id'] != ESTADO_ELIMINADO ){
+
+                                            $tblProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $ProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc_id = ?', 'bind' => [$rsProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_id']]]);
+
+                                        }
+
+                                        if($ordenProduccionProducto['ven_ord_prod_prodc__edo_id'] == ESTADO_ELIMINADO ){
+
+                                            $tblProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'ven_prog_ord_prod_prodc_id = ?', 'bind' => [$rsProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_id']]]);
+
+                                        }
+                                        
+                                    }else{
+                                        if($ordenProduccionProducto['ven_ord_prod_prodc__edo_id'] != ESTADO_ELIMINADO ){
+
+                                            $tblProgramacionOrdenProduccionProducto->insert([
+                                                'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id' => $ProgramacionOrdenProduccion['ven_prog_ord_prod_id'],
+                                                'ven_prog_ord_prod_prodc__ven_ord_prod_prodc_id' => $ordenProduccionProducto['ven_ord_prod_prodc_id'],
+                                                'ven_prog_ord_prod_prodc__ven_prod_id' => $ordenProduccionProducto['ven_ord_prod_prodc__ven_prod_id'],
+                                                'ven_prog_ord_prod_prodc_cantidad' => $ordenProduccionProducto['ven_ord_prod_prodc_cantidad'] ?? $ordenProduccionProducto['ven_arc_prod_cantidad'] ?? 0,
+                                                'ven_prog_ord_prod_prodc_precio_unitario' => $ordenProduccionProducto['ven_arc_prod_precio'] ?? $ordenProduccionProducto['ven_arc_prod_precio'] ?? 0,
+                                                'ven_prog_ord_prod_prodc__edo_id' => $ProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id']
+                                            ]);
+
+                                        }
+                                    }
+
+                                }
+
+                                $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($ProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
+
+                            }
+
+                        }
+
+                        break;
+                    case ESTADO_INGRESADO:
                     case ESTADO_ANULADO:
                     case ESTADO_FINALIZADO:
                         $tblOrdenProduccionVersion = new Ventas_Ds_VentaOrdenProduccionVersion();
@@ -1981,43 +2161,220 @@ class Ventas_Fe_Svc_ProcesosVenta
                     ])
                 ])['rs'][0];
 
+                $event = false;
+
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacion['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacion['ven_prog_id'];
+                $accion->ws_bit_parent_id = NULL;
 
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacion['ven_prog_id'];
+                $this->new_bitacora = [ $estado => $rsVentaProgramacion['edo_nombre']];
 
                 switch($rsVentaProgramacion['ven_prog__edo_id']){
                     case ESTADO_INGRESADO:
-                    case ESTADO_ANULADO:
-                    case ESTADO_FINALIZADO:
-                    case ESTADO_ELIMINADO:
-                        
-                        $accion->ven_prog_acc__edo_id = $rsVentaProgramacion['ven_prog__edo_id'];
-                        $accion->ven_prog_acc_json_data = json_encode([
-                            'Estado' => $rsVentaProgramacion['edo_nombre'],
-                        ]);
 
+                        $accion->ws_bit_descripcion = 'Programación Ingresado de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+                        $accion->ws_bit__acc_id = ACCION_INGRESAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                        $this->selectTable('Bitacora', $accion);
                         $this->table->insert((array)$accion);
 
-                        $tblVentaProgramacionVersion = new Ventas_Ds_VentaProgramacionVersion();
+                        break;
+                    case ESTADO_ANULADO:
 
-                        $update = $tblVentaProgramacionVersion->update(['ven_prog_v__edo_id' => ESTADO_FINALIZADO], ['conditions' => 'ven_prog_v__ven_prog_id = ? and ven_prog_v__edo_id = ?', 'bind' => [$rsVentaProgramacion['ven_prog_id'], ESTADO_REGISTRADO]]);
+                        $event = true;
+
+                        $accion->ws_bit_descripcion = 'Programación Anulado de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+                        $accion->ws_bit__acc_id = ACCION_ANULAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+                        $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $this->selectTable('Bitacora', $accion);
+                        $this->table->insert((array)$accion);
+
+                        break;
+                    case ESTADO_FINALIZADO:
+
+                        $event = true;
+
+                        $accion->ws_bit_descripcion = 'Programación Finalizado de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+                        $accion->ws_bit__acc_id = ACCION_FINALIZAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+                        $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $this->selectTable('Bitacora', $accion);
+                        $this->table->insert((array)$accion);
+
+                        break;
+                    case ESTADO_ELIMINADO:
+
+                        $event = true;
+
+                        $accion->ws_bit_descripcion = 'Programación Eliminado de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+                        $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $this->selectTable('Bitacora', $accion);
+                        $this->table->insert((array)$accion);
+
+                        // $tblUsuarioEmpresaLocaldiadModuloPermiso = new Usuarios_Ds_UsuarioEmpresaLocalidadModuloPermiso();
+
+                        // $rsUsuarioEmpresaLocaldiadModuloPermiso = $tblUsuarioEmpresaLocaldiadModuloPermiso->Listado([
+                        //     'params' => $this->crearParamsKendo([
+                        //         [ 'field' => 'uelmp_mod_id', 'operator' => 'eq', 'value' => MOD_SUB_EXPORTACIONES_PROGRAMACION],
+                        //         [ 'field' => 'uelmp_emp_id', 'operator' => 'eq', 'value' => $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id']],
+                        //         [ 'field' => 'uelmp_loc_id', 'operator' => 'eq', 'value' => $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id']],
+                        //         [ 'field' => 'uelmp_usu_id', 'operator' => 'neq', 'value' => 1],
+                        //     ]),
+                        //     'joins' => [
+                        //         'usuario' => true,
+                        //         'persona' => true,
+                        //         'empresa' => true,
+                        //         'localidad' => true,
+                        //         'modulo' => true
+                        //     ]
+                        // ]);
+
+                        // if($rsUsuarioEmpresaLocaldiadModuloPermiso['total'] == 0){
+                        //     break;
+                        // }
+
+                        // $mailer = new Fw_Fe_Svc_Mailer();
+                        // $mailer->setSubject(bmgUtfToIso('Notificación: Sistema de Ventas - ' . APP_TITLE_HEADER));
+
+                        // $volt = new Volt();
+                        // $volt->empresa = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_nombre'];
+                        // $volt->localidad = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_organizacion'];
+                        // $volt->programacion = $rsVentaProgramacion;
+                        // $volt->url = BASE_WEB_ROOT. DS . '#exportaciones' . DS . 'gestion-exportaciones-programacion';
+                        // $volt->test_the_if = true;
+                        // $htmlMail = $volt->render(CRUD_ROOT . DS . 'tpl' . DS . 'mail_contenido_programacion_exportaciones.tpl');
+                        // $mailer->setBodyHtml($htmlMail);
+
+                        // foreach($rsUsuarioEmpresaLocaldiadModuloPermiso['rs'] as $usuarioPermiso){
+
+                        //     // $mailer->setAddress($usuarioPermiso['prs_email_3'], $usuarioPermiso['prs_nombres'] . ' ' . $usuarioPermiso['prs_apellidos']);
+                        //     // $mailer->setAddress('carlozzxx12345@hotmail.com', $usuarioPermiso['prs_nombres'] . ' ' . $usuarioPermiso['prs_apellidos']);
+                        //     $mailer->setAddress([['email' => 'elmercastaneda@pacificfreezing.com', 'alias' => $usuarioPermiso['prs_nombres'] . ' ' . $usuarioPermiso['prs_apellidos']]]);
+
+                        //     $mailer->sendMail();
+
+                        // }
 
                         break;
                 }
 
+                if(!$event){
+
+                    break;
+
+                }
+
+                $tblVentaProgramacionVersion = new Ventas_Ds_VentaProgramacionVersion();
+
+                $rsVentaProgramacionVersion = $tblVentaProgramacionVersion->getRowNuevo(['ven_prog_v__ven_prog_id =' => $rsVentaProgramacion['ven_prog_id']]);
+
+                $estadoPV = $tblVentaProgramacionVersion->getTable()['estado'];
+
+                $this->selectTable('ProgramacionVersion', []);
+
+                $this->ValidarActualizarEstado([ 'id' => $rsVentaProgramacionVersion['ven_prog_v_id'] ]);
+
+                $update = $tblVentaProgramacionVersion->update(['ven_prog_v__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_v__ven_prog_id = ? and ven_prog_v__edo_id = ?', 'bind' => [$rsVentaProgramacion['ven_prog_id'], ESTADO_REGISTRADO]]);
+
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_VERSION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionVersion['ven_prog_v_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionVersion['ven_prog_v__ven_prog_id'];
+                $accion->ws_bit_descripcion = 'Version de Programación actualizado a ' . $rsVentaProgramacion['edo_nombre'] . ' por cambio de estado en la Programación de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+
+                $this->new_bitacora = [ $estadoPV => $rsVentaProgramacion['edo_nombre']];
+
+                $this->selectTable('Bitacora', $accion);
+                $this->table->insert((array)$accion);
+
                 $tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
 
-                $rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->getAllNuevo(['ven_prog_ord_prod__ven_prog_id =' => $rsVentaProgramacion['ven_prog_id'], 'ven_prog_ord_prod__edo_id !=' => ESTADO_ELIMINADO]);
+                $rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'ven_prog_ord_prod__ven_prog_id', 'operator' => 'eq', 'value' => $rsVentaProgramacion['ven_prog_id']],
+                        [ 'field' => 'ven_prog_ord_prod__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                    ]),
+                    'joins' => [
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true
+                    ]
+                ]);
 
-                $tblVentaProgramacionOrdenProduccion->update(['ven_prog_ord_prod__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_ord_prod__ven_prog_id = ? AND ven_prog_ord_prod__edo_id != ?', 'bind' => [$rsVentaProgramacion['ven_prog_id'], ESTADO_ELIMINADO]]);
+                if($rsVentaProgramacionOrdenProduccion['total'] == 0){
+                    break;
+                }
 
-                $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+                $estadoOP = $tblVentaProgramacionOrdenProduccion->getTable()['estado'];
 
-                foreach($rsVentaProgramacionOrdenProduccion as $ordenProduccion){
+                foreach($rsVentaProgramacionOrdenProduccion['rs'] as $ordenProduccion){
 
-                    $tblVentaProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id = ? AND ven_prog_ord_prod_prodc__edo_id != ?', 'bind' => [$ordenProduccion['ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
+                    $this->selectTable('ProgramacionOrdenProduccion', []);
+
+                    $this->ValidarActualizarEstado([ 'id' => $ordenProduccion['ven_prog_ord_prod_id'] ]);
+
+                    $tblVentaProgramacionOrdenProduccion->update(['ven_prog_ord_prod__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_ord_prod_id = ? AND ven_prog_ord_prod__edo_id != ?', 'bind' => [$ordenProduccion['ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
+
+                    $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
+                    $accion->ws_bit_entidad_id = $ordenProduccion['ven_prog_ord_prod_id'];
+                    $accion->ws_bit_parent_id = $ordenProduccion['ven_prog_ord_prod__ven_prog_id'];
+                    $accion->ws_bit_descripcion = 'Orden de Producción ' . $ordenProduccion['ven_arc_numero'] . '-' . $ordenProduccion['ven_arc_contenedor'] . ' actualizado a ' . $rsVentaProgramacion['edo_nombre'] . ' por cambio de estado en la Programación de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+
+                    $this->new_bitacora = [ $estadoOP => $rsVentaProgramacion['edo_nombre']];
+
+                    $this->selectTable('Bitacora', $accion);
+                    $this->table->insert((array)$accion);
+
+                    $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+
+                    $rsVentaProgramacionOrdenProduccionProducto = $tblVentaProgramacionOrdenProduccionProducto->Listado([
+                        'params' => $this->crearParamsKendo([
+                            [ 'field' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $ordenProduccion['ven_prog_ord_prod_id']],
+                            [ 'field' => 'ven_prog_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                        ]),
+                        'joins' => [
+                            'orden_produccion_producto' => true,
+                            'archivo_producto' => true,
+                            'producto' => true
+                        ]
+                    ]);
+
+                    if($rsVentaProgramacionOrdenProduccionProducto['total'] == 0){
+                        continue;
+                    }
+
+                    foreach($rsVentaProgramacionOrdenProduccionProducto['rs'] as $ordenProduccionProducto){
+
+                        $estadoOPP = $tblVentaProgramacionOrdenProduccionProducto->getTable()['estado'];
+
+                        $this->selectTable('ProgramacionOrdenProduccionProducto', []);
+
+                        $this->ValidarActualizarEstado([ 'id' => $ordenProduccionProducto['ven_prog_ord_prod_prodc_id'] ]);
+
+                        $tblVentaProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $rsVentaProgramacion['ven_prog__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc_id = ?', 'bind' => [$ordenProduccionProducto['ven_prog_ord_prod_prodc_id']]]);
+
+                        $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO;
+                        $accion->ws_bit_entidad_id = $ordenProduccionProducto['ven_prog_ord_prod_prodc_id'];
+                        $accion->ws_bit_parent_id = $ordenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];
+                        $accion->ws_bit_descripcion = 'Producto ' . ($ordenProduccionProducto['ven_arc_prod_titulo'] ?? $ordenProduccionProducto['ven_prod_titulo']) . ' de la Orden de Producción ' . $ordenProduccion['ven_arc_numero'] . '-' . $ordenProduccion['ven_arc_contenedor'] . ' actualizado a ' . $rsVentaProgramacion['edo_nombre'] . ' por cambio de estado en la Programación de la semana N° ' . $rsVentaProgramacion['ven_prog_semana'];
+
+                        $this->new_bitacora = [ $estadoOPP => $rsVentaProgramacion['edo_nombre']];
+
+                        $this->selectTable('Bitacora', $accion);
+                        $this->table->insert((array)$accion);
+
+                    }
 
                 }
 
@@ -2027,24 +2384,38 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $rsVentaProgramacionOrdenProduccion = $this->table->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $id]
-                    ])
+                    ]),
+                    'joins' => [
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true
+                    ]
                 ])['rs'][0];
+
+                $event = false;
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
-                
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_id = $id;
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacionOrdenProduccion['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccion['ven_prog_id'];;
+
+                $this->new_bitacora = [ $estado => $rsVentaProgramacionOrdenProduccion['edo_nombre']];
 
                 switch($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id']){
                     case ESTADO_ELIMINADO:
                         
-                        $accion->ven_prog_acc__edo_id = $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id'];
-                        $accion->ven_prog_acc_json_data = json_encode([
-                            'Estado' => $rsVentaProgramacionOrdenProduccion['edo_nombre'],
-                        ]);
+                        $event = true;
 
+                        $accion->ws_bit_descripcion = 'Orden de Producción ' . $rsVentaProgramacionOrdenProduccion['ven_arc_numero'] . '-' . $rsVentaProgramacionOrdenProduccion['ven_arc_contenedor'] . ' Eliminado de la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccion['ven_prog_semana'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+                        $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $this->selectTable('Bitacora', $accion);
                         $this->table->insert((array)$accion);
 
                         break;
@@ -2052,7 +2423,43 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
 
-                $tblVentaProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id = ? AND ven_prog_ord_prod_prodc__edo_id != ?', 'bind' => [$rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
+                $rsVentaProgramacionOrdenProduccionProducto = $tblVentaProgramacionOrdenProduccionProducto->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']],
+                        [ 'field' => 'ven_prog_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                    ]),
+                    'joins' => [
+                        'orden_produccion_producto' => true,
+                        'archivo_producto' => true,
+                        'producto' => true
+                    ]
+                ]);
+
+                if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
+
+                    foreach($rsVentaProgramacionOrdenProduccionProducto['rs'] as $ordenProduccionProducto){
+
+                        $estadoOPP = $tblVentaProgramacionOrdenProduccionProducto->getTable()['estado'];
+    
+                        $this->selectTable('ProgramacionOrdenProduccionProducto', []);
+    
+                        $this->ValidarActualizarEstado([ 'id' => $ordenProduccionProducto['ven_prog_ord_prod_prodc_id'] ]);
+    
+                        $tblVentaProgramacionOrdenProduccionProducto->update(['ven_prog_ord_prod_prodc__edo_id' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__edo_id']], ['conditions' => 'ven_prog_ord_prod_prodc_id = ?', 'bind' => [$ordenProduccionProducto['ven_prog_ord_prod_prodc_id']]]);
+    
+                        $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION_PRODUCTO;
+                        $accion->ws_bit_entidad_id = $ordenProduccionProducto['ven_prog_ord_prod_prodc_id'];
+                        $accion->ws_bit_parent_id = $ordenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];
+                        $accion->ws_bit_descripcion = 'Producto ' . ($ordenProduccionProducto['ven_arc_prod_titulo'] ?? $ordenProduccionProducto['ven_prod_titulo']) . ' de la Orden de Producción ' . $rsVentaProgramacionOrdenProduccion['ven_arc_numero'] . '-' . $rsVentaProgramacionOrdenProduccion['ven_arc_contenedor'] . ' actualizado a ' . $rsVentaProgramacionOrdenProduccion['edo_nombre'] . ' por cambio de estado en la Orden de Producción de la semana N° ' . $rsVentaProgramacionOrdenProduccion['ven_prog_semana'];
+    
+                        $this->new_bitacora = [ $estadoOPP => $rsVentaProgramacionOrdenProduccion['edo_nombre']];
+    
+                        $this->selectTable('Bitacora', $accion);
+                        $this->table->insert((array)$accion);
+    
+                    }
+
+                }
 
                 $programacion = (new Ventas_Fe_Wgt_ExcelGeneracionProgramacion())->render($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod__ven_prog_id']);
 
@@ -2064,27 +2471,74 @@ class Ventas_Fe_Svc_ProcesosVenta
                 $rsVentaProgramacionOrdenProduccionProducto = $this->table->Listado([
                     'id' => $id,
                     'joins' => [
-                        'programacion_orden_produccion' => true
+                        'programacion_orden_produccion' => true,
+                        'programacion' => true,
+                        'orden_produccion' => true,
+                        'archivo' => true,
+                        'orden_produccion_producto' => true,
+                        'archivo_producto' => true,
+                        'producto' => true
                     ]
                 ])['rs'][0];
 
+                $event = false;
+
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionAccion', $accion);
+                $accion->ws_bit__mod_id = MOD_VENTAS;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_VENTAS_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
+                $accion->ws_bit_entidad_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_id'];
+                $accion->ws_bit_parent_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'];;
 
-                $accion->ven_prog_acc__ven_prog_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod__ven_prog_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_id'];
-                $accion->ven_prog_acc__ven_prog_ord_prod_prodc_id = $id;
+                $this->new_bitacora = [ $estado => $rsVentaProgramacionOrdenProduccionProducto['edo_nombre']];
+
 
                 switch($rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__edo_id']){
                     case ESTADO_ELIMINADO:
-                        
-                        $accion->ven_prog_acc__edo_id = $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__edo_id'];
-                        $accion->ven_prog_acc_json_data = json_encode([
-                            'Estado' => $rsVentaProgramacionOrdenProduccionProducto['edo_nombre'],
-                        ]);
 
+                        $event = true;
+
+                        $accion->ws_bit_descripcion = 'Producto ' . ($rsVentaProgramacionOrdenProduccionProducto['ven_arc_prod_titulo'] ?? $rsVentaProgramacionOrdenProduccionProducto['ven_prod_titulo']) . ' de la Orden de Producción ' . $rsVentaProgramacionOrdenProduccionProducto['ven_arc_numero'] . '-' . $rsVentaProgramacionOrdenProduccionProducto['ven_arc_contenedor'] . ' Eliminado de la Programación de la semana N° ' . $rsVentaProgramacionOrdenProduccionProducto['ven_prog_semana'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+                        $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $this->selectTable('Bitacora', $accion);
                         $this->table->insert((array)$accion);
+
+                        //------------------------------------------------------------------------------------------------------------//
+                        // Actualizar el archivo de exportacion y las guias de produccion de la programacion de orden de produccion Main
+
+                        $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                        $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                        if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                            $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+                            $tblProduccionProgramacionOrdenProduccionGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
+
+                            $rsExportacionesProgramacionOrdenProduccionMainProducto = $tblExportacionesProgramacionOrdenProduccionMainProducto->getAllNuevo(['exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id = ' => $rsVentaProgramacionOrdenProduccionProducto['ven_prog_ord_prod_prodc_id'], 'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'], 'exp_prog_ord_prod_m_prodc__edo_id != ' => ESTADO_ELIMINADO]);
+
+                            foreach($rsExportacionesProgramacionOrdenProduccionMainProducto as $producto){
+
+                                $tblExportacionesProgramacionOrdenProduccionMainProducto->update(['exp_prog_ord_prod_m_prodc__edo_id' => ESTADO_ELIMINADO, 'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => NULL], ['conditions' => 'exp_prog_ord_prod_m_prodc_id = ?', 'bind' => [$producto['exp_prog_ord_prod_m_prodc_id'] ]]);
+
+                                if($producto['exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id']){
+
+                                    $tblProduccionProgramacionOrdenProduccionGuiaProducto->update(['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id' => NULL], ['conditions' => 'prod_prog_ord_prod_gui_prodc_id = ?', 'bind' => [$producto['exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id'] ]]);
+
+                                }
+
+                            }
+
+                            $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                        }
+
+                        //------------------------------------------------------------------------------------------------------------//
 
                         break;
                 }
@@ -2570,6 +3024,47 @@ class Ventas_Fe_Svc_ProcesosVenta
         }
     
         return json_encode([$obj]);
+    }
+
+    function obtenerPrimeraLineaHtml($html)
+    {
+        if (!$html) return '';
+
+        libxml_use_internal_errors(true);
+
+        $dom = new DOMDocument();
+        $dom->loadHTML(
+            '<meta charset="utf-8">' . $html,
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+
+        // 1️⃣ Si empieza con <p>, usar ese <p>
+        $firstP = $dom->getElementsByTagName('p')->item(0);
+        if ($firstP) {
+            $texto = trim($firstP->textContent);
+            return $this->limpiarTexto($texto);
+        }
+
+        // 2️⃣ Buscar primer nodo con texto
+        foreach ($dom->childNodes as $node) {
+            if ($node->nodeType === XML_TEXT_NODE && trim($node->textContent)) {
+                return $this->limpiarTexto($node->textContent);
+            }
+            if ($node->nodeType === XML_ELEMENT_NODE) {
+                $texto = trim($node->textContent);
+                if ($texto !== '') {
+                    return $this->limpiarTexto($texto);
+                }
+            }
+        }
+
+        return '';
+    }
+
+    function limpiarTexto($texto)
+    {
+        // Quitar saltos, tabs y espacios extra
+        return trim(preg_replace('/\s+/u', ' ', $texto));
     }
 
 }

@@ -28,6 +28,7 @@
 			$jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
 
 			$joins = [
+				'programacion_orden_produccion' => $jsonJoin->programacion_orden_produccion ?? false,
 				'estado' => $jsonJoin->estado ?? true
 			];
 			
@@ -35,6 +36,8 @@
 			
 			$sql->select()
 				->from(['_ppopg' => $this->tableName]);
+
+			if($joins['programacion_orden_produccion']){ $sql->joinLeft(['_vpop' => TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION], '_vpop.ven_prog_ord_prod_id = _ppopg.prod_prog_ord_prod_gui__ven_prog_ord_prod_id'); }
 
 			if($joins['estado']){ $sql->joinLeft(['_edo' => TBL_ESTADO], '_edo.edo_id = _ppopg.prod_prog_ord_prod_gui__edo_id', ['edo_id', 'edo_nombre', 'edo_color']); }
 

@@ -56,6 +56,7 @@ class Programacion_Fe_ListadoOrdenesPago
 		$volt->params = $params;
 		$volt->listadoOrdenesPagoPendientes = json_encode($listadoOrdenesPagoPendientes);
 		$volt->tipoUsuario = $tipoUsuario;
+		$volt->usuario = $_SESSION[FE_USER_SESSION]['usu_id'];
 
 		if ($listaTipo == 1) {
 			sendJson($volt->render(PROGRAMACION_FE_DIR . DS . 'tpl' . DS . 'listado_ordenes_pago.tpl'));

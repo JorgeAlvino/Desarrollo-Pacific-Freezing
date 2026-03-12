@@ -164,7 +164,7 @@ class Ventas_Fe_Wgt_PdfGeneracionArchivo
 		$pdf->Cell(34.8, 10,$idioma[$rsVentaArchivo['ven_arc_tipo']]['Numero'], 1, 0, 'C', true);
 		$pdf->Cell(34.8, 10,$idioma[$rsVentaArchivo['ven_arc_tipo']]['Origen'], 1, 0, 'C', true);
 		$pdf->Cell(34.8, 10,$idioma[$rsVentaArchivo['ven_arc_tipo']]['Destino'], 1, 0, 'C', true);
-		$pdf->MultiCell(34.8, 10,$idioma[$rsVentaArchivo['ven_arc_tipo']]['FechaEmbarque'], 1, 'C', true, 0);
+		$pdf->MultiCell(34.8, 10,$idioma[$rsVentaArchivo['ven_arc_tipo']]['FechaEmbarque'], 1, 'C', true, 0, '', '', true, 0, true, false, 10, 'M');
 
 		if($rsVentaArchivo['ven_arc_idioma'] == 'Español'){ 
 			$pdf->MultiCell(34.8, 10,$idioma['CondicionEmbarque'], 1, 'C', true, 1);
@@ -306,11 +306,19 @@ class Ventas_Fe_Wgt_PdfGeneracionArchivo
 
 			foreach($rsVentaArchivoProducto['rs'] as $key => $producto){
 
+
+				$descriptionProducto = ( (empty($producto['ven_arc_prod_descripcion'])) ? ( (empty($producto['ven_prod_descripcion'])) ? '----------' : $producto['ven_prod_descripcion'] ) : $producto['ven_arc_prod_descripcion'] );
+				
+				$descriptionProducto = preg_replace('/^\s*<p[^>]*>/i', '', $descriptionProducto);
+				$descriptionProducto = preg_replace('/<\/p>\s*$/i', '', $descriptionProducto);
+
 				$producto['ven_arc_prod_descripcion'] = (!empty($producto['ven_arc_prod_descripcion'])) ?  $producto['ven_arc_prod_descripcion'] : 
 				
 				'<p><br /><strong>'.((empty($producto['ven_arc_prod_titulo'])) ? ( (empty($producto['ven_prod_titulo'])) ? '-----' : $producto['ven_prod_titulo'] ) : $producto['ven_arc_prod_titulo']).'</strong>
-				<br /><em>'.( (empty($producto['ven_arc_prod_nombre'])) ? ( (empty($producto['ven_prod_nombre'])) ? '-----' : $producto['ven_prod_nombre'] ) : $producto['ven_arc_prod_nombre'] ).'</em>
-				<br />'.( (empty($producto['ven_arc_prod_descripcion'])) ? ( (empty($producto['ven_prod_descripcion'])) ? '----------' : $producto['ven_prod_descripcion'] ) : $producto['ven_arc_prod_descripcion'] )												.(($producto['ven_prod_talla']) ? '<br /><strong>'.$idioma['Talla'].': </strong>'.$producto['ven_prod_talla'] : '').'</p>';
+				<br /><em>'.( (empty($producto['ven_arc_prod_nombre'])) ? ( (empty($producto['ven_prod_nombre'])) ? '-----' : $producto['ven_prod_nombre'] ) : $producto['ven_arc_prod_nombre'] ).'</em>'
+				.'<br />'.$descriptionProducto									
+				.(($producto['ven_prod_talla']) ? '<br /><strong>'.$idioma['Talla'].': </strong>'.$producto['ven_prod_talla'] : '').'</p>';
+
 
 				if (!is_null($producto['ven_arc_prod_descripcion']) && !str_ends_with($producto['ven_arc_prod_descripcion'], '</p>')) {
 				
@@ -898,7 +906,7 @@ class Ventas_Fe_Wgt_PdfGeneracionArchivo
 					'Cuenta' => 'N° de Cuenta',
 					'Origen' => 'Origen',
 					'Destino' => 'Destino',
-					'FechaEmbarque' => 'Fecha de Embarque',
+					'FechaEmbarque' => '&nbsp;Fecha de Embarque&nbsp;',
 					'Cantidad' => 'Cantidad',
 					'Monto' => 'Importe',
 					'ArchivoDetalle' => 'Este contrato podrá ser ejecutado en dos o más ejemplares y será efectivo cuando cada parte haya ejecutado al menos un contraparte.'

@@ -27,7 +27,8 @@
 			$jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
 
 			$joins = [
-				'programacion_orden_produccion_producto_guia' => $jsonJoin->programacion_orden_produccion_producto_guia ?? false,
+				'programacion_orden_produccion_guia' => $jsonJoin->programacion_orden_produccion_guia ?? false,
+				'programacion_orden_produccion' => $jsonJoin->programacion_orden_produccion ?? false,
 				'usuario' => $jsonJoin->usuario ?? false,
 				'estado' => $jsonJoin->estado ?? true
 			];
@@ -37,7 +38,9 @@
 			$sql->select()
 				->from(['_ppopga' => $this->tableName]);
 
-			if($joins['programacion_orden_produccion_producto_guia']){ $sql->joinLeft(['_ppopg' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA], '_ppopg.prod_prog_ord_prod_gui_id = _ppopga.prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id'); }
+			if($joins['programacion_orden_produccion_guia']){ $sql->joinLeft(['_ppopg' => TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA], '_ppopg.prod_prog_ord_prod_gui_id = _ppopga.prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id'); }
+
+			if($joins['programacion_orden_produccion']){ $sql->joinLeft(['_vpop' => TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION], '_vpop.ven_prog_ord_prod_id = _ppopg.prod_prog_ord_prod_gui__ven_prog_ord_prod_id'); }
 
 			if($joins['usuario']){ $sql->joinLeft(['_usu' => TBL_USUARIO], '_usu.usu_id = _ppopga.prod_prog_ord_prod_gui_arc__usu_id', ['usu_id', 'usu_usuario']); }
 

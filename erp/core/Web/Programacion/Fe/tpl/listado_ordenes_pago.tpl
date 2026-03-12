@@ -820,6 +820,20 @@
 
 	var startPage = function() {
 
+		// {% if usuario != 1 %}
+
+		// 	$('body').dimmer({
+		// 		displayLoader: true,
+		// 		loaderVariation: 'slow orange medium elastic',
+		// 		loaderText: 'En mantenimiento...',
+		// 		closable: false
+		// 	})
+		// 	.dimmer('show')
+		// 	;
+			
+		// {% endif %}
+
+
 		$('#OP_btnNuevaOrdenPago').click(function(e) {
 			e.preventDefault();
 			location.href = '/#programacion/registro-orden-pago';

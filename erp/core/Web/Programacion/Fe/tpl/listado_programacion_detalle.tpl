@@ -180,7 +180,8 @@
       { field: "importe", title: 'Importe', width: '150px', filterable: false},
       { field: "detraccion", title: 'Detracción', width:'150px', filterable: false},
       { field: "retencion", title: 'Retención', width:'150px', filterable: false},
-      { field: "banco", title: 'Banco', width:'150px', filterable: {ui: bancoFiltro}},
+      { field: "importe_nc", title: 'NC', width:'100px', template: '#= importe_nc #', filterable: false},
+      { field: "banco", title: 'Banco', width:'200px', filterable: {ui: bancoFiltro}},
       //{ field: "observaciones", title: 'Observación', width:'80px', filterable: false},
       { field: "f_registro", title: 'F. Registro', width: '150px', format:"{0:dd/MM/yyyy}", filterable: true}
       //{ field: "h_registro", title: 'H. Registro', width: '100px', format:"{0:t}", filterable: false}

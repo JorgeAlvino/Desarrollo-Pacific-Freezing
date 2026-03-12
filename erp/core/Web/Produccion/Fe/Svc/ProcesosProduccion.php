@@ -21,12 +21,15 @@ use Greenter\Model\Sale\Document;
 class Produccion_Fe_Svc_ProcesosProduccion
 {
     private $table;
+    private $old_bitacora;
+    private $new_bitacora;
 
     protected function selectTable($table, $datos){
 
         header('Content-Type: application/json');
 
         $listTable = [
+            'Bitacora' => new Bitacora_Ds_Bitacora(),
             'Programacion' => new Ventas_Ds_VentaProgramacion(),
             'ProgramacionAccion' => new Ventas_Ds_VentaProgramacionAccion(),
             'ProgramacionOrdenProduccion' => new Ventas_Ds_VentaProgramacionOrdenProduccion(),
@@ -35,7 +38,10 @@ class Produccion_Fe_Svc_ProcesosProduccion
             'ProgramacionOrdenProduccionGuiaProducto' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto(),
             'ProgramacionOrdenProduccionGuiaArchivo' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaArchivo(),
             'ProgramacionOrdenProduccionGuiaAccion' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaAccion(),
+            'ProgramacionOrdenProduccionGuiaPrecinto' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaPrecinto(),
+            'ProgramacionOrdenProduccionGuiaPrecintoArchivo' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo(),
             'ProduccionProgramacionOrdenProduccionVersion' => new Produccion_Ds_ProduccionProgramacionOrdenProduccionVersion(),
+            'ExportacionesProgramacionOrdenProduccionMain' => new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain(),
             'Directorio' => new Main_Ds_Directorio()
         ];
 
@@ -320,10 +326,11 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $datos->prod_prog_ord_prod_gui_tamaño_xml = $upload->file_src_size;
                 $datos->prod_prog_ord_prod_gui_directorio_xml = $directorio.'/'.$name;
 
-                $datos->prod_prog_ord_prod_gui_numero_xml = ($tipoXML['datos']['numeracion']) ? $tipoXML['datos']['numeracion'] : NULL;
-                $datos->prod_prog_ord_prod_gui_fcl_xml = ($tipoXML['datos']['envio']['numero_contenedor']) ? $tipoXML['datos']['envio']['numero_contenedor'] : NULL;
-                $datos->prod_prog_ord_prod_gui_linea_xml = ($tipoXML['datos']['envio']['numero_precinto']) ? $tipoXML['datos']['envio']['numero_precinto'] : NULL;
-                $datos->prod_prog_ord_prod_gui_peso_bruto_xml = ($tipoXML['datos']['envio']['peso_bruto_total']) ? $tipoXML['datos']['envio']['peso_bruto_total'] : NULL;
+                $datos->prod_prog_ord_prod_gui_numero_xml = (!empty($tipoXML['datos']['numeracion'])) ? $tipoXML['datos']['numeracion'] : NULL;
+                $datos->prod_prog_ord_prod_gui_fcl_xml = (!empty($tipoXML['datos']['envio']['numero_contenedor'])) ? $tipoXML['datos']['envio']['numero_contenedor'] : NULL;
+                $datos->prod_prog_ord_prod_gui_linea_xml = (!empty($tipoXML['datos']['envio']['numero_precinto'])) ? $tipoXML['datos']['envio']['numero_precinto'] : NULL;
+                $datos->prod_prog_ord_prod_gui_peso_bruto_xml = (!empty($tipoXML['datos']['envio']['peso_bruto_total'])) ? $tipoXML['datos']['envio']['peso_bruto_total'] : NULL;
+                $datos->prod_prog_ord_prod_gui_observacion_xml = (!empty($tipoXML['datos']['observaciones'])) ? $tipoXML['datos']['observaciones'] : NULL;
 
                 $datos->prod_prog_ord_prod_gui__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
                 $datos->prod_prog_ord_prod_gui__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
@@ -421,12 +428,97 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
         }
 
+        if($table == 'ProgramacionOrdenProduccionGuiaPrecinto'){
+
+            if(empty($datos->prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id)){
+
+                $datos->prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id = NULL;
+                
+            }
+
+            $datos->prod_prog_ord_prod_gui_pre__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->prod_prog_ord_prod_gui_pre__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->prod_prog_ord_prod_gui_pre__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+
+        }
+
+        if($table == 'ProgramacionOrdenProduccionGuiaPrecintoArchivo'){
+
+            if($_FILES['prod_prog_ord_prod_gui_pre_arc_nombre']){
+
+                // Tipos de archivos permitidos
+                $tiposPermitidos = [
+                    'application/pdf', //.pdf
+                    'image/jpeg', //.jpeg
+                    'image/png', // .png
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', //.xlsx
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // .docx
+                ];
+
+                if (!in_array($_FILES['prod_prog_ord_prod_gui_pre_arc_nombre']['type'], $tiposPermitidos)){
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'El archivo no es permitido.']);
+                    exit();
+
+                }
+
+                $upload = new Upload($_FILES['prod_prog_ord_prod_gui_pre_arc_nombre']);
+
+                if (!$upload->uploaded) {
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'Error al subir el archivo']);
+                    exit();
+    
+                }
+
+                $name = (explode('/',$upload->file_src_pathname))[2].'_'.(new Datetime())->format('YmdHis');
+                $directorio = 'produccion' . DS . 'programacion_orden_produccion' . DS . 'guia_remision' . DS . 'precinto' . DS . 'archivo';
+    
+                $upload->file_new_name_body = $name;
+                $upload->file_new_name_ext = $upload->file_src_name_ext;
+                $upload->process(DATA_DIR . DS . $directorio);
+
+                if (!$upload->processed) {
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'Error al procesar el archivo.']);
+                    exit();
+    
+                }
+
+                $datos->prod_prog_ord_prod_gui_pre_arc_nombre = $upload->file_src_name;
+                $datos->prod_prog_ord_prod_gui_pre_arc_extension = $upload->file_src_name_ext;
+                $datos->prod_prog_ord_prod_gui_pre_arc_tipo = $upload->file_src_mime;
+                $datos->prod_prog_ord_prod_gui_pre_arc_tamaño = $upload->file_src_size;
+                $datos->prod_prog_ord_prod_gui_pre_arc_directorio = $directorio.'/'.$name;
+
+            }
+
+            $datos->prod_prog_ord_prod_gui_pre_arc__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->prod_prog_ord_prod_gui_pre_arc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->prod_prog_ord_prod_gui_pre_arc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+
+        }
+
         if($table == 'ProgramacionAccion'){
 
             $datos->ven_prog_acc__prs_id = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
             $datos->ven_prog_acc__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
             $datos->ven_prog_acc__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
             $datos->ven_prog_acc__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
+
+        }
+
+        if($table == 'Bitacora'){
+
+            $datos->ws_bit_datos_json = json_encode( $this->table->VerificarCambiosBitacora($this->old_bitacora, $this->new_bitacora));
+            $datos->ws_bit_ip = $_SESSION[FE_USER_SESSION]['__ip_local'];
+            $datos->ws_bit__prs_id = $_SESSION[FE_USER_SESSION]['__persona']['prs_id'];
+            $datos->ws_bit__usu_id = $_SESSION[FE_USER_SESSION]['usu_id'];
+            $datos->ws_bit__emp_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'];
+            $datos->ws_bit__loc_id = $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'];
 
         }
 
@@ -512,6 +604,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
         }
 
         $this->selectTable(($_POST['table']) ? $_POST['table'] : $_GET['table'], '');
+
 		
 		$rsListado = $this->table->Listado($datos, $_GET['q']);
 
@@ -535,7 +628,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
         $this->selectTable($_POST['table'], '');
 
         $rsDatos = $this->table->Listado($_POST, '');
-
+       
         if(!$rsDatos){
             
             echo json_encode(['status' => 1, 'error' => 'No se encontro el registro.']);
@@ -590,7 +683,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
                     $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
                         'params' => $this->crearParamsKendo([
                             [ 'field' => 'prod_prog_ord_prod_gui_numero_xml', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_numero_xml],
-                            [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => 7]
+                            [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
                         ])
                     ])['rs'][0];
 
@@ -611,7 +704,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
                     $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
                         'params' => $this->crearParamsKendo([
                             [ 'field' => 'prod_prog_ord_prod_gui_nombre_pdf', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_nombre_pdf],
-                            [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => 7]
+                            [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
                         ])
                     ])['rs'][0];
 
@@ -627,27 +720,61 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                 }
 
+                $this->new_bitacora = $datos;
+
                 break;
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ARCHIVO:
 
-                    $rsProduccionProgramacionOrdenProduccionGuiaArchivo = $this->table->Listado([
-                        'params' => $this->crearParamsKendo([
-                            [ 'field' => 'prod_prog_ord_prod_gui_arc_nombre', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_arc_nombre],
-                            [ 'field' => 'prod_prog_ord_prod_gui_arc__edo_id', 'operator' => 'neq', 'value' => 7]
-                        ])
-                    ])['rs'][0];
+                $rsProduccionProgramacionOrdenProduccionGuiaArchivo = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_arc_nombre', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_arc_nombre],
+                        [ 'field' => 'prod_prog_ord_prod_gui_arc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                    ])
+                ])['rs'][0];
 
-                    if($rsProduccionProgramacionOrdenProduccionGuiaArchivo){
+                if($rsProduccionProgramacionOrdenProduccionGuiaArchivo){
 
-                        unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_arc_directorio.'.'.$datos->prod_prog_ord_prod_gui_arc_extension);
+                    unlink(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_arc_directorio.'.'.$datos->prod_prog_ord_prod_gui_arc_extension);
 
-                        http_response_code(400);
-                        echo json_encode(['status' => 1, 'error' => 'Ya se encuentra registrado.']);
-                        exit();
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'Ya se encuentra registrado.']);
+                    exit();
 
-                    }
-    
-                    break;
+                }
+
+                $this->new_bitacora = $datos;
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO:
+
+                $this->new_bitacora = $datos;
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_codigo', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_pre_codigo],
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                    ])
+                ])['rs'][0];
+
+                if($rsProduccionProgramacionOrdenProduccionGuiaPrecinto){
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'El precinto ya se encuentra registrado.']);
+                    exit();
+
+                }
+
+                $this->new_bitacora = $datos;
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO:
+
+                $this->new_bitacora = $datos;
+
+                break;
             default:
                 break;
         }
@@ -666,103 +793,99 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $datos->$id]
-                    ])
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion' => true
+                    ]
                 ])['rs'][0];
 
-                $accion = new stdClass();
+                 if(!$rsProduccionProgramacionOrdenProduccionGuia){
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-
-                $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_ACTUALIZADO;
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_EDITAR;
-
-                if(!isset($datos->prod_prog_ord_prod_gui_directorio_xml) && !isset($datos->prod_prog_ord_prod_gui_directorio_pdf)){
-
-                    $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                        'Numero' => $datos->prod_prog_ord_prod_gui_numero_xml,
-                        'Fcl' => $datos->prod_prog_ord_prod_gui_fcl_xml,
-                        'Aduana' => $datos->prod_prog_ord_prod_gui_aduana_xml,
-                        'Linea' => $datos->prod_prog_ord_prod_gui_linea_xml,
-                        'PesoBruto' => $datos->prod_prog_ord_prod_gui_peso_bruto_xml
-                    ]);
-
-                    $this->table->insert((array)$accion);
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'No se encontro el registro.']);
+                    exit();
 
                 }
 
-                if($datos->prod_prog_ord_prod_gui_directorio_xml != ''){
-
-                    $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                        'NombreXml' => $datos->prod_prog_ord_prod_gui_nombre_xml,
-                        'ExtensionXml' => $datos->prod_prog_ord_prod_gui_extension_xml,
-                        'TipoXml' => $datos->prod_prog_ord_prod_gui_tipo_xml,
-                        'TamañoXml' => $datos->prod_prog_ord_prod_gui_tamaño_xml
-                    ]);
-
-                    $this->table->insert((array)$accion);
-
-                    $datosXML = self::ObtenerTipoXml(DATA_DIR . DS . $datos->prod_prog_ord_prod_gui_directorio_xml.'.'.$datos->prod_prog_ord_prod_gui_extension_xml);
-
-                    if(count($datosXML['datos']['items']) > 0){
-
-                        $tblVentaProgramacionOrdenProduccionProductoGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
-
-                        $update = $tblVentaProgramacionOrdenProduccionProductoGuiaProducto->update(['prod_prog_ord_prod_gui_prodc__edo_id' => 7], ['conditions' => 'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id = ?', 'bind' => [$rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']]]);
-
-                        foreach($datosXML['datos']['items'] as $item){
-
-                            $dataItem = [
-                                'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'],
-                                'prod_prog_ord_prod_gui_prodc_descripcion' => $item['descripcion'],
-                                'prod_prog_ord_prod_gui_prodc_peso_codigo' => $item['cantidad'],
-                                'prod_prog_ord_prod_gui_prodc__usu_id' => $_SESSION[FE_USER_SESSION]['usu_id'],
-                                'prod_prog_ord_prod_gui_prodc__emp_id' => $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'],
-                                'prod_prog_ord_prod_gui_prodc__loc_id' => $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id']
-                            ];
-
-                            $insert = $tblVentaProgramacionOrdenProduccionProductoGuiaProducto->insert($dataItem);
-
-                            $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_prodc_id = $insert;
-                            $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                                'Descripcion' => $item['descripcion'],
-                                'PesoCodigo' => $item['cantidad']
-                            ]);
-
-                            $this->table->insert((array)$accion);
-                            
-                        }
-
-                    }
-
-                    unlink(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml'].'.'.$rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_extension_xml']);
-                    unlink(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml'].'.pdf');
-
-                }
-
-                if($datos->prod_prog_ord_prod_gui_directorio_pdf != ''){
-
-                    $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                        'NombrePdf' => $datos->prod_prog_ord_prod_gui_nombre_pdf,
-                        'ExtensionPdf' => $datos->prod_prog_ord_prod_gui_extension_pdf,
-                        'TipoPdf' => $datos->prod_prog_ord_prod_gui_tipo_pdf,
-                        'TamañoPdf' => $datos->prod_prog_ord_prod_gui_tamaño_pdf
-                    ]);
-
-                    $this->table->insert((array)$accion);
-
-                    unlink(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_pdf'].'.'.$rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_extension_pdf']);
-
-                }
+                $this->old_bitacora = $rsProduccionProgramacionOrdenProduccionGuia;
+                $this->new_bitacora = $datos;
 
                 $this->selectTable('ProgramacionOrdenProduccionGuia', '');
 
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO:
 
-                //$datos->prod_prog_ord_prod_gui_numero_xml = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
-                //$datos->prod_prog_ord_prod_gui_fcl_xml = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_fcl_xml'];
-                //$datos->prod_prog_ord_prod_gui_linea_xml = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_linea_xml'];
-                //$datos->prod_prog_ord_prod_gui_peso_bruto_xml = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_peso_bruto_xml'];
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_codigo', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_pre_codigo],
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_id', 'operator' => 'neq', 'value' => $datos->prod_prog_ord_prod_gui_pre_id]
+                    ])
+                ])['rs'][0];
+
+                if($rsProduccionProgramacionOrdenProduccionGuiaPrecinto){
+
+                    http_response_code(400);
+                    echo json_encode(['status' => 1, 'error' => 'El precinto ya se encuentra registrado.']);
+                    exit();
+
+                }
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_id', 'operator' => 'eq', 'value' => $datos->prod_prog_ord_prod_gui_pre_id]
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
+                    ]
+                ])['rs'][0];
+
+                if(!empty($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']) && $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id'] != $datos->prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id){
+
+                    $this->table->update(
+                        ['prod_prog_ord_prod_gui_pre__edo_id' => ESTADO_REGISTRADO], 
+                        [
+                            'conditions' => 'prod_prog_ord_prod_gui_pre_id = ?', 
+                            'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]
+                        ]
+                    );
+
+                    $estado = $this->table->getTable()['estado'];
+
+                    $accion = new stdClass();
+
+                    $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                    $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                    $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['ven_prog_ord_prod__ven_prog_id'];
+                    $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO;
+                    $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id'];
+                    $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+                    $accion->ws_bit_descripcion = 'Restauración de precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' a estado Registrado por edición de precinto ' . $datos->prod_prog_ord_prod_gui_pre_codigo;
+                    $accion->ws_bit__acc_id = ACCION_EDITAR;
+                    $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                    $this->old_bitacora = [ $estado => 'Reemplazado' ];
+                    $this->new_bitacora = [ $estado => 'Registrado' ];
+
+                    $this->selectTable('Bitacora', $accion);
+                    $this->table->insert((array)$accion);
+
+                }
+
+                $this->old_bitacora = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto;
+                $this->new_bitacora = $datos;
+
+                $this->selectTable('ProgramacionOrdenProduccionGuiaPrecinto', NULL);
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO:
+
+                $this->old_bitacora = $this->table->getRow(['prod_prog_ord_prod_gui_prodc_id' => $datos->prod_prog_ord_prod_gui_prodc_id]);
+                $this->new_bitacora = $datos;
+
+                $this->selectTable('ProgramacionOrdenProduccionGuiaProducto', NULL);
 
                 break;
             default:
@@ -782,67 +905,61 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $id]
-                    ])
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion' => true
+                    ]
                 ])['rs'][0];
+
+                $event = false;
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_REGISTRADO;
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_CREAR;
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuia['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
+                $accion->ws_bit_descripcion = 'Registro de guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
 
-                if(!$rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml']){
-
-                    $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                        'Numero' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'],
-                        'Fcl' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_fcl_xml'],
-                        'Aduana' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_aduana_xml'],
-                        'Linea' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_linea_xml'],
-                        'PesoBruto' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_peso_bruto_xml']
-                    ]);
-
-                    $this->table->insert((array)$accion);
-
-                }
+                $this->selectTable('Bitacora', $accion);
 
                 if($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml'] != ''){
 
-                    $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                        'NombreXml' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_nombre_xml'],
-                        'ExtensionXml' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_extension_xml'],
-                        'TipoXml' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_tipo_xml'],
-                        'TamañoXml' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_tamaño_xml']
-                    ]);
-
+                    $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
                     $this->table->insert((array)$accion);
+
+                    $event = true;
 
                     $datosXML = self::ObtenerTipoXml(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml'].'.'.$rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_extension_xml']);
 
                     if(count($datosXML['datos']['items']) > 0){
 
-                        $tblVentaProgramacionOrdenProduccionProductoGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
+                        foreach($datosXML['datos']['items'] as $data){
 
-                        foreach($datosXML['datos']['items'] as $item){
+                            $item = new stdClass();
 
-                            $dataItem = [
-                                'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'],
-                                'prod_prog_ord_prod_gui_prodc_descripcion' => $item['descripcion'],
-                                'prod_prog_ord_prod_gui_prodc_peso_codigo' => $item['cantidad'],
-                                'prod_prog_ord_prod_gui_prodc__usu_id' => $_SESSION[FE_USER_SESSION]['usu_id'],
-                                'prod_prog_ord_prod_gui_prodc__emp_id' => $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'],
-                                'prod_prog_ord_prod_gui_prodc__loc_id' => $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id']
-                            ];
+                            $item->prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id =  $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                            $item->prod_prog_ord_prod_gui_prodc_descripcion = $data['descripcion'];
+                            $item->prod_prog_ord_prod_gui_prodc_peso_codigo = $data['cantidad'];
 
-                            $insert = $tblVentaProgramacionOrdenProduccionProductoGuiaProducto->insert($dataItem);
+                            $this->selectTable('ProgramacionOrdenProduccionGuiaProducto', $item);
 
-                            $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_prodc_id = $insert;
-                            $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                                'Descripcion' => $item['descripcion'],
-                                'PesoCodigo' => $item['cantidad']
-                            ]);
+                            $insert = $this->table->insert((array)$item);
+
+                            $this->new_bitacora = $item;
+
+                            $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                            $accion->ws_bit_entidad_id = $insert;
+                            $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                            $accion->ws_bit_descripcion = 'Registro de producto ' . $item->prod_prog_ord_prod_gui_prodc_descripcion . ' para guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                            $accion->ws_bit__acc_id = ACCION_CREAR;
+                            $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                            $this->selectTable('Bitacora', $accion);
 
                             $this->table->insert((array)$accion);
                             
@@ -852,8 +969,29 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                 }
 
+                if(!$event){
+
+                    $this->table->insert((array)$accion);
+
+                }
+
                 $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
                 $programacionOrdenProduccionXml = (new Produccion_Fe_Wgt_PdfGeneracionProgramacionOrdenProduccionGuiaXml())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']);
+
+                //------------------------------------------------------------------------------------------------------------//
+                // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                    $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                }
+
+                //------------------------------------------------------------------------------------------------------------//
 
                 $response =  [
                     'id' => $id, 
@@ -870,30 +1008,66 @@ class Produccion_Fe_Svc_ProcesosProduccion
                         [ 'field' => 'prod_prog_ord_prod_gui_prodc_id', 'operator' => 'eq', 'value' => $id]
                     ]),
                     'joins' => [
-                        'programacion_orden_produccion_producto_guia' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
                     ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_REGISTRADO;
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_prodc_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_CREAR;
-                $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                    'Producto' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'],
-                    'Descripcion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_descripcion'],
-                    'Peso' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_peso_codigo'],
-                    'Bulto' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_bultos_codigo'],
-                    'Empaque' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_empaque'],
-                ]);
-                
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_descripcion = 'Registro de producto ' . $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_descripcion'] . ' para guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                $this->selectTable('Bitacora', $accion);
+
                 $this->table->insert((array)$accion);
 
-                $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+                $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);               
+
+                //------------------------------------------------------------------------------------------------------------//
+                // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                    $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+
+                    $rsExportacionesProgramacionOrdenProduccionMainProducto = $tblExportacionesProgramacionOrdenProduccionMainProducto->getRowNuevo([
+                        'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                        'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id =' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']
+                    ]);
+
+                    if(!$rsExportacionesProgramacionOrdenProduccionMainProducto['exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id']){
+
+                       $tblExportacionesProgramacionOrdenProduccionMainProducto->update([
+                            'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id']
+                       ], ['conditions' => 'exp_prog_ord_prod_m_prodc_id = ?', 'bind' => [$rsExportacionesProgramacionOrdenProduccionMainProducto['exp_prog_ord_prod_m_prodc_id']] ]);
+
+                    }else{
+
+                        $tblExportacionesProgramacionOrdenProduccionMainProducto->insert([
+                            'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                            'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'],
+                            'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id']
+                        ]);
+
+                    }
+
+                    $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                }
+
+                //------------------------------------------------------------------------------------------------------------//
 
                 $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
 
@@ -905,29 +1079,137 @@ class Produccion_Fe_Svc_ProcesosProduccion
                         [ 'field' => 'prod_prog_ord_prod_gui_arc_id', 'operator' => 'eq', 'value' => $id]
                     ]),
                     'joins' => [
-                        'programacion_orden_produccion_producto_guia' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
                     ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_REGISTRADO;
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_arc_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_CREAR;
-                $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                    'Nombre' => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_nombre'],
-                    'Extension' => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_extension'],
-                    'Tipo' => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_tipo'],
-                    'Tamaño' => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_tamaño']
-                ]);
-                
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ARCHIVO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_descripcion = 'Registro de archivo ' . $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_nombre'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_BAJO;
+
+                $this->selectTable('Bitacora', $accion);
                 $this->table->insert((array)$accion);
 
                 $response =  ['id' => $id];
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_id', 'operator' => 'eq', 'value' => $id]
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
+                    ]
+                ])['rs'][0];
+
+                $event = false;
+
+                $accion = new stdClass();
+
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_descripcion = 'Registro de precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                $this->selectTable('Bitacora', $accion);
+                
+                if($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']){
+
+                    $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+                    $this->table->insert((array)$accion);
+
+                    $event = true;
+
+                    $this->selectTable('ProgramacionOrdenProduccionGuiaPrecinto', null);
+
+                    $rsOldPrecinto = $this->table->getRow(['prod_prog_ord_prod_gui_pre_id' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]);
+
+                    $estado = $this->table->getTable()['estado'];
+
+                    $this->table->update(
+                        ['prod_prog_ord_prod_gui_pre__edo_id' => ESTADO_REEMPLAZADO], 
+                        [
+                            'conditions' => 'prod_prog_ord_prod_gui_pre_id = ?', 
+                            'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]
+                        ]
+                    );
+
+                    $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id'];
+                    $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+                    $accion->ws_bit_descripcion = 'Reemplazo de precinto ' . $rsOldPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' por precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                    $accion->ws_bit__acc_id = ACCION_EDITAR;
+                    $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                    $this->old_bitacora = [ $estado => 'Registrado' ];
+                    $this->new_bitacora = [ $estado => 'Reemplazado' ];
+
+                    $this->selectTable('Bitacora', $accion);
+                    $this->table->insert((array)$accion);
+
+                }
+
+                if(!$event){
+
+                    $this->table->insert((array)$accion);
+
+                }
+                
+                $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+
+                $response = [
+                    'id' => $id, 
+                    'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
+                    'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_id'], 
+                    'programacionOrdenProduccionVersion' => $programacionOrdenProduccionVersion
+                ];
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_arc_id', 'operator' => 'eq', 'value' => $id]
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion_guia_precinto' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
+                    ]
+                ])['rs'][0];
+
+                $accion = new stdClass();
+
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc__prod_prog_ord_prod_gui_pre_id'];
+                $accion->ws_bit_descripcion = 'Registro de archivo ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_nombre'] . ' para el precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_codigo'] . ' de la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_CREAR;
+                $accion->ws_bit_impacto = IMPACTO_BAJO;
+
+                $this->selectTable('Bitacora', $accion);
+                $this->table->insert((array)$accion);
+
+                $response = ['id' => $id];
 
                 break;
             default:
@@ -948,12 +1230,175 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $id]
-                    ])
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion' => true
+                    ]
                 ])['rs'][0];
+
+                $event = false;
+
+                $accion = new stdClass();
+
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuia['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
+                $accion->ws_bit_descripcion = 'Actualización de guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_EDITAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                $this->selectTable('Bitacora', $accion);
+
+                if(!empty($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_pdf']) && empty($this->old_bitacora['prod_prog_ord_prod_gui_directorio_pdf'])){
+
+                    $event = true;
+
+                    $accion->ws_bit_descripcion = 'Registro de nuevo archivo PDF '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_nombre_pdf']. ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+
+                    $this->table->insert((array)$accion);
+
+                }
+
+                if(!empty($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_pdf']) && !empty($this->old_bitacora['prod_prog_ord_prod_gui_directorio_pdf']) && $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_pdf'] != $this->old_bitacora['prod_prog_ord_prod_gui_directorio_pdf']){
+
+                    $event = true;
+
+                    $accion->ws_bit_descripcion = 'Actualización de nuevo archivo PDF '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_nombre_pdf']. ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                    $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                    $this->table->insert((array)$accion);
+
+                    unlink(DATA_DIR . DS . $this->old_bitacora['prod_prog_ord_prod_gui_directorio_pdf'].'.'.$this->old_bitacora['prod_prog_ord_prod_gui_extension_pdf']);
+
+                    $accion->ws_bit_descripcion = 'Eliminación del PDF '. $this->old_bitacora['prod_prog_ord_prod_gui_nombre_pdf'] . ' de la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'] . ' por actualización de nuevo archivo PDF '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_nombre_pdf'];
+                    $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                    $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                    $this->old_bitacora = ['PDF' => 'Registrado'];
+                    $this->new_bitacora = ['PDF' => 'Eliminado' ];
+
+                    $this->selectTable('Bitacora', $accion);
+                    $this->table->insert((array)$accion);
+
+                }
+
+                if(!empty($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml']) && $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml'] != $this->old_bitacora['prod_prog_ord_prod_gui_directorio_xml']){
+
+                    $event = true;
+
+                    $accion->ws_bit_descripcion = 'Actualización de nuevo archivo XML '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_nombre_xml']. ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                    $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                    $this->table->insert((array)$accion);
+
+                    unlink(DATA_DIR . DS . $this->old_bitacora['prod_prog_ord_prod_gui_directorio_xml'].'.'.$this->old_bitacora['prod_prog_ord_prod_gui_extension_xml']);
+                    unlink(DATA_DIR . DS . $this->old_bitacora['prod_prog_ord_prod_gui_directorio_xml'].'.pdf');
+
+                    $accion->ws_bit_descripcion = 'Eliminación del XML y PDF '. $this->old_bitacora['prod_prog_ord_prod_gui_numero_xml'] . ' por actualización de nuevo archivo XML '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_nombre_xml'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                    $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                    $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                    $this->old_bitacora = ['XML' => 'Registrado', 'PDF' => 'Registrado'];
+                    $this->new_bitacora = [ 'XML' => 'Eliminado', 'PDF' => 'Eliminado' ];
+
+                    $this->selectTable('Bitacora', $accion);
+                    $this->table->insert((array)$accion);
+
+                    $this->selectTable('ProgramacionOrdenProduccionGuiaProducto', []);
+
+                    $estado = $this->table->getTable()['estado'];
+
+                    $rsProgramacionOrdenProduccionGuiaProductos = $this->table->Listado([
+                        'params' => $this->crearParamsKendo([
+                            [ 'field' => 'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']],
+                            [ 'field' => 'prod_prog_ord_prod_gui_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                        ])
+                    ])['rs'];
+
+                    foreach($rsProgramacionOrdenProduccionGuiaProductos as $producto){
+
+                        $this->selectTable('ProgramacionOrdenProduccionGuiaProducto', []);
+
+                        $this->table->update(['prod_prog_ord_prod_gui_prodc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'prod_prog_ord_prod_gui_prodc_id = ?', 'bind' => [$producto['prod_prog_ord_prod_gui_prodc_id']]]);
+
+                        $this->old_bitacora = [ $estado => 'Registrado' ];
+                        $this->new_bitacora = [ $estado => 'Eliminado' ];
+
+                        $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                        $accion->ws_bit_entidad_id = $producto['prod_prog_ord_prod_gui_prodc_id'];
+                        $accion->ws_bit_parent_id = $producto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'];
+                        $accion->ws_bit_descripcion  = 'Eliminación de producto ' . $producto['prod_prog_ord_prod_gui_prodc_descripcion'] . ' por actualización de nuevo archivo XML ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+        
+                        $this->selectTable('Bitacora', $accion);
+                        $this->table->insert((array)$accion);
+
+                    }
+
+                    $datosXML = self::ObtenerTipoXml(DATA_DIR . DS . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_directorio_xml'].'.'.$rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_extension_xml']);
+
+                  
+                    if(count($datosXML['datos']['items']) > 0){
+
+                        foreach($datosXML['datos']['items'] as $data){
+
+                            $item = new stdClass();
+
+                            $item->prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id =  $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                            $item->prod_prog_ord_prod_gui_prodc_descripcion = $data['descripcion'];
+                            $item->prod_prog_ord_prod_gui_prodc_peso_codigo = $data['cantidad'];
+
+                            $this->selectTable('ProgramacionOrdenProduccionGuiaProducto', $item);
+
+                            $insert = $this->table->insert((array)$item);
+
+                            $this->old_bitacora = [];
+                            $this->new_bitacora = $item;
+
+                            $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                            $accion->ws_bit_entidad_id = $insert;
+                            $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                            $accion->ws_bit_descripcion = 'Registro de producto ' . $item->prod_prog_ord_prod_gui_prodc_descripcion . ' por actualización de nuevo archivo XML ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                            $accion->ws_bit__acc_id = ACCION_CREAR;
+                            $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                            $this->selectTable('Bitacora', $accion);
+
+                            $this->table->insert((array)$accion);
+                            
+                        }
+
+                    }
+
+                }
+
+
+                if(!$event){
+                    $this->table->insert((array)$accion);
+                }
 
                 $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
                 $programacionOrdenProduccionXml = (new Produccion_Fe_Wgt_PdfGeneracionProgramacionOrdenProduccionGuiaXml())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']);
 
+                //------------------------------------------------------------------------------------------------------------//
+                // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                    $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                }
+
+                //------------------------------------------------------------------------------------------------------------//
+                
                 $response =  [
                     'id' => $id, 
                     'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
@@ -969,32 +1414,208 @@ class Produccion_Fe_Svc_ProcesosProduccion
                         [ 'field' => 'prod_prog_ord_prod_gui_prodc_id', 'operator' => 'eq', 'value' => $id]
                     ]),
                     'joins' => [
-                        'programacion_orden_produccion_producto_guia' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
                     ]
                 ])['rs'][0];
 
+
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_ACTUALIZADO;
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_prodc_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_EDITAR;
-                $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                    'Producto' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'],
-                    'Descripcion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_descripcion'],
-                    'Peso' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_peso_codigo'],
-                    'Bulto' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_bultos_codigo'],
-                    'Empaque' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_empaque'],
-                ]);
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_descripcion = 'Actualización de producto ' . $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_descripcion'] . ' para guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_EDITAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                $this->selectTable('Bitacora', $accion);
 
                 $this->table->insert((array)$accion);
 
                 $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
 
-                $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+                //------------------------------------------------------------------------------------------------------------//
+                // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                if(!$rsExportacionesProgramacionOrdenProduccionMain){
+
+                    $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+
+                    break;
+                }
+
+                if(!$rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']){
+
+                    $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+
+                    break;
+
+                }
+
+                $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+
+                $rsExportacionesProgramacionOrdenProduccionMainProducto_Aliado = $tblExportacionesProgramacionOrdenProduccionMainProducto->getRowNuevo([
+                    'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                    'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id =' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'],
+                    'exp_prog_ord_prod_m_prodc__edo_id != ' => ESTADO_ELIMINADO
+                ]);
+
+                // if(!$rsExportacionesProgramacionOrdenProduccionMainProducto_Aliado){
+
+                //     $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'valid' => 'valid'];
+
+                //     break;
+
+                // }
+
+                if($rsExportacionesProgramacionOrdenProduccionMainProducto_Aliado['exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id'] != $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']){
+
+                    // verificacion de si se usa uno disponible o se registra uno nuevo
+                    //------------------------------------------------------------------------------------------------------------------------
+                    $rsExportacionesProgramacionOrdenProduccionMainProducto = $tblExportacionesProgramacionOrdenProduccionMainProducto->getRowNuevo([
+                        'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                        'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id =' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']
+                    ]);
+
+                    if(!$rsExportacionesProgramacionOrdenProduccionMainProducto['exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id']){
+
+                        $tblExportacionesProgramacionOrdenProduccionMainProducto->update([
+                            'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'],
+                            'exp_prog_ord_prod_m_prodc_product_name' => NULL,
+                            'exp_prog_ord_prod_m_prodc_secondary_description' => NULL,
+                            'exp_prog_ord_prod_m_prodc_measure_unit' => NULL,
+                            'exp_prog_ord_prod_m_prodc_container_nro' => NULL,
+                            'exp_prog_ord_prod_m_prodc_seal_number' => NULL,
+                            'exp_prog_ord_prod_m_prodc_qty_count' => NULL,
+                            'exp_prog_ord_prod_m_prodc_net_weight' => NULL,
+                            'exp_prog_ord_prod_m_prodc_gross_weight' => NULL,
+                            'exp_prog_ord_prod_m_prodc_unit_price' => NULL,
+                            'exp_prog_ord_prod_m_prodc_amount' => NULL
+                        ], ['conditions' => 'exp_prog_ord_prod_m_prodc_id = ?', 'bind' => [$rsExportacionesProgramacionOrdenProduccionMainProducto['exp_prog_ord_prod_m_prodc_id']] ]);
+ 
+                     }else{
+ 
+                         $tblExportacionesProgramacionOrdenProduccionMainProducto->insert([
+                             'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'],
+                             'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'],
+                             'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id']
+                         ]);
+ 
+                     }
+
+                     //------------------------------------------------------------------------------------------------------------------------
+                     //Validacion del producto main, si se mantiene o se elimina
+
+                     $rsExportacionesProgramacionOrdenProduccionMainProductos = $tblExportacionesProgramacionOrdenProduccionMainProducto->getAllNuevo(['exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'], 'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id =' => $rsExportacionesProgramacionOrdenProduccionMainProducto_Aliado['exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id'], 'exp_prog_ord_prod_m_prodc__edo_id != ' => ESTADO_ELIMINADO]);
+
+
+                    $data = [
+                        'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => NULL  
+                    ];
+
+                    if(count($rsExportacionesProgramacionOrdenProduccionMainProductos) > 1){
+
+                        $data['exp_prog_ord_prod_m_prodc__edo_id'] = ESTADO_ELIMINADO;
+
+                    }
+
+                    $update = $tblExportacionesProgramacionOrdenProduccionMainProducto->update($data, ['conditions' => 'exp_prog_ord_prod_m_prodc_id = ?', 'bind' => [$rsExportacionesProgramacionOrdenProduccionMainProducto_Aliado['exp_prog_ord_prod_m_prodc_id']]]);
+
+ 
+                    //----------------------------------------------------------------------------------------------------------------------------
+
+                }
+                
+                $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                //------------------------------------------------------------------------------------------------------------//
+
+                $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_id', 'operator' => 'eq', 'value' => $id]
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
+                    ]
+                ])['rs'][0];
+
+                $event = false;
+
+                $accion = new stdClass();
+
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_descripcion = 'Actualización de precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                $accion->ws_bit__acc_id = ACCION_EDITAR;
+                $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                $this->selectTable('Bitacora', $accion);
+
+                if(!empty($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']) && $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id'] != $this->old_bitacora['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']){
+
+                    $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+                    $this->table->insert((array)$accion);
+
+                    $event = true;
+
+                    $this->selectTable('ProgramacionOrdenProduccionGuiaPrecinto', null);
+
+                    $rsOldPrecinto = $this->table->getRow(['prod_prog_ord_prod_gui_pre_id' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]);
+
+                    $estado = $this->table->getTable()['estado'];
+
+                    $this->table->update(
+                        ['prod_prog_ord_prod_gui_pre__edo_id' => ESTADO_REEMPLAZADO], 
+                        [
+                            'conditions' => 'prod_prog_ord_prod_gui_pre_id = ?', 
+                            'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]
+                        ]
+                    );
+
+                    $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id'];
+                    $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+                    $accion->ws_bit_descripcion = 'Reemplazo de precinto ' . $rsOldPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' por precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' para la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                    $accion->ws_bit__acc_id = ACCION_EDITAR;
+                    $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                    $this->old_bitacora = [ $estado => 'Registrado' ];
+                    $this->new_bitacora = [ $estado => 'Reemplazado' ];
+
+                    $this->selectTable('Bitacora', $accion);
+                    $this->table->insert((array)$accion);
+                    
+                }
+
+                if(!$event){
+                    $this->table->insert((array)$accion);
+                }
+
+                $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+
+                $response = [
+                    'id' => $id, 
+                    'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
+                    'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_id'], 
+                    'programacionOrdenProduccionVersion' => $programacionOrdenProduccionVersion
+                ];
 
                 break;
             default:
@@ -1056,13 +1677,36 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
     public function ValidarActualizarEstado($datos){
 
+        $estado = $this->table->getTable()['estado'];
+        $id = $this->table->getTable()['id'];
+
+        switch($this->table->getTable()['name']){
+            default:
+
+                $rsDatos = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => $id, 'operator' => 'eq', 'value' => $datos['id']]
+                    ])
+                ])['rs'][0];
+
+                $this->old_bitacora = [ $estado => $rsDatos['edo_nombre'] ];
+
+                break;
+
+        }
+
+        return $datos;
+
     }
 
     public function ProcesosEstadoActualizado($id){
 
+        $estado = $this->table->getTable()['estado'];
+        $name = $this->table->getTable()['name'];
+
         $response = [];
 
-        switch($this->table->getTable()['name']){
+        switch($name){
             case TBL_VENTA_PROGRAMACION:
 
                 $rsVentaProgramacion = $this->table->getRow([$this->table->getTable()['id'] => $id]);
@@ -1072,12 +1716,31 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $this->selectTable('ProgramacionAccion', $accion);
                 
                 $accion->ven_prog_acc__ven_prog_id = $id;
-                $accion->ven_prog_acc__edo_id = ESTADO_FINALIZADO;
-                $accion->ven_prog_acc_json_data = json_encode([
-                    'Estado' => 'Finalizado'
-                ]);
 
-                $this->table->insert((array)$accion);
+                switch($rsVentaProgramacion['ven_prog__edo_id']){
+                    case ESTADO_FINALIZADO:
+
+                        $accion->ven_prog_acc__edo_id = ESTADO_FINALIZADO;
+                        $accion->ven_prog_acc__acc_id = ACCION_FINALIZAR;
+                        $accion->ven_prog_acc_json_data = json_encode([
+                            'Estado' => 'Finalizado'
+                        ]);
+
+                        $this->table->insert((array)$accion);
+
+                        break;
+                    case ESTADO_ELIMINADO:
+
+                        $accion->ven_prog_acc__edo_id = ESTADO_ELIMINADO;
+                        $accion->ven_prog_acc__acc_id = ACCION_ELIMINAR;
+                        $accion->ven_prog_acc_json_data = json_encode([
+                            'Estado' => 'Eliminado'
+                        ]);
+
+                        $this->table->insert((array)$accion);
+
+                        break;
+                }
 
                 $response =  ['id' => $id];
 
@@ -1086,65 +1749,314 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $rsProduccionProgramacionOrdenProduccionGuia = $this->table->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $id]
-                    ])
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion' => true
+                    ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_EDITAR;
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuia['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
+
+                $this->new_bitacora = [ $estado => $rsProduccionProgramacionOrdenProduccionGuia['edo_nombre']];
 
                 switch($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__edo_id']){
+                    case ESTADO_REGISTRADO:
+
+                        break;
+                    case ESTADO_FINALIZADO:
+
+                        $accion->ws_bit_descripcion = 'Finalización de guía de remisión';
+                        $accion->ws_bit__acc_id = ACCION_FINALIZAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                        $this->selectTable('Bitacora', $accion);
+                      
+                        $this->table->insert((array)$accion);
+
+                        break;
                     case ESTADO_ELIMINADO:
 
-                        $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_ELIMINADO;
-                        $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                            'Estado' => 'Eliminado',
-                        ]);
+                        $accion->ws_bit_descripcion = 'Eliminación de guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+                        $accion->ws_bit_event_id = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $this->selectTable('Bitacora', $accion);
 
                         $this->table->insert((array)$accion);
 
                         $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+
+                        $tblProduccionProgramacionOrdenProduccionGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
+
+                        $estado = $tblProduccionProgramacionOrdenProduccionGuiaProducto->getTable()['estado'];
+
+                        $rsProduccionProgramacionOrdenProduccionGuiaProducto = $tblProduccionProgramacionOrdenProduccionGuiaProducto->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']],
+                                [ 'field' => 'prod_prog_ord_prod_gui_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                            ])
+                        ]);
+
+                        if($rsProduccionProgramacionOrdenProduccionGuiaProducto['total'] > 0){
+
+                            $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                            foreach($rsProduccionProgramacionOrdenProduccionGuiaProducto['rs'] as $guiaProducto){
+
+                                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                                $accion->ws_bit_descripcion = 'Eliminación de producto ' . $guiaProducto['prod_prog_ord_prod_gui_prodc_descripcion'] . ' por eliminación de guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                                $accion->ws_bit_entidad_id = $guiaProducto['prod_prog_ord_prod_gui_prodc_id'];
+                                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+
+                                $this->old_bitacora = [ $estado => $guiaProducto['edo_nombre']];
+
+                                $tblProduccionProgramacionOrdenProduccionGuiaProducto->update(['prod_prog_ord_prod_gui_prodc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'prod_prog_ord_prod_gui_prodc_id = ?', 'bind' => [$guiaProducto['prod_prog_ord_prod_gui_prodc_id']]]);
+
+                                $this->new_bitacora = [ $estado => 'Eliminado'];
+
+                                $this->selectTable('Bitacora', $accion);
+                              
+                                $this->table->insert((array)$accion);
+
+                            }
+
+                        }
+
+                        $tblProduccionProgramacionOrdenProduccionGuiaArchivo = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaArchivo();
+
+                        $estado = $tblProduccionProgramacionOrdenProduccionGuiaArchivo->getTable()['estado'];
+
+                        $rsProduccionProgramacionOrdenProduccionGuiaArchivo = $tblProduccionProgramacionOrdenProduccionGuiaArchivo->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']],
+                                [ 'field' => 'prod_prog_ord_prod_gui_arc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                            ])
+                        ]);
+
+                        if($rsProduccionProgramacionOrdenProduccionGuiaArchivo['total'] > 0){
+
+                            $accion->ws_bit_impacto = IMPACTO_BAJO;
+
+                            foreach($rsProduccionProgramacionOrdenProduccionGuiaArchivo['rs'] as $guiaArchivo){
+
+                                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ARCHIVO;
+                                $accion->ws_bit_descripcion = 'Eliminación de archivo ' . $guiaArchivo['prod_prog_ord_prod_gui_arc_nombre'] . ' por eliminación de guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                                $accion->ws_bit_entidad_id = $guiaArchivo['prod_prog_ord_prod_gui_arc_id'];
+                                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+
+                                $this->old_bitacora = [ $estado => $guiaArchivo['edo_nombre']];
+
+                                $tblProduccionProgramacionOrdenProduccionGuiaArchivo->update(['prod_prog_ord_prod_gui_arc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'prod_prog_ord_prod_gui_arc_id = ?', 'bind' => [$guiaArchivo['prod_prog_ord_prod_gui_arc_id']]]);
+
+                                $this->new_bitacora = [ $estado => 'Eliminado'];
+
+                                $this->selectTable('Bitacora', $accion);
+                              
+                                $this->table->insert((array)$accion);
+
+                            }
+
+                        }
+
+                        $tblProduccionProgramacionOrdenProduccionGuiaPrecinto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaPrecinto();
+
+                        $estadoPrecinto = $tblProduccionProgramacionOrdenProduccionGuiaPrecinto->getTable()['estado'];
+
+                        $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $tblProduccionProgramacionOrdenProduccionGuiaPrecinto->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id']],
+                                [ 'field' => 'prod_prog_ord_prod_gui_pre__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                            ])
+                        ]);
+
+                        if($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['total'] > 0){
+
+                            foreach($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['rs'] as $guiaPrecinto){
+
+                                $accion->ws_bit_impacto = IMPACTO_ALTO;
+                                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO;
+                                $accion->ws_bit_descripcion = 'Eliminación de precinto ' . $guiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' por eliminación de guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                                $accion->ws_bit_entidad_id = $guiaPrecinto['prod_prog_ord_prod_gui_pre_id'];
+                                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_id'];
+
+                                $this->old_bitacora = [ $estadoPrecinto => $guiaPrecinto['edo_nombre']];
+
+                                $tblProduccionProgramacionOrdenProduccionGuiaPrecinto->update(['prod_prog_ord_prod_gui_pre__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'prod_prog_ord_prod_gui_pre_id = ?', 'bind' => [$guiaPrecinto['prod_prog_ord_prod_gui_pre_id']]]);
+
+                                $this->new_bitacora = [ $estadoPrecinto => 'Eliminado'];
+
+                                $this->selectTable('Bitacora', $accion);
+                              
+                                $this->table->insert((array)$accion);
+
+                                $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo();
+
+                                $estadoPrecintoArchivo = $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo->getTable()['estado'];
+
+                                $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo = $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo->Listado([
+                                    'params' => $this->crearParamsKendo([
+                                        [ 'field' => 'prod_prog_ord_prod_gui_pre_arc__prod_prog_ord_prod_gui_pre_id', 'operator' => 'eq', 'value' => $guiaPrecinto['prod_prog_ord_prod_gui_pre_id']],
+                                        [ 'field' => 'prod_prog_ord_prod_gui_pre_arc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                                    ])
+                                ]);
+
+                                if($rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['total'] > 0){
+
+                                    foreach($rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['rs'] as $guiaPrecintoArchivo){
+
+                                        $accion->ws_bit_impacto = IMPACTO_BAJO;
+                                        $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO;
+                                        $accion->ws_bit_descripcion = 'Eliminación de archivo ' . $guiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_nombre'] . ' por eliminación de precinto ' . $guiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' de la guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui_numero_xml'];
+                                        $accion->ws_bit_entidad_id = $guiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_id'];
+                                        $accion->ws_bit_parent_id = $guiaPrecinto['prod_prog_ord_prod_gui_pre_id'];
+
+                                        $this->old_bitacora = [ $estadoPrecintoArchivo => $guiaPrecintoArchivo['edo_nombre']];
+
+                                        $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo->update(['prod_prog_ord_prod_gui_pre_arc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'prod_prog_ord_prod_gui_pre_arc_id = ?', 'bind' => [$guiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_id']]]);
+
+                                        $this->new_bitacora = [ $estadoPrecintoArchivo => 'Eliminado'];
+
+                                        $this->selectTable('Bitacora', $accion);
+                                      
+                                        $this->table->insert((array)$accion);
+
+                                    }
+                                }
+
+                            }
+
+                        }
+
+                        //------------------------------------------------------------------------------------------------------------//
+                        // Actualizar el archivo de exportacion de la programacion de orden de produccion Main
+
+                        $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                        $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+                        if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                            $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+
+                            foreach($rsProduccionProgramacionOrdenProduccionGuiaProducto['rs'] as $guiaProducto){
+
+                                if(!$guiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']){
+                                    continue;
+                                }
+
+                                $rsExportacionesProgramacionOrdenProduccionMainProducto = $tblExportacionesProgramacionOrdenProduccionMainProducto->getAll(['exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'], 'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id' => $guiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']]);
+
+                                if($rsExportacionesProgramacionOrdenProduccionMainProducto){
+
+                                    foreach($rsExportacionesProgramacionOrdenProduccionMainProducto as $key => $exportacionProducto){
+
+                                        if($key == 0){
+
+                                            $tblExportacionesProgramacionOrdenProduccionMainProducto->update(['exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => NULL], ['conditions' => 'exp_prog_ord_prod_m_prodc_id = ?', 'bind' => [$exportacionProducto['exp_prog_ord_prod_m_prodc_id']]]);
+
+                                            continue;
+                                        }
+
+                                        $tblExportacionesProgramacionOrdenProduccionMainProducto->update(['exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => NULL, 'exp_prog_ord_prod_m_prodc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'exp_prog_ord_prod_m_prodc_id = ?', 'bind' => [$exportacionProducto['exp_prog_ord_prod_m_prodc_id']]]);
+
+                                    }
+
+                                }
+
+                            }
+
+                            $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                        }
+
+                        //------------------------------------------------------------------------------------------------------------//
+
+
                         $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuia['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
 
                         break;
                 }
                 break;
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO:
+
                 $rsProduccionProgramacionOrdenProduccionGuiaProducto = $this->table->Listado([
                     'params' => $this->crearParamsKendo([
                         [ 'field' => 'prod_prog_ord_prod_gui_prodc_id', 'operator' => 'eq', 'value' => $id]
                     ]),
                     'joins' => [
-                        'programacion_orden_produccion_producto_guia' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
                     ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_EDITAR;
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRODUCTO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'];
+
+                $this->new_bitacora = [ $estado => $rsProduccionProgramacionOrdenProduccionGuiaProducto['edo_nombre']];
 
                 switch($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__edo_id']){
                     case ESTADO_ELIMINADO:
 
-                        $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_prodc_id = $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id'];
-                        $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_ELIMINADO;
-                        $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                            'Estado' => 'Eliminado',
-                        ]);
+                        $accion->ws_bit_descripcion = 'Eliminación de producto ' . $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_gui_prodc_descripcion'] . 'de la guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_numero_xml'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
 
+                        $this->selectTable('Bitacora', $accion);
+                      
                         $this->table->insert((array)$accion);
 
                         $programacionOrdenProduccion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
 
-                        $response =  ['id' => $id, 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+                        if(!$rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id']){
+
+                            $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+
+                            break;
+
+                        }
+
+                        $tblExportacionesProgramacionOrdenProduccionMain = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMain();
+
+                        $rsExportacionesProgramacionOrdenProduccionMain = $tblExportacionesProgramacionOrdenProduccionMain->getRowNuevo(['exp_prog_ord_prod_m__ven_prog_ord_prod_id = ' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 'exp_prog_ord_prod_m__edo_id = ' => ESTADO_REGISTRADO]);
+
+
+                        if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                            $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+
+                            $rsExportacionesProgramacionOrdenProduccionMainProducto = $tblExportacionesProgramacionOrdenProduccionMainProducto->getAllNuevo(['exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id = ' => $rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id'], 'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id =' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'], 'exp_prog_ord_prod_m_prodc__edo_id != ' => ESTADO_ELIMINADO]);
+
+                            $data = [
+                              'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => NULL  
+                            ];
+
+                            if(count($rsExportacionesProgramacionOrdenProduccionMainProducto) > 1){
+
+                                $data['exp_prog_ord_prod_m_prodc__edo_id'] = ESTADO_ELIMINADO;
+
+                            }
+
+                            $update = $tblExportacionesProgramacionOrdenProduccionMainProducto->update($data, ['conditions' => 'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id = ?', 'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc_id']]]);
+
+                            $ExportacionprogramacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                        }
+
+                        $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaProducto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
 
                         break;
                 }
@@ -1157,31 +2069,215 @@ class Produccion_Fe_Svc_ProcesosProduccion
                         [ 'field' => 'prod_prog_ord_prod_gui_arc_id', 'operator' => 'eq', 'value' => $id]
                     ]),
                     'joins' => [
-                        'programacion_orden_produccion_producto_guia' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
                     ]
                 ])['rs'][0];
 
                 $accion = new stdClass();
 
-                $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
-                
-                $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_id'];
-                $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_arc_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_id'];
-                $accion->prog_ord_prod_gui_acc__acc_id = ACCION_EDITAR;
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_ARCHIVO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc__prod_prog_ord_prod_gui_id'];
+
+                $this->new_bitacora = [ $estado => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['edo_nombre']];
 
                 switch($rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc__edo_id']){
                     case ESTADO_ELIMINADO:
 
-                        $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_ELIMINADO;
-                        $accion->prog_ord_prod_gui_acc_json_data = json_encode([
-                            'Estado' => 'Eliminado',
-                        ]);
+                        $accion->ws_bit_descripcion = 'Eliminación de archivo ' . $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_arc_nombre'] . 'de la guía de remisión '. $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_numero_xml'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_BAJO;
+
+                        $this->selectTable('Bitacora', $accion);
 
                         $this->table->insert((array)$accion);
 
                         break;
                 }
+
+                $response =  ['id' => $id, 'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui_prodc__prod_prog_ord_prod_gui_id'], 'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaArchivo['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']];
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecinto = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_id', 'operator' => 'eq', 'value' => $id]
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
+                    ]
+                ])['rs'][0];
+
+                $event = false;
+
+                $accion = new stdClass();
+
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+
+                $this->new_bitacora = [ $estado => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['edo_nombre']];
+
+                switch($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__edo_id']){
+                    case ESTADO_ELIMINADO:
+
+                        $accion->ws_bit_descripcion = 'Eliminación de precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' de la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_ALTO;
+
+                        $this->selectTable('Bitacora', $accion);
+
+                        $code_event = 'EVT_' . bin2hex(random_bytes(8));
+
+                        $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo();
+
+                        $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo = $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'prod_prog_ord_prod_gui_pre_arc__prod_prog_ord_prod_gui_pre_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_id']],
+                                [ 'field' => 'prod_prog_ord_prod_gui_pre_arc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                            ])
+                        ]);
+
+                        if($rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['total'] > 0){
+
+                            $event = true;
+
+                            $accion->ws_bit_event_id = $code_event;
+
+                            $this->table->insert((array)$accion);
+
+                            $estado = $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo->getTable()['estado'];
+
+                            foreach($rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['rs'] as $guiaPrecintoArchivo){
+
+                                $tblProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo->update(['prod_prog_ord_prod_gui_pre_arc__edo_id' => ESTADO_ELIMINADO], ['conditions' => 'prod_prog_ord_prod_gui_pre_arc_id = ?', 'bind' => [$guiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_id']]]);
+
+                                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO;
+                                $accion->ws_bit_impacto = IMPACTO_BAJO;
+                                $accion->ws_bit_descripcion = 'Eliminación de archivo ' . $guiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_nombre'] . ' por eliminación de precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' de la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                                $accion->ws_bit_entidad_id = $guiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_id'];
+                                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_id'];
+
+                                $this->old_bitacora = [ $estado => $guiaPrecintoArchivo['edo_nombre']];
+                                $this->new_bitacora = [ $estado => 'Eliminado'];
+
+                                $this->selectTable('Bitacora', $accion);
+                              
+                                $this->table->insert((array)$accion);
+
+                            }
+
+                        }
+
+                        if($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']){
+
+                            $accion->ws_bit_event_id = $code_event;
+
+                            $this->table->insert((array)$accion);
+
+                            $event = true;
+
+                            $this->selectTable('ProgramacionOrdenProduccionGuiaPrecinto', null);
+
+                            $rsOldPrecinto = $this->table->getRow(['prod_prog_ord_prod_gui_pre_id' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]);
+
+                            $estado = $this->table->getTable()['estado'];
+
+                            $this->table->update(
+                                ['prod_prog_ord_prod_gui_pre__edo_id' => ESTADO_REGISTRADO], 
+                                [
+                                    'conditions' => 'prod_prog_ord_prod_gui_pre_id = ?', 
+                                    'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id']]
+                                ]
+                            );
+
+                            $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_pre_id'];
+                            $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre__prod_prog_ord_prod_gui_id'];
+                            $accion->ws_bit_descripcion = 'Reactivación de precinto ' . $rsOldPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' por eliminación de precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_pre_codigo'] . ' de la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_numero_xml'];
+                            $accion->ws_bit__acc_id = ACCION_EDITAR;
+                            $accion->ws_bit_impacto = IMPACTO_ALTO;
+        
+                            $this->old_bitacora = [ $estado => 'Reemplazado' ];
+                            $this->new_bitacora = [ $estado => 'Registrado' ];
+        
+                            $this->selectTable('Bitacora', $accion);
+                            $this->table->insert((array)$accion);
+        
+                        }
+
+                        if(!$event){
+
+                            $this->table->insert((array)$accion);
+
+                        }
+
+                        break;
+
+                }
+
+                $programacionOrdenProduccionVersion = (new Produccion_Fe_Wgt_ExcelGeneracionProgramacionOrdenProduccion())->render($rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id']);
+
+                $response = [
+                    'id' => $id, 
+                    'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
+                    'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaPrecinto['prod_prog_ord_prod_gui_id'], 
+                    'programacionOrdenProduccionVersion' => $programacionOrdenProduccionVersion
+                ];
+
+                break;
+            case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO:
+
+                $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'prod_prog_ord_prod_gui_pre_arc_id', 'operator' => 'eq', 'value' => $id]
+                    ]),
+                    'joins' => [
+                        'programacion_orden_produccion_guia_precinto' => true,
+                        'programacion_orden_produccion_guia' => true,
+                        'programacion_orden_produccion' => true
+                    ]
+                ])['rs'][0];
+
+
+                $accion = new stdClass();
+
+                $accion->ws_bit__mod_id = MOD_PRODUCCION;
+                $accion->ws_bit_sub__mod_id = MOD_SUB_PRODUCCION_PROGRAMACION;
+                $accion->ws_bit_root_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['ven_prog_ord_prod__ven_prog_id'];
+                $accion->ws_bit_entidad = TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_GUIA_PRECINTO_ARCHIVO;
+                $accion->ws_bit_entidad_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_id'];
+                $accion->ws_bit_parent_id = $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc__prod_prog_ord_prod_gui_pre_id'];
+
+                $this->new_bitacora = [ $estado => $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['edo_nombre']];
+
+                switch($rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc__edo_id']){
+                    case ESTADO_ELIMINADO:
+
+                        $accion->ws_bit_descripcion = 'Eliminación de archivo ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_arc_nombre'] . ' para el precinto ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_pre_codigo'] . ' de la guía de remisión ' . $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_numero_xml'];
+                        $accion->ws_bit__acc_id = ACCION_ELIMINAR;
+                        $accion->ws_bit_impacto = IMPACTO_BAJO;
+
+                        $this->selectTable('Bitacora', $accion);
+
+                        $this->table->insert((array)$accion);
+
+                        break;
+                }
+
+                $response = [
+                    'id' => $id, 
+                    'programacionOrdenProduccion' => $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'], 
+                    'programacionOrdenProduccionGuia' => $rsProduccionProgramacionOrdenProduccionGuiaPrecintoArchivo['prod_prog_ord_prod_gui_id']
+                ];
 
                 break;
             case TBL_PRODUCCION_PROGRAMACION_ORDEN_PRODUCCION_VERSION:
@@ -1196,12 +2292,12 @@ class Produccion_Fe_Svc_ProcesosProduccion
                 $tblProduccionProgramacionOrdenProduccionGuia = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuia();
                 $rsProduccionProgramacionOrdenProduccionGuia = $tblProduccionProgramacionOrdenProduccionGuia->Listado([
                     'params' => $this->crearParamsKendo([
-                        [ 'field' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prodc_id']],
+                        [ 'field' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id']],
                         [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
                     ])
                 ]);
 
-                $tblProduccionProgramacionOrdenProduccionGuia->update(['prod_prog_ord_prod_gui__edo_id' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__edo_id']], ['conditions' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id = ? and prod_prog_ord_prod_gui__edo_id != ?', 'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prodc_id'], ESTADO_ELIMINADO]]);
+                $tblProduccionProgramacionOrdenProduccionGuia->update(['prod_prog_ord_prod_gui__edo_id' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__edo_id']], ['conditions' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id = ? and prod_prog_ord_prod_gui__edo_id != ?', 'bind' => [$rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id'], ESTADO_ELIMINADO]]);
 
                 if($rsProduccionProgramacionOrdenProduccionGuia['total'] > 0){
 
@@ -1215,7 +2311,93 @@ class Produccion_Fe_Svc_ProcesosProduccion
 
                 }
 
-                $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prodc_id']);
+                switch($rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__edo_id']){
+                    case ESTADO_FINALIZADO:
+
+                        $this->selectTable('ExportacionesProgramacionOrdenProduccionMain', null);
+
+                        $rsExportacionesProgramacionOrdenProduccionMain = $this->table->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'exp_prog_ord_prod_m__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id']],
+                                [ 'field' => 'exp_prog_ord_prod_m__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                            ])
+                        ])['rs'][0];
+
+                        if($rsExportacionesProgramacionOrdenProduccionMain){
+
+                            $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsExportacionesProgramacionOrdenProduccionMain['exp_prog_ord_prod_m_id']);
+
+                            return $response;
+
+                        }
+
+                        $newMain = $this->table->insert([
+                            'exp_prog_ord_prod_m__ven_prog_ord_prod_id'   => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id'],
+                            'exp_prog_ord_prod_m__usu_id' => $_SESSION[FE_USER_SESSION]['usu_id'],
+                            'exp_prog_ord_prod_m__prs_id' => $_SESSION[FE_USER_SESSION]['__persona']['prs_id']
+                        ]);
+
+                        if($newMain){
+
+                            $tblVentaProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
+
+                            $rsVentaProgramacionOrdenProduccionProducto = $tblVentaProgramacionOrdenProduccionProducto->Listado([ 
+                                'params' => $this->crearParamsKendo([
+                                    [ 'field' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id']],
+                                    [ 'field' => 'ven_prog_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                                ])
+                            ]);
+
+                            $tblProduccionProgramacionOrdenProduccionGuiaProducto = new Produccion_Ds_ProduccionProgramacionOrdenProduccionGuiaProducto();
+
+                            $rsProduccionProgramacionOrdenProduccionGuiaProducto = $tblProduccionProgramacionOrdenProduccionGuiaProducto->Listado([
+                                'params' => $this->crearParamsKendo([
+                                    [ 'field' => 'prod_prog_ord_prod_gui__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id']],
+                                    [ 'field' => 'prod_prog_ord_prod_gui_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                                    [ 'field' => 'prod_prog_ord_prod_gui__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                                ]),
+                                'joins' => [
+                                    'programacion_orden_produccion_guia' => true
+                                ]
+                            ])['rs'];
+
+                            if($rsVentaProgramacionOrdenProduccionProducto['total'] > 0){
+
+                                $tblExportacionesProgramacionOrdenProduccionMainProducto = new Exportaciones_Ds_ExportacionesProgramacionOrdenProduccionMainProducto();
+
+                                foreach($rsVentaProgramacionOrdenProduccionProducto['rs'] as $key => $producto){
+
+                                    $guia_productos = array_keys(array_column($rsProduccionProgramacionOrdenProduccionGuiaProducto, 'prod_prog_ord_prog_gui_prodc__ven_prog_ord_prod_prodc_id'), $producto['ven_prog_ord_prod_prodc_id']);
+
+                                    $guia_productos = $guia_productos ?: ['-'];
+
+                                    foreach ($guia_productos as $item) {
+
+                                        $guia_producto = $rsProduccionProgramacionOrdenProduccionGuiaProducto[$item];
+
+                                        $tblExportacionesProgramacionOrdenProduccionMainProducto->insert([
+                                            'exp_prog_ord_prod_m_prodc__exp_prog_ord_prod_m_id' => $newMain,
+                                            'exp_prog_ord_prod_m_prodc__ven_prog_ord_prod_prodc_id' => $producto['ven_prog_ord_prod_prodc_id'],
+                                            'exp_prog_ord_prod_m_prodc__prod_prog_ord_prod_gui_prodc_id' => $guia_producto['prod_prog_ord_prod_gui_prodc_id']
+                                        ]);
+                    
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                        $programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($newMain);
+
+                        return $response;
+
+                        break;
+
+                }
+
+                //$programacionOrdenProduccionMain = (new Exportaciones_Fe_Wgt_ExcelGeneracionMain())->render($rsProduccionProgramacionOrdenProduccionGuiaVersion['prod_prog_ord_prodc_v__ven_prog_ord_prod_id']);
 
                 break;
         }
@@ -1223,11 +2405,12 @@ class Produccion_Fe_Svc_ProcesosProduccion
         return $response;
 
     }
+    
 
     //-------------------------------------------------------------------------------------------------------------------//
 
     /* Aqui es la función para mostrar los archivos generados guardados en (DATA_DIR . DS . ventas) */
-
+    
     public function PointPdfViewer(){
 
 
@@ -1313,7 +2496,7 @@ class Produccion_Fe_Svc_ProcesosProduccion
             $rsProduccionProgramacionOrdenProduccionVersion = $tblProduccionProgramacionOrdenProduccionVersion->Listado([
                 'params' => $this->crearParamsKendo([
                     [ 'field' => 'prod_prog_ord_prodc_v__edo_id', 'operator' => 'neq', 'value' => '7'],
-                    [ 'field' => 'prod_prog_ord_prodc_v__ven_prog_ord_prodc_id', 'operator' => 'eq', 'value' => $_GET['ProgramacionOrdenProduccion']]
+                    [ 'field' => 'prod_prog_ord_prodc_v__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $_GET['ProgramacionOrdenProduccion']]
                 ])
             ])['rs'][0];
 
@@ -1406,6 +2589,85 @@ class Produccion_Fe_Svc_ProcesosProduccion
         header('Content-Transfer-Encoding: binary');
         header('Cache-Control: must-revalidate');
         header('Content-Length: '.filesize($file));
+            
+        try{
+            $page = file_get_contents($file);
+            echo $page;
+            header('Set-Cookie: fileDownload=true; path=/');
+        }catch(Exception $e){
+            header('Set-Cookie: fileDownload=false; path=/');	
+        }
+            
+        exit();
+        
+    }
+
+    public function DescargarArchivoPrecinto(){
+
+        if($_POST['idFile'] && $_POST['idFile'] == ''){
+
+            exit();
+
+        }
+
+        $this->selectTable($_POST['table'], '');
+
+        $rsArchivo = $this->table->getRow([ $this->table->getTable()['id'] => $_POST['idFile'] ]);
+
+        // $rsArchivo = $this->table->Listado([
+        //     'params' => $this->crearParamsKendo([
+        //         [ 'field' => 'prod_prog_ord_prod_gui_arc_id', 'operator' => 'eq', 'value' => $_POST['idFile']]
+        //     ]),
+        //     'joins' => [
+        //         'programacion_orden_produccion_producto_guia' => true,
+        //     ]
+        // ])['rs'][0];
+
+        // if(!$rsArchivo){
+
+        //     http_response_code(404);
+        //     echo json_encode(['status' => 1, 'error' => 'Archivo no encontrado.']);
+        //     exit();
+
+        // }
+
+        // $accion = new stdClass();
+
+        // $this->selectTable('ProgramacionOrdenProduccionGuiaAccion', $accion);
+        
+        // $accion->prog_ord_prod_gui_acc__prog_ord_prod_id = $rsArchivo['prod_prog_ord_prod_gui__ven_prog_ord_prod_id'];
+        // $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_id = $rsArchivo['prod_prog_ord_prod_gui_id'];
+        // $accion->prog_ord_prod_gui_acc__prod_prog_ord_prod_gui_arc_id = $rsArchivo['prod_prog_ord_prod_gui_arc_id'];
+        // $accion->prog_ord_prod_gui_acc__acc_id = ACCION_DESCARGAR;
+        // $accion->prog_ord_prod_gui_acc__edo_id = ESTADO_REGISTRADO;
+        // $accion->prog_ord_prod_gui_acc_json_data = json_encode([
+        //     'Estado' => 'Descargado',
+        // ]);
+
+        // $this->table->insert((array)$accion);
+        
+
+        $file = DATA_DIR . DS . $rsArchivo['prod_prog_ord_prod_gui_pre_arc_directorio'].'.'.$rsArchivo['prod_prog_ord_prod_gui_pre_arc_extension'];
+
+        if (!file_exists($file)) {
+            http_response_code(404);
+            exit('Archivo no encontrado');
+        }
+
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+        
+
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="'.$rsArchivo['prod_prog_ord_prod_gui_pre_arc_nombre'].'"');
+        header('Content-Transfer-Encoding: binary');
+        header('Content-Length: '.filesize($file));
+        header('Cache-Control: must-revalidate');
+        $mime = mime_content_type($file);
+        header('Content-Type: ' . $mime);
+        
             
         try{
             $page = file_get_contents($file);
@@ -1537,80 +2799,6 @@ class Produccion_Fe_Svc_ProcesosProduccion
         exit();
     }
 
-    // function registroXml(){
-
-    //     header('Content-Type: application/json');
-
-    //     $archivos = [];
-
-    //     foreach($_FILES['file'] as $key => $files){
-
-    //         foreach($files as $llave => $file){
-
-    //             $archivos[$llave][$key] = $file;
-
-    //         }
-        	
-    //     }
-
-    //     foreach($archivos as $archivo){
-
-    //         if($archivo['type'] == 'text/xml'){
-
-    //             $tipoXML = self::ObtenerTipoXml($archivo['tmp_name']);
-
-    //         }
-
-    //         var_dump($tipoXML);
-
-    //     }
-
-    //     exit();
-
-    //     $date = new DateTime('now');
-
-    //     $temps = [];
-
-    //     foreach($archivos as $archivo){
-
-    //         $arc = new Upload($archivo);
-
-    //         if ($arc->uploaded) {
-    //             $arc->file_new_name_body = strtolower(substr($arc->file_src_pathname, 4)).'_'.$date->format('YmdHis');
-    //             $arc->file_new_name_ext = $arc->file_src_name_ext;
-    //             $arc->process(DATA_DIR . DS . 'tmp');
-    
-    //             if ($arc->processed) {
-
-    //                 $temps[] = [
-    //                     'name' => str_replace ( ["|", ",", "$","&","%",'"',"'","!"], '', $arc->file_src_name),
-    //                     'temp' => $arc->file_dst_pathname,
-    //                     'isImage' => $arc->file_is_image
-    //                 ];
-                    
-    //                 $arc->Clean();
-    //             }
-    //         }
-
-    //     }
-
-    //     $xmls = [];
-
-    //     foreach($temps as $key => $temp){
-
-    //         $content = file_get_contents($temp['temp']);
-            
-	// 		$destpatchParser = new DespatchParser();
-	// 		$rsDocumento = $destpatchParser->parse($content);
-
-
-    //     }
-        
-    //     echo json_encode([ 'status' => 2, 'success' => 'Archivos subidos correctamente', 'xmls' => $temps]);
-    //     exit();
-
-
-    // }
 
     protected static function ObtenerTipoXml($xmlTemp){
 

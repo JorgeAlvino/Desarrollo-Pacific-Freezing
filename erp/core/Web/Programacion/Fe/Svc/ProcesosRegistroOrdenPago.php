@@ -2,6 +2,67 @@
 
 class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 {
+
+	private $table;
+
+	protected function selectTable($table, $datos){
+
+        $listTable = [
+          'DestinatarioCuenta' => new Documentos_Ds_DcnDestinatarioCuenta(),
+		  'Localidad' => new Main_Ds_Localidad(),
+		  'EmpresaOrganizacion' => new Empresas_Ds_EmpresaOrganizacion(),
+		  'PeriodoIso' => new Main_Ds_PeriodoSemanaIso(),
+		  'TipoPago' => new Programacion_Ds_PrpTipoPago(),
+		  'FormaPago' => new Programacion_Ds_PrpFormaPago(),
+		  'TipoMoneda' => new Facturacion_Ds_FctTipoMoneda(),
+		  'TipoProceso' => new Programacion_Ds_PrpTipoProceso(),
+		  'ProgramacionDetalle' => new Programacion_Ds_PrpProgramacionDetalle(),
+        ];
+
+        if (array_key_exists($table, $listTable)) {
+            $this->table = $listTable[$table];
+        } else {
+            http_response_code(400);
+            echo json_encode(['status' => 1, 'error' => 'Table no reconocida: ' . $table]);
+            exit();
+        }
+
+        return $datos;
+
+    }
+
+	public function ListadoDatos(){
+		
+		header('Content-Type: application/json');
+			
+		$callback = $_GET['callback'];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
+           $datos = $_POST;
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && !empty($_GET)) {
+           $datos = $_GET;
+        } else {
+            echo json_encode(['status' => 1, 'error' => 'No se recibieron datos o el método no es POST/GET.']);
+            exit();
+        }
+
+        $this->selectTable(($_POST['table']) ? $_POST['table'] : $_GET['table'], '');
+		
+		$rsListado = $this->table->Listado($datos, $_GET['q']);
+
+		if($_GET['q']){
+
+			echo json_encode(['data' => $rsListado['rs'], 'count' => $rsListado['total'] ]);
+			exit();
+
+		}
+			
+		echo $callback . '(' . json_encode(['data' => $rsListado['rs'], 'count' => $rsListado['total'] ]) . ')';
+		
+	}
+
+
+
 	public function listadoPagosRegistrados()
 	{
 		echo (new Programacion_Fe_Wgt_ListadoPagosParaOrdenPago())->render();
@@ -33,12 +94,13 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 		$listaPagosPendientes = [];
 
 		if (count($rsPagosPendientes['rs']) > 0) {
-			foreach ($rsPagosPendientes['rs'] as $item) {
-				if ($item['dcc_id'] != '') { // ES UNA CUOTA
+			foreach ($rsPagosPendientes['rs'] as $key => $item) {
+				if ($item['dcc_id']) { // ES UNA CUOTA
 					$semanaPago = $item['pdi_numero_cuota'];
 					$numeroCuota = $item['dcc_numero'];
 				} else {
-					$semanaPago = $item['pdi_numero'];
+
+					$semanaPago = $item['_do_pdi_numero'];
 					$numeroCuota = '- - -';
 				}
 
@@ -64,7 +126,7 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 					<i class="material-icons action-icon ROP_btnEditarCuenta" role="button" data-id="' . $item['dcu_id'] . '" title="Editar banco">edit</i>
 				';
 
-				$listaPagosPendientes[] =	[
+				$listaPagosPendientes[$key] =	[
 					'id_pago' 				=> $item['pgd_id'],
 					'tipo_documento' 		=> $item['tdo_nombre'],
 					'fondo_codigo' 			=> $item['fon_codigo'],
@@ -77,7 +139,8 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 					'tipo_pago'				=> $item['ptp_nombre'],
 					'forma_pago'			=> $item['pfp_nombre'],
 					'tipo_moneda'			=> $item['tim_codigo'],
-					'importe' 				=> $item['tim_simbolo'] . ' ' . $item['pgd_monto_pago'],
+					//'importe' 				=> $item['tim_simbolo'] . ' ' . $item['pgd_monto_pago'],
+					'importe' 				=> $item['tim_simbolo'] . ' ' . $item['op_importe'],
 					'banco' 				=> $banco,
 					'tpl_banco'				=> $tplBanco,
 					'tipo_cuenta'			=> $tipoCuenta,
@@ -90,7 +153,42 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 					//agregado para n.modulo
 					'id_or_pago'			=> $idOrPago,
 					'doc_bloqueo'			=> $item['dcu_bloqueo'],
+					'importe_nc'            => 0,
+                    'importe_nd'            => 0,
+					'importe_neto'          => 0
 				];
+
+				if($item['dcu_nota_dcu_id']){
+
+                    $tblDcnDocumento = new Documentos_Ds_DcnDocumento();
+
+                    $item['dcu_nota_dcu_id'] = explode(',',str_replace(["[", "]", '"'], "", $item['dcu_nota_dcu_id']));
+
+                    foreach($item['dcu_nota_dcu_id'] as $nota){
+
+                        $rsNota = $tblDcnDocumento->getRow(['dcu_id' => $nota]);
+
+                        if (in_array($rsNota['dcu_tdo_id'], [15, 16])) { // 15: nota de credito electronico | 16: nota de credito manual
+
+                            $item['dcu_importe_neto'] += $rsNota['dcu_importe_aplicado'];
+                            $listaPagosPendientes[$key]['importe_nc'] += $rsNota['dcu_importe_aplicado'];
+                        }
+
+                        if (in_array($rsNota['dcu_tdo_id'], [17, 18])) { // 17: nota de debito electronico | 18: nota de debito manual
+
+                            $item['dcu_importe_neto'] -= $rsNota['dcu_importe_aplicado'];
+
+                            $listaPagosPendientes[$key]['importe_nd'] += $rsNota['dcu_importe_aplicado'];
+                            
+                        }
+
+                    }
+
+                    $listaPagosPendientes[$key]['importe_neto'] = $item['tim_simbolo'] . ' ' . $item['dcu_importe_neto'];
+                    $listaPagosPendientes[$key]['importe_nc'] = $item['tim_simbolo'] . ' ' . $listaPagosPendientes[$key]['importe_nc'];
+                    $listaPagosPendientes[$key]['importe_nd'] = $item['tim_simbolo'] . ' ' . $listaPagosPendientes[$key]['importe_nd'];
+
+                }
 			}
 		}
 
@@ -165,7 +263,8 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 					'tipo_pago'			=> $item['ptp_nombre'],
 					'forma_pago'		=> $item['pfp_nombre'],
 					'tipo_moneda'		=> $item['tim_codigo'],
-					'importe' 			=> $item['tim_simbolo'] . ' ' . $item['pgd_monto_pago'],
+					//'importe' 			=> $item['tim_simbolo'] . ' ' . $item['pgd_monto_pago'],
+					'importe' 			=> $item['tim_simbolo'] . ' ' . $item['op_importe'],
 					'banco' 			=> $banco,
 					'tipo_cuenta'		=> $tipoCuenta,
 					'semana'			=> $semanaPago,
@@ -243,113 +342,72 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 	public function guardarOrdenPago()
 	{
 		header('Content-Type: application/json');
+		
+		$datos = json_decode($_POST['datos']);
 
-		if ($_POST['OP_iptIdCuentaBancaria'] == '') {
-			$error['OP_iptIdCuentaBancaria'] = 'Seleccione una cuenta bancaria';
-		}
+		$data = [];
 
-		if ($_POST['OP_iptLocalidadOrdenPago'] == 0) {
-			$error['OP_iptLocalidadOrdenPago'] = 'Seleccione una localidad';
-		}
-
-		if ($_POST['OP_iptSemanaOrdenPago'] == 0) {
-			$error['OP_iptSemanaOrdenPago'] = 'Seleccione una semana';
-		}
-
-		if ($_POST['OP_iptTipoPago'] == 0) {
-			$error['OP_iptTipoPago'] = 'Seleccione un tipo de pago';
-		}
-
-		if ($_POST['OP_iptFormaPago'] == 0) {
-			$error['OP_iptFormaPago'] = 'Seleccione una forma de pago';
-		}
-
-		if ($_POST['OP_iptIdEntidadFinanciera'] == 0) {
-			$error['OP_iptIdEntidadFinanciera'] = 'Seleccione una entidad financiera';
-		} else {
-			if ($_POST['OP_iptIdEntidadFinanciera'] == 5) // Si es BBVA
-			{
-				if ($_POST['OP_iptTipoProceso'] == 0) {
-					$error['OP_iptTipoProceso'] = 'Seleccione un tipo de proceso';
-				} elseif ($_POST['OP_iptTipoProceso'] == 2) // Si es hora
-				{
-					if ($_POST['OP_iptHoraProceso'] == 'A') {
-						$error['OP_iptHoraProceso'] = 'Seleccione una hora de proceso';
-					}
-				} elseif ($_POST['OP_iptTipoProceso'] == 3) {
-					if ($_POST['OP_iptFechaProceso'] == '') {
-						$error['OP_iptFechaProceso'] = 'Ingrese una fecha de proceso';
-					}
-				}
-			}
-		}
-
-		if ($_POST['OP_iptIdTipoMoneda'] == 0) {
-			$error['OP_iptIdTipoMoneda'] = 'Seleccione un tipo de moneda';
-		}
-
-		if (count($_SESSION['_preparePagosOrdenPago']['detalle']) <= 0) {
-			$error['detalle_cargo'] = 'Agrege al menos un pago';
-		}
-
-		if (count($error) > 0) {
-			echo json_encode(['status' => 1, 'error' => $error]);
-			exit();
+		foreach ($datos as $item) {
+			$data[$item->name] = $item->value;
 		}
 
 		$tblPeriodo = new Main_Ds_Periodo();
 		$tblPrpOrdenPago = new Programacion_Ds_PrpOrdenPago();
 
 		$rsPeriodo = $tblPeriodo->getPeriodoActual();
-		$correlativo = $tblPrpOrdenPago->getCorrelativo($_POST['OP_iptIdEmpresaOrdenPago']);
-
-		$listaPagosOrdenPago = $_SESSION['_preparePagosOrdenPago']['detalle'];
+		$correlativo = $tblPrpOrdenPago->getCorrelativo($_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id']);
+		
 		$codigoOrdenPago = $rsPeriodo['prd_periodo'] . '-' . str_pad((int)$correlativo + 1, 8, "0", STR_PAD_LEFT);
 		$fechaRegistro = new DateTime();
 		$fechaProceso = DateTime::createFromFormat('d/m/Y', $_POST['OP_iptFechaProceso']);
 
 		$datosOrdenPago = [
 			'pop_prd_id' 					=> $rsPeriodo['prd_id'],
-			'pop_pdi_id' 					=> $_POST['OP_iptSemanaOrdenPago'],
+			'pop_pdi_id' 					=> $data['semana_orden'],
 			'pop_correlativo' 				=> (int)$correlativo + 1,
 			'pop_codigo' 					=> $codigoOrdenPago,
-			'pop_emp_id' 					=> $_POST['OP_iptIdEmpresaOrdenPago'],
-			'pop_loc_id' 					=> $_POST['OP_iptLocalidadOrdenPago'],
-			'pop_ptp_id' 					=> $_POST['OP_iptTipoPago'],
-			'pop_pfp_id' 					=> $_POST['OP_iptFormaPago'],
-			'pop_efi_id' 					=> $_POST['OP_iptIdEntidadFinanciera'],
-			'pop_tim_id' 					=> $_POST['OP_iptIdTipoMoneda'],
-			'pop_ddc_id' 					=> $_POST['OP_iptIdCuentaBancaria'],
-			'pop_comentario' 				=> $_POST['OP_iptComentario'],
+			'pop_emp_id' 					=> $_SESSION[FE_USER_SESSION]['__persona_empresa_entorno_trabajo']['emp_id'],
+			'pop_loc_id' 					=> $_SESSION[FE_USER_SESSION]['__persona_empresa_organizacion_entorno_trabajo']['emo_loc_id'],
+			'pop_ptp_id' 					=> $data['tipo_pago'],
+			'pop_pfp_id' 					=> $data['forma_pago'],
+			'pop_efi_id' 					=> $data['entidad_financiera'],
+			'pop_tim_id' 					=> $data['tipo_moneda'],
+			'pop_ddc_id' 					=> $data['cuenta_debito'],
+			'pop_comentario' 				=> $data['comentario'],
 			'pop_fecha_registro' 			=> $fechaRegistro->format('Y-m-d'),
 			'pop_hora_registro' 			=> $fechaRegistro->format('H:i:s'),
 			'pop_usu_id_creador' 			=> $_SESSION[FE_USER_SESSION]['usu_id'],
 			'pop_prs_id_creador' 			=> $_SESSION[FE_USER_SESSION]['usu_prs_id'],
 			'pop_estado' 					=> 0,
-			'pop_tip_id'					=> $_POST['OP_iptTipoProceso']
+			'pop_tip_id'					=> $data['tipo_proceso'],
+			'pop_hora_proceso'				=> isset($data['hora_proceso']) ? $data['hora_proceso'] : null,
+			'pop_fecha_proceso'				=> isset($data['fecha_proceso']) ? DateTime::createFromFormat('d/m/Y', $data['fecha_proceso'])->format('Y-m-d') : null,	
 		];
 
-		if ($_POST['OP_iptTipoProceso'] == 2) // Si es hora
-		{
-			$datosOrdenPago['pop_hora_proceso'] = $_POST['OP_iptHoraProceso'];
-		} elseif ($_POST['OP_iptTipoProceso'] == 3) // Si es fecha
-		{
-			$datosOrdenPago['pop_fecha_proceso'] = $fechaProceso->format('Y-m-d');
-		}
+		// if ($_POST['OP_iptTipoProceso'] == 2) // Si es hora
+		// {
+		// 	$datosOrdenPago['pop_hora_proceso'] = $_POST['OP_iptHoraProceso'];
+		// } elseif ($_POST['OP_iptTipoProceso'] == 3) // Si es fecha
+		// {
+		// 	$datosOrdenPago['pop_fecha_proceso'] = $fechaProceso->format('Y-m-d');
+		// }
 
 		$idOrdenPago = $tblPrpOrdenPago->insert($datosOrdenPago);
 		
-		try {
-			//Completar tarea de registrado
-            $tblTarea = new Tareas_Ds_Tarea();
-			$tblTarea->crearTarea($idOrdenPago,'', HITO_PROGRAMACION_ORDEN_PAGO_REGISTRADO, MOD_SUB_ORDENES_PAGO);
-        } catch (\Throwable $th) {
-			$fd = fopen(DOC_ROOT . DS . 'tarea.log', "a");	
-			$str = $th->getMessage();
-			fwrite($fd, $th->getMessage() . "\n\n");
-			fclose($fd);
+		// try {
+		// 	//Completar tarea de registrado
+        //     $tblTarea = new Tareas_Ds_Tarea();
+		// 	$tblTarea->crearTarea($idOrdenPago,'', HITO_PROGRAMACION_ORDEN_PAGO_REGISTRADO, MOD_SUB_ORDENES_PAGO);
+
+		// 	var_dump('id');
+		// 	exit();
+        // } catch (\Throwable $th) {
+		// 	$fd = fopen(DOC_ROOT . DS . 'tarea.log', "a");	
+		// 	$str = $th->getMessage();
+		// 	fwrite($fd, $th->getMessage() . "\n\n");
+		// 	fclose($fd);
         	
-        }
+        // }
 
 		if ($idOrdenPago !== FALSE) {
 			global $scs;
@@ -361,7 +419,7 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 
 			$tblPrpOrdenPagoDetalle = new Programacion_Ds_PrpOrdenPagoDetalle();
 
-			foreach ($listaPagosOrdenPago as $item) {
+			foreach ($data['pagos'] as $item) {
 				$datosOrdenPagoDetalle = [
 					'ppd_pop_id' 					=> $idOrdenPago,
 					'ppd_pgd_id' 					=> $item,
@@ -383,8 +441,6 @@ class Programacion_Fe_Svc_ProcesosRegistroOrdenPago
 				}
 			}
 		}
-
-		unset($_SESSION['_preparePagosOrdenPago']);
 
 		$response = array('status' => 2);
 

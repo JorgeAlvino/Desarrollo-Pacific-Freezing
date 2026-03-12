@@ -12,7 +12,12 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
 
 		$tblVentaProgramacionOrdenProduccion = new Ventas_Ds_VentaProgramacionOrdenProduccion();
 		
-		$rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->Listado(['id' => $id, 'joins' => [
+		$rsVentaProgramacionOrdenProduccion = $tblVentaProgramacionOrdenProduccion->Listado([
+        'params' => $this->crearParamsKendo([
+                [ 'field' => 'ven_prog_ord_prod__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                [ 'field' => 'ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $id]
+        ]),
+        'joins' => [
             'orden_produccion' => true,
             'archivo' => true,
             'archivo_puerto_origen' => true,
@@ -73,7 +78,7 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
         $sheet->setCellValue('A5', 'FECHA');
         $sheet->setCellValue('B5', (new DateTime())->format('d/m/Y'));
 
-        $sheet->setCellValue('A6', 'N° CONTRATO (?)');
+        $sheet->setCellValue('A6', 'N° CONTRATO');
         $sheet->setCellValue('B6', $rsVentaProgramacionOrdenProduccion['ven_arc_numero'].'-'.$rsVentaProgramacionOrdenProduccion['ven_arc_contenedor']);
 
         $tblEmpresaAreaTrabajo = new Empresas_Ds_Empresa();
@@ -130,12 +135,12 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
         $sheet->setCellValue('B18', $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_booking']);
 
         $sheet->setCellValue('A19', 'NAVE');
-        $sheet->setCellValue('B19', $rsVentaProgramacionOrdenProduccion['exp_nav_barco'].' '. $rsVentaProgramacionOrdenProduccion['exp_nav_numero']);
+        $sheet->setCellValue('B19', $rsVentaProgramacionOrdenProduccion['exp_nav_barco'].' '. $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_numero_viaje']);
 
-        $sheet->setCellValue('A20', 'ETD');
+        $sheet->setCellValue('A20', 'ETA-DESTINO');
         $sheet->setCellValue('B20', ($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_eta_destino']) ? (new DateTime($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_eta_destino']))->format('d/m/Y') : '');
 
-        $sheet->setCellValue('A21', 'ET');
+        $sheet->setCellValue('A21', 'ETA-PAITA');
         $sheet->setCellValue('B21', ($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_eta_paita']) ? (new DateTime($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_eta_paita']))->format('d/m/Y') : '');
 
         $sheet->setCellValue('A22', 'PUERTO DE EMBARQUE');
@@ -154,12 +159,18 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
 
         $tblProgramacionOrdenProduccionProducto = new Ventas_Ds_VentaProgramacionOrdenProduccionProducto();
 
-        $rsProgramacionOrdenProduccionProducto = $tblProgramacionOrdenProduccionProducto->Listado(['programacionOrdenProduccion' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id'], 'joins' => [
+        $rsProgramacionOrdenProduccionProducto = $tblProgramacionOrdenProduccionProducto->Listado([
+        'params' => $this->crearParamsKendo([
+                [ 'field' => 'ven_prog_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
+                [ 'field' => 'ven_prog_ord_prod_prodc__ven_prog_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_id']]
+        ]),
+        'joins' => [
             'orden_produccion_producto' => true,
             'archivo_producto' => true,
             'producto' => true,
             'articulo' => true
         ]]);
+
 
         if($rsProgramacionOrdenProduccionProducto['total'] == 0){
 
@@ -175,11 +186,13 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
 
             foreach($rsProgramacionOrdenProduccionProducto['rs'] as $producto){
 
-                $productos .= $producto['art_nombre']. ' / '. $producto['ven_prog_ord_prod_prodc_bulto'].' Und.' . ' / ' . $producto['ven_prog_ord_prod_prodc_cantidad'].' '.($producto['ven_ord_prod_prodc_unidad_cantidad'] ?? $producto['ven_arc_prod_unidad_cantidad']). ' / $'. number_format($producto['ven_arc_prod_monto'], 2, '.', ','). "\r\n";
+                $montoTotalProducto = $producto['ven_prog_ord_prod_prodc_cantidad'] * ($producto['ven_arc_prod_precio'] ?? $producto['ven_prog_ord_prod_prodc_precio_unitario'] ?? 0);
+
+                $productos .= $producto['art_nombre']. ' / '. $producto['ven_prog_ord_prod_prodc_bulto'].' Und.' . ' / ' . $producto['ven_prog_ord_prod_prodc_cantidad'].' '.($producto['ven_ord_prod_prodc_unidad_cantidad'] ?? $producto['ven_arc_prod_unidad_cantidad']). ' / $'. number_format($montoTotalProducto, 2, '.', ','). "\r\n";
                 $altura += 15;
                 $totalPesoNeto += $producto['ven_prog_ord_prod_prodc_cantidad'];
                 $unidadPesoNeto = ($producto['ven_ord_prod_prodc_unidad_cantidad'] ?? $producto['ven_arc_prod_unidad_cantidad']);
-                $totalMonto += $producto['ven_arc_prod_monto'];
+                $totalMonto += $montoTotalProducto;
 
             }
 
@@ -196,8 +209,8 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
         $sheet->setCellValue('A27', 'PESO NETO EXPORTABLE');
         $sheet->setCellValue('B27', $totalPesoNeto. ' '. $unidadPesoNeto);
 
-        $sheet->setCellValue('A28', 'PESO BRUTO (?)');
-        $sheet->setCellValue('B28', $totalPesoNeto. ' '. $unidadPesoNeto);
+        $sheet->setCellValue('A28', 'PESO BRUTO');
+        $sheet->setCellValue('B28', ($rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_peso_bruto']) ? $rsVentaProgramacionOrdenProduccion['ven_prog_ord_prod_peso_bruto'].' '. $unidadPesoNeto : '');
 
         $sheet->setCellValue('A29', 'VALOR FOB US$');
         $sheet->setCellValueExplicit('B29', number_format($totalMonto, 2, '.', ','), PHPExcel_Cell_DataType::TYPE_STRING);
@@ -312,5 +325,60 @@ class Exportaciones_Fe_Wgt_ExcelGeneracionInstruccionEmbarque
 
         
 
+    }
+
+    function crearParamsKendo(array $filtros, string $logic = 'and', ?int $skip = null, ?int $take = null): string
+    {
+        $operadoresSinValor = ['isnull', 'isnotnull', 'isempty', 'isnotempty'];
+
+        // Función recursiva para procesar filtros
+        $procesarFiltro = function ($filtro) use (&$procesarFiltro, $operadoresSinValor) {
+            // Caso: filtro anidado con lógica (and/or)
+            if (isset($filtro['logic']) && isset($filtro['filters'])) {
+                return [
+                    'logic'   => $filtro['logic'],
+                    'filters' => array_map($procesarFiltro, $filtro['filters'])
+                ];
+            }
+
+            // Caso: filtro simple
+            return [
+                'field'    => $filtro['field'],
+                'operator' => $filtro['operator'],
+                'value'    => in_array($filtro['operator'], $operadoresSinValor)
+                                ? ''
+                                : ($filtro['value'] ?? '')
+            ];
+        };
+
+        $obj = [
+            'filter' => [
+                'logic' => $logic,
+                'filters' => array_map($procesarFiltro, $filtros),
+            ]
+        ];
+
+        // Solo se agregan si fueron especificados
+        if ($skip !== null) {
+            $obj['skip'] = $skip;
+        }
+        if ($take !== null) {
+            $obj['take'] = $take;
+            $obj['pageSize'] = $take;
+        }
+
+        return json_encode([$obj], JSON_PRETTY_PRINT);
+
+        /*
+        Ejemplos: 
+            [
+                'logic' => 'or', -> or & and
+                'filters' => [
+                    ['field' => 'name', 'operator' => 'eq', 'value' => 'value1'],
+                    ['field' => 'name', 'operator' => 'eq', 'value' => 'value2']
+                ]
+            ],
+            ['field' => 'name', 'operator' => 'eq', 'value' => 'value1']
+        */
     }
 }

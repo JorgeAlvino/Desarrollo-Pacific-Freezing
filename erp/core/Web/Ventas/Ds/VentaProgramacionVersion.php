@@ -17,7 +17,9 @@
 		
 		public function Listado($datos){
 
-			$listaCampos = [];
+			$listaCampos = [
+				'ven_prog_v_id' => '_vpv.ven_prog_v_id', // id
+			];
 
 			$jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
 

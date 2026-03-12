@@ -5,10 +5,43 @@
 	class Main_Ds_PeriodoSemanaIso extends Fw_Ds_Ds
 	{
 		private $tableName = TBL_PERIODO_SEMANA_ISO;
+		private $tableId = 'pdi_id';
+		private $tableEstado = 'pdi_estado';
+
+		public function getTable() {
+			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];
+		}
 
 		function __construct()
 		{
 			$this->table = $this->tableName;
+		}
+
+		public function Listado($datos){
+
+			$params = json_decode($datos['params']);
+
+			$listaCampos = [
+				'pdi_id' => '_pdi.pdi_id',
+				'pdi_numero_semana' => '_pdi.pdi_numero_semana',
+				'pdi_fecha_inicio'=> "DATE_FORMAT(CONVERT_TZ(_pdi.pdi_fecha_inicio, @@session.time_zone, '+00:00'), '%Y-%m-%dT%H:%i:%s.000Z')",
+				'pdi_fecha_fin'=> "DATE_FORMAT( CONVERT_TZ(_pdi.pdi_fecha_fin, @@session.time_zone, '+00:00')  ,'%Y-%m-%dT%H:%i:%s.000Z')",
+				'pdi_estado' => '_pdi.pdi_estado',
+            ];
+
+            $jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
+
+			$joins = [
+				
+			];
+			
+			$sql = new Fw_Ds_Select();
+			
+			$sql->select()
+				->from(['_pdi' => $this->tableName]);
+
+			return $this->paramsNuevo('', $sql , json_decode($datos['params']) , $listaCampos);
+
 		}
 
 		public function getPeriodoSemanaActual($idPeriodo = '')

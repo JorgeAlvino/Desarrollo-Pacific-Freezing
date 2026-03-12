@@ -18,6 +18,7 @@
 		public function Listado($datos){
 
 			$listaCampos = [
+				'ven_uni_id' => '_vu.ven_uni_id',
 				'ven_uni__edo_id' => '_vu.ven_uni__edo_id',
 				'ven_uni_descripcion' => '_vu.ven_uni_descripcion',
 			];

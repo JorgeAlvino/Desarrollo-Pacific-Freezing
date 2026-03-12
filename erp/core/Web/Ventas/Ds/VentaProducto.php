@@ -20,6 +20,7 @@
 		public function Listado($datos){
 			
 			$listaCampos = [
+				'ven_prod_id' => '_vp.ven_prod_id',
 				'ven_prod__edo_id' => '_vp.ven_prod__edo_id',
 				'ven_prod_titulo' => 'concat_ws(" ", _vp.ven_prod_titulo, _art.art_codigo, _vp.ven_prod_codigo_op)',
 				//'ven_prod_titulo' => '_vp.ven_prod_titulo',
