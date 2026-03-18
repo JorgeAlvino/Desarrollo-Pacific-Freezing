@@ -3026,4 +3026,36 @@
 			$('#RD_InfoBtnGuardar').fadeOut();
 		}
 	}
+
+	function modalAlert(data){
+    	
+    	$("#modalAlert i").removeClass();
+    	
+    	(data.type == 1) ? $("#modalAlert i").addClass(' yellow exclamation triangle icon') : '';   // Alerta
+    	(data.type == 2) ? $("#modalAlert i").addClass(' red times icon') : ''; // Error
+    	(data.type == 3) ? $("#modalAlert i").addClass('green check icon') : ''; // Exito
+    	
+    	$("#modalAlert .titulo").text(data.msg);
+    	$("#modalAlert .detalles p").empty();
+    	$("#modalAlert .detalles p").append(data.details);
+                
+        $('#modalAlert').modal({
+            closable: false,
+        }).modal('show');
+        $("#modalAlert i").transition({
+        	animation: 'tada',
+        	duration: 3000,
+        	onComplete : function() {
+        		$('#modalAlert').modal({
+        			onHidden: function(){
+        				(data.empty) ? cardPersonaEmpty() : '';
+        				(data.select) ? $("#"+data.select).select() : '';
+        				(data.select) ? $("#"+data.select).val('') : '';
+        			}
+        		}).modal('hide');
+        	}
+        });
+        
+        
+    }
 </script>
