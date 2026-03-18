@@ -476,6 +476,16 @@
 					<span class="mdl-textfield__error">Ingrese la observación</span>
 				</div>
 			</div>
+
+			<div class="mdl-cell mdl-cell--3-col">
+				<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label mdl-content__anchor-_ext">
+					<div class="ui labels">
+						<a  id="searchCCSO" class="ui label basic grey icon" data-tooltip="Consultar SSCO con el ruc ingresado" data-inverted="" data-variation="tiny grey"><i class="search icon"></i></a>
+						<div id="labelSSCO" class="ui basic grey label"> SSCO <div class="detail">---</div></div>
+					</div>
+					
+				</div>
+			</div>
 			
 			<!-- AGREGADO-->
 			{% if validDocNuevo == 1 %}
@@ -656,6 +666,11 @@
 		$('#RD_iptClaseDocumento').change(function() {
 
 			hideForm();
+
+			$("#labelSSCO").addClass('grey');
+			$("#labelSSCO").removeClass('green');
+			$("#labelSSCO").removeClass('red');
+			$("#labelSSCO .detail").text('---');
 			
 			//data_json_documento = [];
 
@@ -845,6 +860,12 @@
 		});
 
 		$('#RD_iptTipoDocumento').change(function() {
+
+			$("#labelSSCO").addClass('grey');
+			$("#labelSSCO").removeClass('green');
+			$("#labelSSCO").removeClass('red');
+			$("#labelSSCO .detail").text('---');
+
 			var _idTipoDocumento = $(this).val();
 
 			$('#RD_iptTipoMotivo').load('/documentos/wsg/procesos-registro-documento/lista-tipo-motivos', {
@@ -959,6 +980,44 @@
 			if (e.which == 8 || e.which == 46) {
 				resetInputsClientes();
 			}
+		});
+
+		$("#searchCCSO").click(function(e){
+
+			var _ruc = $('#RD_iptNumeroIdentidadRemitente').val();
+
+			$.ajax({
+				method: 'POST',
+				url: '/documentos/wsg/procesos-registro-documento/buscar-SSCO',
+				data: {ruc: _ruc}
+			}).done(function(jsn){
+
+				$("#labelSSCO").addClass('grey');
+				$("#labelSSCO").removeClass('red');
+				$("#labelSSCO").removeClass('green');
+				$("#labelSSCO .detail").text('---');
+
+
+				if(jsn.status == 1){
+
+					$("#labelSSCO").removeClass('grey');
+					$("#labelSSCO").removeClass('green');
+					$("#labelSSCO").addClass('red');
+					$("#labelSSCO .detail").text('No encontrado');
+
+				}
+
+				if(jsn.status == 2){
+
+					$("#labelSSCO").removeClass('grey');
+					$("#labelSSCO").removeClass('red');
+					$("#labelSSCO").addClass('green');
+					$("#labelSSCO .detail").text('Encontrado');
+
+				}
+
+			});
+
 		});
 
 		$('#RD_btnAgregarArchivo').click(function(e) {
@@ -1129,6 +1188,15 @@
 				clearAllErrorFrm();
 
 				if (data.status == 1) {
+
+					if(data.error_ssco){
+
+						$("#labelSSCO").removeClass('grey');
+						$("#labelSSCO").removeClass('green');
+						$("#labelSSCO").addClass('red');
+						$("#labelSSCO .detail").text('No encontrado');
+
+					}
 					
 					$.each(data.error, function(index, value){
 						$.toast({
@@ -1511,6 +1579,11 @@
 						if (jsn.status == 2) {
 							clearAllErrorFrm();
 
+							$('#labelSSCO').removeClass('red');
+							$('#labelSSCO').removeClass('green');
+							$('#labelSSCO').addClass('grey');
+							$('#labelSSCO .detail').text('---');
+
 							var jsnDoc = jsn.documento;
 							
 							data_json_documento = jsn.documento;
@@ -1525,11 +1598,11 @@
 								// Asignar valores a los campos
 								SetValMDL('#RD_iptEmpresa', jsnDoc.cliente.id);
 								SetValMDL('#RD_iptNombreDocumento', jsnDoc.file);
-								SetValMDL('#RD_iptNumeroIdentidadRemitente', jsnDoc.emisor.ruc);
-								SetValMDL('#RD_iptNombreRemitente', jsnDoc.emisor.razon_social);
-								SetValMDL('#RD_iptDireccionRemitente', jsnDoc.emisor.direccion);
-								SetValMDL('#RD_iptEstadoRemitente', jsnDoc.emisor.estado);
-								SetValMDL('#RD_iptCondicionRemitente', jsnDoc.emisor.condicion);
+								SetValMDL('#RD_iptNumeroIdentidadRemitente', jsnDoc.emisor?.ruc || '');
+								SetValMDL('#RD_iptNombreRemitente', jsnDoc.emisor?.razon_social || '');
+								SetValMDL('#RD_iptDireccionRemitente', jsnDoc.emisor?.direccion || '');
+								SetValMDL('#RD_iptEstadoRemitente', jsnDoc.emisor?.estado || '');
+								SetValMDL('#RD_iptCondicionRemitente', jsnDoc.emisor?.condicion || '');
 								SetValMDL('#RD_iptSerieDocumento', jsnDoc.serie);
 								SetValMDL('#RD_iptNumeroDocumento', jsnDoc.numero);
 								//error verificador sunat factura electrónica
@@ -1674,6 +1747,22 @@
 								ClsDsblMDL('#RD_iptCodigoArchivo', false);
 								ClsDsblMDL('#RD_iptComentarioArchivo', false);
 								ClsDsblMDL('#RD_btnAgregarArchivo', false);
+							}
+
+							if(jsnDoc.ssco){
+
+								$('#labelSSCO').removeClass('grey');
+								$('#labelSSCO').removeClass('red');
+								$('#labelSSCO').addClass('green');
+								$('#labelSSCO .detail').text('Encontrado');
+								
+							}else{
+
+								$('#labelSSCO').removeClass('grey');
+								$('#labelSSCO').removeClass('green');
+								$('#labelSSCO').addClass('red');
+								$('#labelSSCO .detail').text('No encontrado');
+
 							}
 
 							consultarDocumentoSunat();

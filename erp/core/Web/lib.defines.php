@@ -152,6 +152,8 @@ define('TBL_PADRON_SUNAT_RETENEDOR', 'ws_padron_sunat__retenedor');
 define('TBL_PADRON_SUNAT_PERCEPCION_VENTA_INTERNA', 'ws_padron_sunat__percepcion_venta_interna');
 define('TBL_PADRON_SUNAT_PERCEPCION', 'ws_padron_sunat__percepcion');
 define('TBL_PADRON_SUNAT_FILE', 'ws_padron_sunat__file');
+define('TBL_PADRON_SUNAT_SSCO_RESOLUCIONES', 'ws_padron_sunat__ssco_resoluciones');
+
 
 //Transportes
 define('TBL_TRANSPORTE_CONDUCTOR', 'ws_transporte_conductor');

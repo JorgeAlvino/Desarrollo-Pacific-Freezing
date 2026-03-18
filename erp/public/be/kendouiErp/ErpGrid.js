@@ -2,6 +2,8 @@ var ErpGrid = {
     name: "ErpGrid",
     init: function(config, kendoConfig) {
         try {
+
+            kendo.culture("es-PE");
             // 1. Validar input
             if (!config.input || config.input.length === 0) {
                 console.error(`[${this.name}] El input no existe en el DOM.`);

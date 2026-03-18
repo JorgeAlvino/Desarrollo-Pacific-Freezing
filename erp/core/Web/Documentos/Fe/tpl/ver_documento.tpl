@@ -798,59 +798,74 @@
 				{% endif %}
 			</fieldset>
 			
-			<fieldset class="mdl-grid mdl-cell mdl-cell--12-col mdl-cell--8-col-tablet mdl-cell--4-col-phone ui segments horizontal stackable raised">
-                <legend class="ui tiny header" style="margin: 0;">
-                    <i class="tasks icon"></i>
-                    <div class="content">
-                        <span class="ui text">Padrones Sunat</span>
-                    </div>
+			<fieldset class="mdl-grid mdl-cell mdl-cell--12-col mdl-cell--8-col-tablet mdl-cell--4-col-phone ">
+                <legend >
+                   Padrones Sunat
               </legend>
-        
-                    <div class="ui segment basic">
-                        <div class="ui relaxed divided list">
-                            <div class="item">
-                                <i class="large {% if PadronSunatcontribuyente %} green check {% else %} red times {% endif %} icon"></i>
-                                <div class="content">
-                                    <div class="header"><span class="ui text blue">BUEN CONTRIBUYENTE</span></div>
-                                    <div class="description">{% if PadronSunatcontribuyente %} {{ PadronSunatcontribuyente['pad_sunt_cont_fecha_inicio'] }} - {{ PadronSunatcontribuyente['pad_sunt_cont_resolucion'] }} {% else %} --- {% endif %}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="ui segment basic">
-                        <div class="ui relaxed divided list">
-                            <div class="item">
-                                <i class="large {% if PadronSunatRetenedor %} green check {% else %} red times {% endif %} icon"></i>
-                                <div class="content">
-                                    <div class="header"><span class="ui text blue">AGENTE RETENEDOR</span></div>
-                                    <div class="description">{% if PadronSunatRetenedor %} {{ PadronSunatRetenedor['pad_sunt_ret_fecha_inicio'] }} - {{ PadronSunatRetenedor['pad_sunt_ret_resolucion'] }} {% else %} --- {% endif %}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="ui segment basic">
-                        <div class="ui relaxed divided list">
-                            <div class="item">
-                                <i class="large {% if PadronSunatPercepcionVentaInterna %} green check {% else %} red times {% endif %} icon"></i>
-                                <div class="content">
-                                    <div class="header"><span class="ui text blue">AGENTE PERCEPCION VENTA INTERNA</span></div>
-                                    <div class="description">{% if PadronSunatPercepcionVentaInterna %} {{ PadronSunatPercepcionVentaInterna['pad_sunt_pvi_fecha_inicio'] }} - {{ PadronSunatPercepcionVentaInterna['pad_sunt_pvi_resolucion'] }} {% else %} --- {% endif %}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="ui segment basic">
-                        <div class="ui relaxed divided list">
-                            <div class="item">
-                                <i class="large {% if PadronSunatPercepcion %} green check {% else %} red times {% endif %} icon"></i>
-                                <div class="content">
-                                    <div class="header"><span class="ui text blue">AGENTE PERCEPCION</span></div>
-                                    <div class="description">{% if PadronSunatPercepcion %} {{ PadronSunatPercepcion['pad_sunt_per_fecha_inicio'] }} - {{ PadronSunatPercepcion['pad_sunt_per_resolucion'] }} {% else %} --- {% endif %}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                
+
+			  <div class="ui segments basic" style="width: 100%;">
+
+					<div class="ui basic segments fluid equal width horizontal" >
+						<div class="ui segment basic">
+							<div class="ui relaxed divided list">
+								<div class="item">
+									<i class="large {% if PadronSunatcontribuyente %} green check {% else %} red times {% endif %} icon"></i>
+									<div class="content">
+										<div class="header"><span class="ui text blue">BUEN CONTRIBUYENTE</span></div>
+										<div class="description">{% if PadronSunatcontribuyente %} {{ PadronSunatcontribuyente['pad_sunt_cont_fecha_inicio'] }} - {{ PadronSunatcontribuyente['pad_sunt_cont_resolucion'] }} {% else %} --- {% endif %}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					
+						<div class="ui segment basic">
+							<div class="ui relaxed divided list">
+								<div class="item">
+									<i class="large {% if PadronSunatRetenedor %} green check {% else %} red times {% endif %} icon"></i>
+									<div class="content">
+										<div class="header"><span class="ui text blue">AGENTE RETENEDOR</span></div>
+										<div class="description">{% if PadronSunatRetenedor %} {{ PadronSunatRetenedor['pad_sunt_ret_fecha_inicio'] }} - {{ PadronSunatRetenedor['pad_sunt_ret_resolucion'] }} {% else %} --- {% endif %}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="ui segment basic">
+							<div class="ui relaxed divided list">
+								<div class="item">
+									<i class="large {% if PadronSunatPercepcionVentaInterna %} green check {% else %} red times {% endif %} icon"></i>
+									<div class="content">
+										<div class="header"><span class="ui text blue">AGENTE PERCEPCION VENTA INTERNA</span></div>
+										<div class="description">{% if PadronSunatPercepcionVentaInterna %} {{ PadronSunatPercepcionVentaInterna['pad_sunt_pvi_fecha_inicio'] }} - {{ PadronSunatPercepcionVentaInterna['pad_sunt_pvi_resolucion'] }} {% else %} --- {% endif %}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="ui basic segments fluid equal width horizontal">
+						<div class="ui segment basic">
+							<div class="ui relaxed divided list">
+								<div class="item">
+									<i class="large {% if PadronSunatPercepcion %} green check {% else %} red times {% endif %} icon"></i>
+									<div class="content">
+										<div class="header"><span class="ui text blue">AGENTE PERCEPCION</span></div>
+										<div class="description">{% if PadronSunatPercepcion %} {{ PadronSunatPercepcion['pad_sunt_per_fecha_inicio'] }} - {{ PadronSunatPercepcion['pad_sunt_per_resolucion'] }} {% else %} --- {% endif %}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="ui segment basic">
+							<div class="ui relaxed divided list">
+								<div class="item">
+									<i class="large {% if PadronSunatSSCO %} green check {% else %} red times {% endif %} icon"></i>
+									<div class="content">
+										<div class="header"><span class="ui text blue">AGENTE SSCO</span></div>
+										<div class="description">{% if PadronSunatSSCO %} {{ PadronSunatSSCO['pad_sunt_ssco_fecha_publicacion'] }} - {{ PadronSunatSSCO['pad_sunt_ssco_resolucion_SSCO'] }} {% else %} --- {% endif %}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
             </fieldset>
 
 			<fieldset class="mdl-grid mdl-cell mdl-cell--12-col mdl-cell--8-col-tablet mdl-cell--4-col-phone">

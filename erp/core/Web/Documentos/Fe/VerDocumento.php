@@ -574,6 +574,14 @@ class Documentos_Fe_VerDocumento
 		        $rsProcesoSunatRetenedor['pad_sunt_ret_fecha_inicio'] = $fecha->format('d/m/Y');
 		        $volt->PadronSunatRetenedor = $rsProcesoSunatRetenedor;
 		    }
+
+            $tblProcesoSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+		    $rsProcesoSunatSSCO = $tblProcesoSunatSSCO->getRow(['pad_sunt_ssco_ruc' => $rsDcnDocumento['dcu_rte_numero']]);
+		    if($rsProcesoSunatSSCO){ 
+		        $fecha = new DateTime($rsProcesoSunatSSCO['pad_sunt_ssco_fecha_publicacion']);
+		        $rsProcesoSunatSSCO['pad_sunt_ssco_fecha_publicacion'] = $fecha->format('d/m/Y');
+		        $volt->PadronSunatSSCO = $rsProcesoSunatSSCO;
+		    }
 		}
 		
         sendJson($volt->render(DOCUMENTOS_FE_DIR . DS . 'tpl' . DS . 'ver_documento.tpl'));

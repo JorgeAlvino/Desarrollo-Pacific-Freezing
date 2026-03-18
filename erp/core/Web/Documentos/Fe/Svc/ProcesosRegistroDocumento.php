@@ -5896,4 +5896,24 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 		echo json_encode($response);
 		
 	}
+
+	public function buscarSSCO(){
+
+		header('Content-Type: application/json');
+
+		$tblPadronSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+
+		$rsPadronSunatSSCO = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_id =' => $_POST['url']], ['pad_sunt_ssco_id']);
+
+		if(!$rsPadronSunatSSCO){
+
+			echo json_encode([ 'status' => 1, 'error' => 'No se encontro SSCO']);
+			exit();
+
+		}
+
+		echo json_encode([ 'status' => 2, 'success' => 'Se encontro SSCO']);
+		exit();
+
+	}
 }

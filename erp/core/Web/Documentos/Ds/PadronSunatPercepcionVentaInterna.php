@@ -3,14 +3,20 @@
 class Documentos_Ds_PadronSunatPercepcionVentaInterna extends Fw_Ds_Ds
 {
     private $tableName = TBL_PADRON_SUNAT_PERCEPCION_VENTA_INTERNA;
+    private $tableId = 'pad_sunt_pvi_id';
+    private $tableEstado = 'pad_sunt_pvi_estado';
+
+    public function getTable() {
+        return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];
+    }
     
     function __construct()
     {
         $this->table = $this->tableName;
     }
-    
-    public function getListado($params = ''){
-        
+
+    public function Listado($datos){
+
         $listaCampos = [
             'pad_sunt_pvi_id' => '_pvi.pad_sunt_pvi_id',
             'pad_sunt_pvi_ruc' => '_pvi.pad_sunt_pvi_ruc',
@@ -19,15 +25,20 @@ class Documentos_Ds_PadronSunatPercepcionVentaInterna extends Fw_Ds_Ds
             'pad_sunt_pvi_resolucion' => '_pvi.pad_sunt_pvi_resolucion',
             'pad_sunt_pvi_estado' => '_pvi.pad_sunt_pvi_estado'
         ];
+
+        $jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
+
+		$joins = [
+
+		];
         
         $sql = new Fw_Ds_Select();
         
         $sql->select()
-        ->from(['_pvi' => $this->tableName])
-        ->where('pad_sunt_pvi_estado = :estado', ['estado' => 'Activo'], true);
+            ->from(['_pvi' => $this->tableName]);
         
-        return $this->params('_pvi.pad_sunt_pvi_fecha_updated DESC', $sql , $params, $listaCampos);
-        
+        return $this->paramsNuevo('', $sql , json_decode($datos['params']) , $listaCampos);
+
     }
     
 }
