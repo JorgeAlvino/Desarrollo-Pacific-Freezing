@@ -590,7 +590,20 @@
 
 </form>
 
-    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/themes/7.0.2/default/default-ocean-blue.css"/>
+<div class="ui basic modal" id="modalAlert">
+	<h1 class="ui huge icon header">
+		<i class="check icon green" style="font-size: 400px;"></i>
+		<br>
+		<div class="content titulo" style="font-size: 40px; font-stretch: expanded;">
+			---
+		</div>
+	</h1>
+	<div class="content aligned center detalles">
+		<p>...</p>
+	</div>
+</div>
+
+<link rel="stylesheet" href="https://kendo.cdn.telerik.com/themes/7.0.2/default/default-ocean-blue.css"/>
 
 <script type="text/javascript" charset="utf-8">
 
@@ -1003,7 +1016,9 @@
 					$("#labelSSCO").removeClass('grey');
 					$("#labelSSCO").removeClass('green');
 					$("#labelSSCO").addClass('red');
-					$("#labelSSCO .detail").text('No encontrado');
+					$("#labelSSCO .detail").text('Encontrado');
+
+					modalAlert({type: 1, msg: jsn.error});
 
 				}
 
@@ -1012,7 +1027,7 @@
 					$("#labelSSCO").removeClass('grey');
 					$("#labelSSCO").removeClass('red');
 					$("#labelSSCO").addClass('green');
-					$("#labelSSCO .detail").text('Encontrado');
+					$("#labelSSCO .detail").text('No Encontrado');
 
 				}
 
@@ -1194,7 +1209,9 @@
 						$("#labelSSCO").removeClass('grey');
 						$("#labelSSCO").removeClass('green');
 						$("#labelSSCO").addClass('red');
-						$("#labelSSCO .detail").text('No encontrado');
+						$("#labelSSCO .detail").text('Encontrado');
+
+						modalAlert({type: 1, msg: 'La empresa esta observada por SUNAT, se encontro en los registros de SSCO'});
 
 					}
 					
@@ -1752,15 +1769,17 @@
 							if(jsnDoc.ssco){
 
 								$('#labelSSCO').removeClass('grey');
-								$('#labelSSCO').removeClass('red');
-								$('#labelSSCO').addClass('green');
+								$('#labelSSCO').removeClass('green');
+								$('#labelSSCO').addClass('red');
 								$('#labelSSCO .detail').text('Encontrado');
+
+								modalAlert({type: 1, msg: 'La empresa esta observada por SUNAT, se encontro en los registros de SSCO'});
 								
 							}else{
 
 								$('#labelSSCO').removeClass('grey');
-								$('#labelSSCO').removeClass('green');
-								$('#labelSSCO').addClass('red');
+								$('#labelSSCO').removeClass('red');
+								$('#labelSSCO').addClass('green');
 								$('#labelSSCO .detail').text('No encontrado');
 
 							}

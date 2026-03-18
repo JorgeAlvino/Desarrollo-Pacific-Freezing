@@ -523,6 +523,10 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 						$frmDocumento['emisor'] = $rsEmpresa->data;
 					}
 
+					$tblPadronSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+
+					$frmDocumento['ssco'] = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_id =' => $frmDocumento['cliente']['ruc']], ['pad_sunt_ssco_id']);
+
 					echo json_encode(['status' => 2, 'documento' => $frmDocumento, 'tipo_documento' => 1]);
 					exit();
 				} elseif ($_POST['idTipoDocumento'] == 11) { // RECIBO POR HONORARIO ELECTRÓNICO
@@ -647,6 +651,10 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 					$frmDocumento['total'] = $rsDocumento->getTotal();
 
+					$tblPadronSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+
+					$frmDocumento['ssco'] = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_id =' => $frmDocumento['cliente']['ruc']], ['pad_sunt_ssco_id']);
+
 					echo json_encode(['status' => 2, 'documento' => $frmDocumento, 'tipo_documento' => 11]);
 					exit();
 				} elseif ($_POST['idTipoDocumento'] == 15) { // NOTA DE CRÉDITO ELECTRÓNICA
@@ -730,6 +738,10 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 					$frmDocumento['importe'] = ftnFormatDecimal($rsDocumento->getMtoImpVenta());
 
+					$tblPadronSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+
+					$frmDocumento['ssco'] = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_id =' => $frmDocumento['cliente']['ruc']], ['pad_sunt_ssco_id']);
+
 					echo json_encode(['status' => 2, 'documento' => $frmDocumento, 'tipo_documento' => 15]);
 					exit();
 				} elseif ($_POST['idTipoDocumento'] == 17) { // NOTA DE DÉBITO ELECTRÓNICA
@@ -772,15 +784,7 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 					$frmDocumento['file'] = $fileInfo['file'];
 
-					try {
-
-						$rsEmpresa = ruc($rsDocumento->getCompany()->getRuc());
-
-					}catch(Exception $e) {
-						echo json_encode(['status' => 1, 'error' => 'Error al procesar el documento: ' . $e->getMessage()]);
-
-						exit();
-					}
+					$rsEmpresa = ruc($rsDocumento->getCompany()->getRuc());
 
 					if ($rsEmpresa !== FALSE) {
 						$frmDocumento['emisor'] = $rsEmpresa->data;
@@ -822,6 +826,10 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 					}
 
 					$frmDocumento['importe'] = ftnFormatDecimal($rsDocumento->getMtoImpVenta());
+
+					$tblPadronSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+
+					$frmDocumento['ssco'] = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_id =' => $frmDocumento['cliente']['ruc']], ['pad_sunt_ssco_id']);
 
 					echo json_encode(['status' => 2, 'documento' => $frmDocumento, 'tipo_documento' => 17]);
 					exit();
@@ -3222,6 +3230,21 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 				$dataDocumento['dcu_dtp_id'] = $_POST['RD_iptTipoPago'];
 				$dataDocumento['dcu_dfp_id'] = $_POST['RD_iptFormaPago'];
 			}
+		}
+
+		if(isset($dataDocumento['dcu_rte_numero']) && $dataDocumento['dcu_rte_numero']){
+
+			$tblPadronSunatSSCO = new Documentos_Ds_PadronSunatSSCO();
+
+			$rsPadronSunatSSCO = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_ruc = ' => $dataDocumento['dcu_rte_numero']], ['pad_sunt_ssco_id']);
+
+			if($rsPadronSunatSSCO){
+
+				echo json_encode(['status' => 1, 'error' => 'La empresa esta observada por SUNAT, se encontro en los registros de SSCO', 'error_ssco' => true]);
+				exit();
+
+			}
+
 		}
 
 		$tblDcnDocumento = new Documentos_Ds_DcnDocumento();
@@ -5905,14 +5928,14 @@ class Documentos_Fe_Svc_ProcesosRegistroDocumento
 
 		$rsPadronSunatSSCO = $tblPadronSunatSSCO->getRowNuevo(['pad_sunt_ssco_id =' => $_POST['url']], ['pad_sunt_ssco_id']);
 
-		if(!$rsPadronSunatSSCO){
+		if($rsPadronSunatSSCO){
 
-			echo json_encode([ 'status' => 1, 'error' => 'No se encontro SSCO']);
+			echo json_encode([ 'status' => 1, 'error' => 'La empresa esta observada por SUNAT, se encontro en los registros de SSCO']);
 			exit();
 
 		}
 
-		echo json_encode([ 'status' => 2, 'success' => 'Se encontro SSCO']);
+		echo json_encode([ 'status' => 2, 'success' => 'No se encontro en SSCO']);
 		exit();
 
 	}

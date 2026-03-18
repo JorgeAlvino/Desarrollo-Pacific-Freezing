@@ -856,10 +856,10 @@
 						<div class="ui segment basic">
 							<div class="ui relaxed divided list">
 								<div class="item">
-									<i class="large {% if PadronSunatSSCO %} green check {% else %} red times {% endif %} icon"></i>
+									<i class="large {% if !PadronSunatSSCO %} green check {% else %} red times {% endif %} icon"></i>
 									<div class="content">
 										<div class="header"><span class="ui text blue">AGENTE SSCO</span></div>
-										<div class="description">{% if PadronSunatSSCO %} {{ PadronSunatSSCO['pad_sunt_ssco_fecha_publicacion'] }} - {{ PadronSunatSSCO['pad_sunt_ssco_resolucion_SSCO'] }} {% else %} --- {% endif %}</div>
+										<div class="description">{% if PadronSunatSSCO %} {{ PadronSunatSSCO['pad_sunt_ssco_fecha_publicacion'] }} - {{ PadronSunatSSCO['pad_sunt_ssco_resolucion_SSCO'] }} {% else %} No Encontrado {% endif %}</div>
 									</div>
 								</div>
 							</div>
