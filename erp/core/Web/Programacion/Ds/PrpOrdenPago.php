@@ -17,9 +17,7 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 
 	public function Listado($datos){
 
-		$listaCampos = [
-			
-		];
+		$listaCampos = [];
 
 		$jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
 
@@ -909,11 +907,13 @@ class Programacion_Ds_PrpOrdenPago extends Fw_Ds_Ds
 
 			$listaItems[] = $_SESSION[FE_USER_SESSION]['usu_id'];
 
-			if ($whereOrCreator) {
-				$sql->whereOr('pop_usu_id_creador IN (' . implode(', ', $listaItems) . ')', array(), FALSE);
-			} else {
-				$sql->where('pop_usu_id_creador IN (' . implode(', ', $listaItems) . ')', array(), FALSE);
-			}
+			$sql->where('pop_usu_id_creador IN (' . implode(', ', $listaItems) . ')', array(), FALSE);
+
+			// if ($whereOrCreator) {
+			// 	$sql->whereOr('pop_usu_id_creador IN (' . implode(', ', $listaItems) . ')', array(), FALSE);
+			// } else {
+			// 	$sql->where('pop_usu_id_creador IN (' . implode(', ', $listaItems) . ')', array(), FALSE);
+			// }
 		} else {
 			$sql->where('pop_usu_id_creador = :idcreador', array('idcreador' => $_SESSION[FE_USER_SESSION]['usu_id']), TRUE);
 		}
