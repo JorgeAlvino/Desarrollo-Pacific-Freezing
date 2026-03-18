@@ -486,8 +486,10 @@
             // Scripts para transportes //
             //.script("https://maps.googleapis.com/maps/api/js?key=AIzaSyCuS80ghnjYzHM1saEb2eVGB689FXo29n0&libraries=marker,places&v=beta&solution_channel=GMP_CCS_reversegeocoding_v2")
             .script("https://cdn.jsdelivr.net/npm/quagga/dist/quagga.min.js")
-            .script("https://momentjs.com/downloads/moment-with-locales.js")
-            .script("https://cdn.jsdelivr.net/npm/moment-timer/lib/moment-timer.js")
+            // .script("https://momentjs.com/downloads/moment-with-locales.js")
+            // .script("https://cdn.jsdelivr.net/npm/moment-timer/lib/moment-timer.js")
+            .script("/be/moment-js/moment-with-locales.js")
+            .script("/be/moment-js/moment-timer.js")
             //.script("/be/js/jquery-2.1.4.min.js")
             
             //.script("https://ajax.googleapis.com/ajax/libs/jqueryui/1.11.4/jquery-ui.min.js")
