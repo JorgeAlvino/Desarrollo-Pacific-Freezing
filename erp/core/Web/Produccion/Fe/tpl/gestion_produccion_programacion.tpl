@@ -1,4 +1,4 @@
-<div style="width: 100%; background: white; height: 100%" id="ContenedorPrincipalProduccionProgramacion">
+<div style="width: 100%; background: white; height: calc(100%)" id="ContenedorPrincipalProduccionProgramacion">
 
 	<div class="ui stackable segment basic raised menu grid computer only" id="menuGeneralProgramacion"  style="margin: 0;">
 		<div class="item header active"><i class="laptop icon"></i> Modulo Producción | Programación</div>
@@ -30,6 +30,15 @@
 <script defer>
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/be/pdf_v2.2.2/pdf.worker.js';
 </script>
+
+<script src="/be/kendouiErp/ErpDataSource.js"></script>
+<script src="/be/kendouiErp/ErpListView.js"></script>
+<script src="/be/kendouiErp/ErpToolBar.js"></script>
+<script src="/be/kendouiErp/ErpForm.js"></script>
+<script src="/be/kendouiErp/ErpComponents.js"></script>
+<script src="/be/kendouiErp/ErpModal.js"></script>
+<script src="/be/kendouiErp/ErpWindow.js"></script>
+<script src="/be/kendouiErp/ErpDialog.js"></script>
 
 
 <script defer type="text/javascript" charset="utf-8">
@@ -160,7 +169,7 @@
 															let items = this.data();
 
 															let actions = [
-																{ template: '<span class="k-fab-item-text">Bitacora</span> <a class="ui grey icon label"><i class="list icon"></i></a>', click: function(){ modalBitacora(dataItem.ven_prog_id) } }
+																{ template: '<span class="k-fab-item-text">Bitacora</span> <a class="ui grey icon label"><i class="list icon"></i></a>', click: function(){ modalBitacoraIndividual(dataItem.ven_prog_id) } }
 															];
 
 															await new Promise( resolve => {
@@ -827,7 +836,7 @@
 												icon: "list-unordered-square",
 												click: function() {
 
-													modalBitacora(id);
+													modalBitacoraIndividual(id);
 
 												}
 											},
@@ -4338,325 +4347,739 @@
 
 	}
 
-	function modalBitacora(id){
+	// function modalBitacora(id){
 
-		$.flyout({
+	// 	$.flyout({
+	// 		debug: false,
+	// 		verbose: true,
+	// 		autoShow: true,
+	// 		title: 'Bitacora',
+	// 		class: 'wide',
+	// 		closeIcon: true,
+	// 		classContent: 'scrolling',
+	// 		content: '<div id="TimelineExportaciones"></div>',
+	// 		onShow: function(){
+
+	// 			kendoTimelineNuevo({
+	// 				input: $(this).find("#TimelineExportaciones"),
+	// 				timeline: {
+	// 					dataSource: {
+	// 						transport: {
+	// 							read: {
+	// 								url: '/ventas/wsg/procesos-venta/listado-datos'
+	// 							},
+	// 							parameterMap: function(options){
+	// 								let params = JSON.stringify($.makeArray(options));
+									
+	// 								options = {};
+	// 								options.table = 'ProgramacionAccion';
+	// 								options.joins =  JSON.stringify({ persona: true, programacion_accion: true});
+	// 								options.programacion = id;
+									
+	// 								return options;
+	// 							}
+	// 						},
+	// 						schema: {
+	// 							model: {
+	// 								id: 'ven_prog_acc_id',
+	// 								fields: {
+	// 									ven_prog_acc_fecha_created_: { type: "date" }
+	// 								}
+	// 							}
+	// 						}
+	// 					},
+	// 					dataTitleField: "ven_prog_acc_id",
+	// 					dataDateField: "ven_prog_acc_fecha_created_",
+	// 					eventTemplate: function(e){
+
+	// 						let dataItem = e.data;
+
+	// 						let title = '';
+	// 						let campos = [];
+
+	// 						if(dataItem.ven_prog_acc__ven_prog_id){
+								
+	// 							title = 'Programación'; 
+	// 							campos = ['Fecha', 'Semana','Fecha Inicio', 'Fecha Final', 'Estado'];
+
+	// 						}
+
+	// 						if(dataItem.ven_prog_acc__ven_prog_ord_prod_id){
+	// 							title = 'Orden Producción';
+	// 							campos = ['Contenedor', 'Localidad Llenado', 'Peso Bruto', 'Observacion Venta', 'Estado', // Ventas
+	// 									  'Nave', 'Booking', 'Numero Viaje', 'ST', 'Plazo Cancelacion', 'Cargar Desde', 'Cargar Hasta', 'ETA Paita', 'ETA Destino', 'Agente', 'Retiro CNTR', 'Ingreso CNTR', 'Paquete', 'Observacion Exportacion', 'Instrucción Embarque', 'Descripción', 'Peso Neto', 'Congelado', 'Consumo Humano']; // Exportaciones
+	// 						}
+
+	// 						if(dataItem.ven_prog_acc__ven_prog_ord_prod_prodc_id){
+	// 							title = 'Orden Producción Producto';
+	// 							campos = ['Cantidad', 'Precio Unitario', 'Divider', 'Bulto', 'Estado'];
+	// 						}
+
+	// 						let header = '<div class="ui small circular steps k-card-header" style="margin: 0;"><div class="link step" style="width: 100%; text-align: center;"><div class="content"><div class="title">';
+							
+	// 						header += title + '<span class="ui '+ dataItem.edo_color+' text"> '+ dataItem.edo_nombre+'</span>';
+
+	// 						header += '</div><div class="description">Realizado por: '+ dataItem.prs_nombres+' '+ dataItem.prs_apellido_paterno+'</div></div></div></div>';
+
+	// 						let body = '<div class="k-card-body"><ol class="ui list">';
+
+	// 						$.each(dataItem.ven_prog_acc_json_data, function(key, value){
+
+	// 							if (campos.includes(key)) {
+
+	// 								if(!dataItem.ven_prog_acc_json_data_out  || value != dataItem.ven_prog_acc_json_data_out[key]){
+
+	// 									body += ' <li value="*">'+ key +' : <span class="ui green text">'+ (value || '----') +'</span></li>';
+	// 								}else{
+
+	// 									body += ' <li value="*">'+ key +' : '+ (value || '----') +'</li>';
+
+	// 								}
+
+	// 							}
+
+	// 						});
+
+	// 						body += '</div></div>';
+	
+	// 						return header + body;
+	// 					},
+	// 					orientation: "vertical",
+	// 					groupDateFormat: "MMMM yyyy",
+	// 					dateFormat: "dd/MMMM H:mm:ss",
+	// 					collapsibleEvents: true,
+	// 					eventWidth: '100%',
+	// 					dataBound: function(e){
+						
+	// 						e.sender._eventsList.find('li').first().find('span').text('Movimientos');
+							
+	// 					}
+
+	// 				}
+	// 			})
+
+	// 		},
+	// 		onHide: function(){
+
+	// 			$(this).find("#TimelineExportaciones").data('kendoTimeline').destroy();
+
+	// 		},
+	// 		onHidden: function(){
+				
+	// 			$(this).remove();
+	// 		}
+	// 	});
+
+	// }
+
+	// function modalBitacoraNuevo(){
+
+	// 	let modalBitacoraNuevo = modalRegistro({
+    //         modal: {
+	// 			id: 'modalBitacoraNuevo',
+    //             title: {
+    //                 icon: 'file outline',
+    //                 content: 'Bitacora Programación',
+	// 				detalle: '<span class="ui pulsating transition small text red">Presione Esc para cerrar la ventana</span>'
+    //             },
+	// 			blurring: true,
+	// 			closable: true,
+	// 			class: 'fullscreen',
+	// 			classContent: 'scrolling',
+	// 			allowMultiple: true,
+	// 			styles: function(modal){
+	// 				modal.css('height', '90%');
+	// 				modal.find('.content').css('height', 'calc(100% - 75px)');
+	// 				modal.find('.content').css('max-height', '100%');
+	// 			},
+    //             content: [
+	// 				{
+	// 					type: 'gantt',
+	// 					id: 'GanttBitacoraNuevo',
+	// 					gantt: {
+	// 						dataSource: {
+	// 							transport: {
+	// 								read: {
+	// 									url: '/produccion/wsg/procesos-produccion/listado-datos'
+	// 								},
+	// 								parameterMap: function(options){
+	// 									let params = JSON.stringify($.makeArray(options));
+										
+	// 									options = {};
+	// 									options.params = params;
+	// 									options.table = 'Bitacora';
+	// 									options.joins =  JSON.stringify({ usuario: true, accion: true});
+	// 									// options.programacion = id;
+										
+	// 									return options;
+	// 								}
+	// 							},
+	// 							// filter: { field: "ws_bit__acc_id", operator: "eq", value: 3},
+	// 							schema: {
+	// 								model: {
+	// 									id: 'id',
+	// 									fields: {
+	// 										id: { from: "ws_bit_id", type: "number" },
+	// 										// orderId:  {from: 'ws_bit_id', type: 'number' },
+	// 										title:    { from: "usu_usuario", type: "string" },
+	// 										start:    { from: "ws_bit_fecha_created_", type: "date" },
+	// 										end:      { from: "ws_bit_fecha_updated_", type: "date" },
+	// 										parentId: { type: "number", nullable: true }
+	// 										// parentId: { from: "", nullable: true }
+	// 									}
+	// 								}
+	// 							}
+	// 						},
+	// 						columns: [
+	// 							{
+	// 								field: "title", title: "Usuario", width: 150, editable: true
+	// 							},
+	// 							{
+	// 								field: "accion", title: 'Acción', width: 200, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
+	// 								headerAttributes: { style: " text-align: center;" },
+	// 								template: "#= acc_descripcion #",
+	// 								hidden: false, sortable: true, filterable: true, columnMenu: true
+	// 							},
+	// 							{
+	// 								field: "impacto", title: 'Impacto', width: 150, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
+	// 								headerAttributes: { style: " text-align: center;" },
+	// 								template: "#= ws_bit_impacto #",
+	// 								hidden: false, sortable: true, filterable: true, columnMenu: true
+	// 							},
+	// 							{
+	// 								field: "start", title: 'Fecha', width: 150, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
+	// 								headerAttributes: { style: " text-align: center;" },
+	// 								hidden: true, sortable: true, filterable: true, columnMenu: true, format: "{0:dd/MM/yyyy}"
+	// 							}
+	// 						],
+	// 						listWidth: 500,
+	// 						height: "100%",
+	// 						editable: {
+	// 							create: false,
+	// 							reorder: false,
+	// 							move: false,
+	// 							clickMoveClick: false,
+	// 							dependencyCreate: false
+	// 						},
+	// 						workWeekStart: 0,
+	// 						workWeekEnd: 6,
+	// 						workDayStart: new Date(1980, 0, 1, 0, 0, 0),
+	// 						workDayEnd: new Date(1980, 0, 2, 0, 0, 0),
+	// 						showWorkHours: false,
+	// 						reorderable: false,
+	// 						resizable: true,
+	// 						rowHeight: 60,
+	// 						tooltip: {
+	// 							template: 'Doble click para ver detalles'	
+	// 						},
+	// 						currentTimeMarker: false,
+	// 						views: [
+	// 							{
+	// 								type: "day",
+	// 								title: 'Día',
+	// 								dayHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "MMMM d, yyyy")#</h5>',
+	// 								timeHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "H:mm")#</h5>'
+	// 							},
+	// 							{
+	// 								type: "week", 
+	// 								title: 'Semana',
+	// 								selected: true, 
+	// 								weekHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "MMMM d, yyyy")# - #=kendo.toString(kendo.date.addDays(end, -1), "MMMM d, yyyy")#</h5>', 
+	// 								dayHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "dd/MM")#</h5>',
+	// 								timeHeaderTemplate: kendo.template("#=kendo.toString(start, 'T')#")
+	// 							}
+	// 						],	
+	// 						columnMenu: {
+	// 							autoSize: true,
+	// 							componentType: 'modern',
+	// 							adaptiveMode: 'auto',
+	// 							filterable: true
+	// 						},
+	// 						edit: function(e){
+	// 							e.preventDefault();
+
+	// 							let datos = JSON.parse(e.task.ws_bit_datos_json);
+
+	// 							let descripcion = '<div class="ui segment raised blue grid">'+
+	// 											  '<div class="eight wide column"><b>Usuario</b><br>'+ e.task.title+'</div>'+
+	// 											  '<div class="eight wide column"><b>Acción</b><br>'+ e.task.acc_descripcion +'</div>'+
+	// 											  '<div class="sixteen wide column"><b>Descripción</b><br>'+ e.task.ws_bit_descripcion +'</div>'+
+	// 											  '<div class="eight wide column"><b>Fecha realizado</b><br>'+ kendo.toString(e.task.start, "D") + ' ' + kendo.toString(e.task.start, "hh:mm tt") +'</div>'+
+	// 											  '<div class="eight wide column"><b>Puntero IP</b><br>'+ e.task.ws_bit_ip +'</div>'+
+	// 											  '</div>';
+
+	// 							let step = '<h4 class="ui horizontal divider header"><i class="center align icon"></i>Detalles Programador</h4>';
+
+	// 							$.each(datos, function(element, key){
+
+	// 								step += '<span class="ui text">'+element+'</span><div class="ui fluid steps">'+
+	// 										'<div class="step"><i class="times icon"></i><div class="content"><div class="title">Antes</div><div class="description">'+ key.antes+'</div></div></div>'+
+	// 										'<div class="completed step"><i class="payment icon"></i><div class="content"><div class="title">Despues</div><div class="description">'+ key.despues+'</div></div></div>'+
+	// 										'</div>';
+
+	// 							});
+
+	// 							{% if idUser == 1 %}
+
+	// 								descripcion += step;
+
+	// 							{% endif %}
+
+	// 							$.modal({
+	// 								title: '<h4 class="ui header"><i class="list icon"></i><div class="content">Detalles<div class="sub header"><span class="ui small text red">Presione Esc para cerrar la ventana </span></div></div></h4>',
+	// 								class: '',
+	// 								classContent: 'scrolling',
+	// 								blurring: true,
+	// 								allowMultiple: true,
+	// 								content: descripcion,
+	// 							}).modal('show');
+	// 						}
+	// 					}
+	// 				}
+                    
+    //             ],
+	// 			onShow: function(){
+
+	// 				let dimmerBitacoraNuevo = $(this).dimmer({
+	// 					dimmerName: 'dimmerBitacoraNuevo',
+	// 					displayLoader: true,
+	// 					loaderVariation: 'slow orange medium elastic',
+	// 					loaderText: 'cargando...'
+	// 				}).dimmer('show');
+
+	// 			},
+	// 			onVisible: function(){
+
+	// 				$(this).dimmer('hide');
+
+	// 			},
+	// 			onHide: function(){		
+
+	// 			},
+	// 			onHidden: function(){
+
+	// 				$(this).remove();
+
+	// 			}
+    //         }
+    //     });
+
+	// }
+
+	function modalBitacoraIndividual(id){
+
+		let flyout = $.flyout({
 			debug: false,
 			verbose: true,
 			autoShow: true,
+			closable: false,
 			title: 'Bitacora',
 			class: 'wide',
 			closeIcon: true,
 			classContent: 'scrolling',
-			content: '<div id="TimelineExportaciones"></div>',
+			content: '<div id="listviewBitacoraIndividual" ></div>',
 			onShow: function(){
 
-				kendoTimelineNuevo({
-					input: $(this).find("#TimelineExportaciones"),
-					timeline: {
+				ERP.ListView.init(
+					{
+						input: $(this).find("#listviewBitacoraIndividual"),
+
+					},
+					{
+						bordered: false,
 						dataSource: {
 							transport: {
 								read: {
-									url: '/ventas/wsg/procesos-venta/listado-datos'
+									url: '/produccion/wsg/procesos-produccion/listado-datos'
 								},
 								parameterMap: function(options){
 									let params = JSON.stringify($.makeArray(options));
 									
 									options = {};
-									options.table = 'ProgramacionAccion';
-									options.joins =  JSON.stringify({ persona: true, programacion_accion: true});
-									options.programacion = id;
+									options.params = params;
+									options.table = 'Bitacora';
+									options.joins =  JSON.stringify({ persona: true, accion: true});
 									
 									return options;
 								}
 							},
+							serverPaging: true,
+							pageSize: 50,
+							serverFiltering: true,
+							serverSorting: true,
+							sort: { field: "ws_bit_id", dir: "desc" },
+							filter: [
+								{ field: "ws_bit_root_id", operator: "eq", value: id },
+							],
 							schema: {
 								model: {
-									id: 'ven_prog_acc_id',
+									id: 'ws_bit_id',
 									fields: {
-										ven_prog_acc_fecha_created_: { type: "date" }
+										ws_bit_id: { type: 'enum' },
+										ws_bit_descripcion: { type: 'string' },
 									}
 								}
 							}
 						},
-						dataTitleField: "ven_prog_acc_id",
-						dataDateField: "ven_prog_acc_fecha_created_",
-						eventTemplate: function(e){
+						template: function(dataItem){
 
-							let dataItem = e.data;
+							let feed = '<div class="ui feed"><div class="event"><div class="label"><img src="https://sistemaerp.pacificfreezing.pe/cache/160x160-foto-171.png"></div>'+
+									   '<div class="content"><div class="date"><i class="user icon"></i> '+ dataItem.prs_nombres + ' ' + dataItem.prs_apellido_paterno + ' ' + dataItem.prs_apellido_materno +'</div><div class="summary">'+
+									   '<div class="user"><span class="ui text '+ dataItem.acc_color+'"><i class="'+ dataItem.acc_icon+' icon"></i>'+ dataItem.acc_descripcion	+'</span></div><div class="date"> - '+ kendo.toString(new Date(dataItem.ws_bit_fecha_created_), "dddd, dd 'de' MMMM 'del' yyyy, hh:mm tt")  +'</div>'+
+									   '</div><div class="extra text">'+ dataItem.ws_bit_descripcion+'</div>'+
+									   '<div class="meta"><a class="like ui label basic" onclick="modalBitacoraDetalle('+dataItem.ws_bit_id+');">Ver detalles...</a></div></div></div></div>';
 
-							let title = '';
-							let campos = [];
+							feed += '<div class="ui divider"></div>';
 
-							if(dataItem.ven_prog_acc__ven_prog_id){
-								
-								title = 'Programación'; 
-								campos = ['Fecha', 'Semana','Fecha Inicio', 'Fecha Final', 'Estado'];
-
-							}
-
-							if(dataItem.ven_prog_acc__ven_prog_ord_prod_id){
-								title = 'Orden Producción';
-								campos = ['Contenedor', 'Localidad Llenado', 'Peso Bruto', 'Observacion Venta', 'Estado', // Ventas
-										  'Nave', 'Booking', 'Numero Viaje', 'ST', 'Plazo Cancelacion', 'Cargar Desde', 'Cargar Hasta', 'ETA Paita', 'ETA Destino', 'Agente', 'Retiro CNTR', 'Ingreso CNTR', 'Paquete', 'Observacion Exportacion', 'Instrucción Embarque', 'Descripción', 'Peso Neto', 'Congelado', 'Consumo Humano']; // Exportaciones
-							}
-
-							if(dataItem.ven_prog_acc__ven_prog_ord_prod_prodc_id){
-								title = 'Orden Producción Producto';
-								campos = ['Cantidad', 'Precio Unitario', 'Divider', 'Bulto', 'Estado'];
-							}
-
-							let header = '<div class="ui small circular steps k-card-header" style="margin: 0;"><div class="link step" style="width: 100%; text-align: center;"><div class="content"><div class="title">';
-							
-							header += title + '<span class="ui '+ dataItem.edo_color+' text"> '+ dataItem.edo_nombre+'</span>';
-
-							header += '</div><div class="description">Realizado por: '+ dataItem.prs_nombres+' '+ dataItem.prs_apellido_paterno+'</div></div></div></div>';
-
-							let body = '<div class="k-card-body"><ol class="ui list">';
-
-							$.each(dataItem.ven_prog_acc_json_data, function(key, value){
-
-								if (campos.includes(key)) {
-
-									if(!dataItem.ven_prog_acc_json_data_out  || value != dataItem.ven_prog_acc_json_data_out[key]){
-
-										body += ' <li value="*">'+ key +' : <span class="ui green text">'+ (value || '----') +'</span></li>';
-									}else{
-
-										body += ' <li value="*">'+ key +' : '+ (value || '----') +'</li>';
-
-									}
-
-								}
-
-							});
-
-							body += '</div></div>';
-	
-							return header + body;
+							return feed;
 						},
-						orientation: "vertical",
-						groupDateFormat: "MMMM yyyy",
-						dateFormat: "dd/MMMM H:mm:ss",
-						collapsibleEvents: true,
-						eventWidth: '100%',
-						dataBound: function(e){
-						
-							e.sender._eventsList.find('li').first().find('span').text('Movimientos');
-							
-						}
-
+						scrollable: "endless",
+						// pageable: true,
+						height: '100%'
 					}
-				})
+				);
 
-			},
-			onHide: function(){
-
-				$(this).find("#TimelineExportaciones").data('kendoTimeline').destroy();
-
-			},
-			onHidden: function(){
-				
-				$(this).remove();
 			}
 		});
 
+		flyout.find('.content').css('height', '100%');
+
 	}
 
-	function modalBitacoraNuevo(){
+	function modalBitacoraDetalle(id){
 
-		let modalBitacoraNuevo = modalRegistro({
-            modal: {
-				id: 'modalBitacoraNuevo',
-                title: {
-                    icon: 'file outline',
-                    content: 'Bitacora Programación',
-					detalle: '<span class="ui pulsating transition small text red">Presione Esc para cerrar la ventana</span>'
-                },
-				blurring: true,
-				closable: true,
-				class: 'fullscreen',
-				classContent: 'scrolling',
-				allowMultiple: true,
-				styles: function(modal){
-					modal.css('height', '90%');
-					modal.find('.content').css('height', 'calc(100% - 75px)');
-					modal.find('.content').css('max-height', '100%');
-				},
-                content: [
+		var ModalDialogDetalle = ERP.Dialog.init(
+			{
+				id: 'ModalDialogDetalle',
+				ajax: {
+					method: 'post',
+					url: '/produccion/wsg/procesos-produccion/seleccionar-datos',
+					data: { table: 'Bitacora', id: id, joins: JSON.stringify({usuario: true, persona: true, accion: true, empresa: true, localidad: true, modulo: true, submodulo: true }) },
+					done: function(jsn){
+						
+						datos = jsn.datos;
+						
+						if(datos.ws_bit_event_id){
+
+							ModalDialogDetalle.erp.ListViewDetalleEvento.dataSource.filter({
+								field: "ws_bit_event_id",
+								operator: "eq",
+								value: datos.ws_bit_event_id
+							});
+
+						}else{
+
+							ModalDialogDetalle.erp.ListViewDetalleEvento.dataSource.read();
+
+						}
+
+						datos.ws_bit_event_id ??= '---';
+
+						ModalDialogDetalle.erp.FormDetalleBitacora.setOptions({
+							formData: datos
+						});
+
+					}
+				}
+			},
+			{
+				title: false,
+				width: '90%',
+				height: '90%',
+				closable: false,
+				content:[
 					{
-						type: 'gantt',
-						id: 'GanttBitacoraNuevo',
-						gantt: {
-							dataSource: {
-								transport: {
-									read: {
-										url: '/produccion/wsg/procesos-produccion/listado-datos'
+						type: 'toolbar',
+						id: 'ToolBarBitacoraDetalle',
+						class: 'ui segment basic',
+						style: 'margin: unset; padding-right: unset;  padding-left: unset; ',
+						toolbar: {
+							kendoConfig: {
+								items: [
+									{
+										template: '<h4 class="ui header"><i class="settings icon"></i><div class="content">Detalles Bitacora<div class="sub header">Información de la acción realizada</div></div></h4>'
 									},
-									parameterMap: function(options){
-										let params = JSON.stringify($.makeArray(options));
-										
-										options = {};
-										options.params = params;
-										options.table = 'Bitacora';
-										options.joins =  JSON.stringify({ usuario: true, accion: true});
-										// options.programacion = id;
-										
-										return options;
-									}
-								},
-								// filter: { field: "ws_bit__acc_id", operator: "eq", value: 3},
-								schema: {
-									model: {
-										id: 'id',
-										fields: {
-											id: { from: "ws_bit_id", type: "number" },
-											// orderId:  {from: 'ws_bit_id', type: 'number' },
-											title:    { from: "usu_usuario", type: "string" },
-											start:    { from: "ws_bit_fecha_created_", type: "date" },
-											end:      { from: "ws_bit_fecha_updated_", type: "date" },
-											parentId: { type: "number", nullable: true }
-											// parentId: { from: "", nullable: true }
-										}
-									}
-								}
-							},
-							columns: [
-								{
-									field: "title", title: "Usuario", width: 150, editable: true
-								},
-								{
-									field: "accion", title: 'Acción', width: 200, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
-									headerAttributes: { style: " text-align: center;" },
-									template: "#= acc_descripcion #",
-									hidden: false, sortable: true, filterable: true, columnMenu: true
-								},
-								{
-									field: "impacto", title: 'Impacto', width: 150, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
-									headerAttributes: { style: " text-align: center;" },
-									template: "#= ws_bit_impacto #",
-									hidden: false, sortable: true, filterable: true, columnMenu: true
-								},
-								{
-									field: "start", title: 'Fecha', width: 150, attributes:{ style: "white-space:nowrap; overflow: hidden; text-overflow: ellipsis;"},
-									headerAttributes: { style: " text-align: center;" },
-									hidden: true, sortable: true, filterable: true, columnMenu: true, format: "{0:dd/MM/yyyy}"
-								}
-							],
-							listWidth: 500,
-							height: "100%",
-							editable: {
-								create: false,
-								reorder: false,
-								move: false,
-								clickMoveClick: false,
-								dependencyCreate: false
-							},
-							workWeekStart: 0,
-							workWeekEnd: 6,
-							workDayStart: new Date(1980, 0, 1, 0, 0, 0),
-							workDayEnd: new Date(1980, 0, 2, 0, 0, 0),
-							showWorkHours: false,
-							reorderable: false,
-							resizable: true,
-							rowHeight: 60,
-							tooltip: {
-								template: 'Doble click para ver detalles'	
-							},
-							currentTimeMarker: false,
-							views: [
-								{
-									type: "day",
-									title: 'Día',
-									dayHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "MMMM d, yyyy")#</h5>',
-									timeHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "H:mm")#</h5>'
-								},
-								{
-									type: "week", 
-									title: 'Semana',
-									selected: true, 
-									weekHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "MMMM d, yyyy")# - #=kendo.toString(kendo.date.addDays(end, -1), "MMMM d, yyyy")#</h5>', 
-									dayHeaderTemplate: '<h5 class="ui small header">#=kendo.toString(start, "dd/MM")#</h5>',
-									timeHeaderTemplate: kendo.template("#=kendo.toString(start, 'T')#")
-								}
-							],	
-							columnMenu: {
-								autoSize: true,
-								componentType: 'modern',
-								adaptiveMode: 'auto',
-								filterable: true
-							},
-							edit: function(e){
-								e.preventDefault();
+									{
+										type: 'spacer'
+									},
+									// { 
+									// 	type: 'button', attributes: { class: 'ui grey icon label' }, icon: 'pin', 
+									// 	click: function(){ 
 
-								let datos = JSON.parse(e.task.ws_bit_datos_json);
+									// 		// aqui se configura el window
 
-								let descripcion = '<div class="ui segment raised blue grid">'+
-												  '<div class="eight wide column"><b>Usuario</b><br>'+ e.task.title+'</div>'+
-												  '<div class="eight wide column"><b>Acción</b><br>'+ e.task.acc_descripcion +'</div>'+
-												  '<div class="sixteen wide column"><b>Descripción</b><br>'+ e.task.ws_bit_descripcion +'</div>'+
-												  '<div class="eight wide column"><b>Fecha realizado</b><br>'+ kendo.toString(e.task.start, "D") + ' ' + kendo.toString(e.task.start, "hh:mm tt") +'</div>'+
-												  '<div class="eight wide column"><b>Puntero IP</b><br>'+ e.task.ws_bit_ip +'</div>'+
-												  '</div>';
+									// 	} 
+									// },
+									{ type: 'button', attributes: { class: 'ui red basic icon label' }, icon: 'x', click: function(){ ModalDialogDetalle.close(); } },
+								]
 
-								let step = '<h4 class="ui horizontal divider header"><i class="center align icon"></i>Detalles Programador</h4>';
-
-								$.each(datos, function(element, key){
-
-									step += '<span class="ui text">'+element+'</span><div class="ui fluid steps">'+
-											'<div class="step"><i class="times icon"></i><div class="content"><div class="title">Antes</div><div class="description">'+ key.antes+'</div></div></div>'+
-											'<div class="completed step"><i class="payment icon"></i><div class="content"><div class="title">Despues</div><div class="description">'+ key.despues+'</div></div></div>'+
-											'</div>';
-
-								});
-
-								{% if idUser == 1 %}
-
-									descripcion += step;
-
-								{% endif %}
-
-								$.modal({
-									title: '<h4 class="ui header"><i class="list icon"></i><div class="content">Detalles<div class="sub header"><span class="ui small text red">Presione Esc para cerrar la ventana </span></div></div></h4>',
-									class: '',
-									classContent: 'scrolling',
-									blurring: true,
-									allowMultiple: true,
-									content: descripcion,
-								}).modal('show');
 							}
 						}
+					},
+					{
+						type: 'grid_fomantic',
+						style: 'height: calc(100% - 70px); margin: unset;',
+						items: [
+							{
+								type: 'column',
+								wide: 'ten',
+								style: 'padding: unset;',
+								items: [
+									{
+										type:'segment',
+										style: 'height: 100%; min-height: 100%;',
+										class: 'scrolling basic',
+										items: [
+											{
+												type: 'form',
+												id: 'FormDetalleBitacora',
+												form: {
+													kendoConfig: {
+														buttonsTemplate: '',
+														items: [
+															{
+																type: "group",
+																label: "Datos de la Bitacora",
+																layout: "grid",
+																grid: {
+																	cols: 3,
+																	gutter: 5
+																},
+																items:[
+																	{
+																		field: "prs_nombres",
+																		label: "Nombres:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	},
+																	{
+																		field: "prs_apellido_paterno",
+																		label: "Apellido Paterno:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	},
+																	{
+																		field: "prs_apellido_materno",
+																		label: "Apellido Materno:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	},
+																	{
+																		field: "usu_usuario",
+																		label: "Usuario:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}	
+																	},
+																	{
+																		field: "acc_descripcion",
+																		label: "Acción Realizada:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	},
+																	{
+																		field: "ws_bit_fecha_created_",
+																		label: "Fecha y Hora Realizada:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	},
+																	{
+																		field: "ws_bit_descripcion",
+																		label: "Descripción:",
+																		editor: 'TextArea',
+																		colSpan: 3,
+																		editorOptions:{
+																			rows: 3,
+																			readonly: true,
+																			fillMode: 'outline'
+																		}
+																	},
+																	{
+																		field: "emp_nombre",
+																		label: "Empresa:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}	
+																	},
+																	{
+																		field: "loc_nombre",
+																		label: "Localidad:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}	
+																	},
+																	{
+																		field: "mod_nombre",
+																		label: "Modulo:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}	
+																	},
+																]
+															},
+															{
+																type: 'group',
+																label: 'Sistema',
+																layout: 'grid',
+																grid: {
+																	cols: 3,
+																	gutter: 10
+																},
+																items: [
+																	{
+																		field: "ws_bit_impacto",
+																		label: "Impacto:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}	
+																	},
+																	{
+																		field: "ws_bit_ip",
+																		label: "IP:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	},
+																	{
+																		field: "ws_bit_event_id",
+																		label: "Evento:",
+																		editor: 'TextBox',
+																		editorOptions:{
+																			readonly: true,
+																			fillMode: 'outline',
+																		}
+																	}
+																]
+															}
+														]
+													}
+													
+												}
+											}
+										]
+									}
+								]
+
+							},
+							{
+								type: 'column',
+								class: 'six wide',
+								style: 'height: 100%; padding: unset;',
+								items: [
+									{
+										type: 'segment',
+										style: 'height: 100%;',
+										class: '',
+										items: [
+											{
+												type: 'template',
+												template: '<span class="ui text">LISTADO EVENTO</span>'
+											},
+											{
+												type: 'divider',
+												style: 'margin-top: 5px;'
+											},
+											{
+												type:'listview',
+												id:'ListViewDetalleEvento',
+												listview: {
+													kendoConfig: {
+														autoBind: false,
+														bordered: false,
+														dataSource: {
+															transport: {
+																read: {
+																	url: '/produccion/wsg/procesos-produccion/listado-datos'
+																},
+																parameterMap: function(options){
+																	let params = JSON.stringify($.makeArray(options));
+																	
+																	options = {};
+																	options.params = params;
+																	options.table = 'Bitacora';
+																	options.joins =  JSON.stringify({ persona: true, accion: true});
+																	
+																	return options;
+																}
+															},
+															serverPaging: true,
+															serverFiltering: true,
+															serverSorting: true,
+															pageSize: 15,
+															sort: { field: "ws_bit_fecha_created_", dir: "desc" },
+															filter: [
+																{ field: "ws_bit_id", operator: "eq", value: id }
+															],
+															schema: {
+																model: {
+																	id: 'ws_bit_id',
+																	fields: {
+																		ws_bit_id: { type: 'enum' },
+																		ws_bit_descripcion: { type: 'string' },
+																	}
+																}
+															}
+														},
+														template: function(dataItem){
+
+															let actual = (id == dataItem.ws_bit_id) ? '<div class="ui label green">Viendo ahora</div>' : '<a class="like ui label basic" onclick="modalBitacoraDetalle('+dataItem.ws_bit_id+');">Ver detalles...</a>';
+															let evento = dataItem.ws_bit_event_id ? '<div class="ui label basic blue">'+dataItem.ws_bit_event_id +'</div>' : '';
+
+															let feed = '<div class="ui feed"><div class="event"><div class="label"><img src="https://sistemaerp.pacificfreezing.pe/cache/160x160-foto-171.png"></div>'+
+																	'<div class="content"><div class="date"><i class="user icon"></i> '+ dataItem.prs_nombres + ' ' + dataItem.prs_apellido_paterno + ' ' + dataItem.prs_apellido_materno +'</div><div class="summary">'+
+																	'<div class="user"><span class="ui text '+ dataItem.acc_color+'"><i class="'+ dataItem.acc_icon+' icon"></i>'+ dataItem.acc_descripcion	+'</span></div><div class="date"> - '+ kendo.toString(new Date(dataItem.ws_bit_fecha_created_), "dddd, dd 'de' MMMM 'del' yyyy, hh:mm tt")  +'</div>'+
+																	'</div><div class="extra text">'+ dataItem.ws_bit_descripcion+'</div>'+
+																	'<div class="meta">'+actual+evento+'</div></div></div></div>';
+
+															feed += '<div class="ui divider"></div>';
+
+															return feed;
+														},
+														scrollable: "endless",
+														height: 'calc(100% - 50px)',
+													}
+
+												}
+											}
+										]
+									}
+									
+								]
+							}
+						]
 					}
-                    
-                ],
-				onShow: function(){
+				]
+			}
+		);
 
-					let dimmerBitacoraNuevo = $(this).dimmer({
-						dimmerName: 'dimmerBitacoraNuevo',
-						displayLoader: true,
-						loaderVariation: 'slow orange medium elastic',
-						loaderText: 'cargando...'
-					}).dimmer('show');
-
-				},
-				onVisible: function(){
-
-					$(this).dimmer('hide');
-
-				},
-				onHide: function(){		
-
-				},
-				onHidden: function(){
-
-					$(this).remove();
-
-				}
-            }
-        });
-
-	}
-
+	}	
 
     //--------- funciones para generar componentes de fomantic y kendo jquery ------------//
 	
@@ -4815,7 +5238,6 @@
 		
 		data.input.find('table').css('min-width', '100%');
 		data.input.find('.k-toolbar-item').css('width', '100%');
-		
 	} // Kendo Ui - Jquery
 
 	function detailInitTableKendo(e, data){
@@ -4915,7 +5337,6 @@
 
 		//data.input.find('table').css('min-width', '100%');
 		//data.input.find('.k-spreadsheet').css('width', '100%');
-
 	} // Kendo Ui - Jquery
 
 	function kendoDropDownList(objeto){
@@ -5069,7 +5490,7 @@
     }
 
 	//--------- funciones para validar formularios de fomantic y semantic ui ------------//
-
+	
 	function FormValidation2(data){
 
 		return data.form.form({
@@ -6039,7 +6460,7 @@
 		});
 
 	}
-
+	
 	//--------------------------------------------------------//
 
 	function FormValidation(data){
@@ -7405,7 +7826,6 @@
 		
 		objeto.input.find('table').css('min-width', '100%');
 		objeto.input.find('.k-toolbar-item').css('width', '100%');
-		
 	} // Kendo Ui - Jquery
 
 	function kendoDataSourceNuevo(objeto){
@@ -7514,7 +7934,6 @@
 		//objeto.input.find('.k-spreadsheet').css('width', '100%');
 
 		return spreadsheet;
-
 	} // Kendo Ui - Jquery
 
 	function kendoTimelineNuevo(objeto){
@@ -7573,7 +7992,6 @@
 		}).data("kendoTimeline");
 
 		return timeline;
-
 	} // Kendo Ui - Jquery
 
 	function kendoFileManager(objeto){
@@ -8194,5 +8612,11 @@
 <style>
 	.divider {
 		background: transparent;
+	}
+
+	form .k-form-field {
+
+		width: 100%;
+
 	}
 </style>

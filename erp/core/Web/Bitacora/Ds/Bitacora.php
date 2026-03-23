@@ -62,7 +62,7 @@ class Bitacora_Ds_Bitacora extends Fw_Ds_Ds
 
         if($joins['submodulo']){ $sql->joinLeft(['_smod' => TBL_MODULO], '_smod.mod_id = _b.ws_bit_sub__mod_id', ['smod_id' => '_smod.mod_id', 'smod_nombre' => '_smod.mod_nombre']); }
 
-        if($joins['accion']){ $sql->joinLeft(['_acc' => TBL_ACCION], '_acc.acc_id = _b.ws_bit__acc_id', ['acc_id', 'acc_nombre', 'acc_descripcion', 'acc_color']); }
+        if($joins['accion']){ $sql->joinLeft(['_acc' => TBL_ACCION], '_acc.acc_id = _b.ws_bit__acc_id', ['acc_id', 'acc_nombre', 'acc_descripcion', 'acc_color', 'acc_icon']); }
 
         if($joins['usuario']){ $sql->joinLeft(['_usu' => TBL_USUARIO], '_usu.usu_id = _b.ws_bit__usu_id', ['usu_id', 'usu_usuario']); }
 
