@@ -80,8 +80,6 @@
 
 </div>
 
-
-
 <script src="/be/kendouiErp/ErpDataSource.js"></script>
 <script src="/be/kendouiErp/ErpLoader.js"></script>
 <script src="/be/kendouiErp/ErpDropDownList.js"></script>
@@ -92,7 +90,7 @@
 
 <script defer type="text/javascript" charset="utf-8">
 
-    var cuentaDebito = ErpDropDownList.init(
+    var cuentaDebito = ERP.DropDownList.init(
         {
             input: $("#dropdownlistCuentaDebito"),
         },
@@ -207,7 +205,7 @@
         }
     );
 
-    ErpDropDownList.init(
+    ERP.DropDownList.init(
         {
             input: $("#dropdownlistLocalidad"),
             optionLabelTemplate: {
@@ -260,7 +258,7 @@
         }
     );
 
-    ErpDropDownList.init(
+    ERP.DropDownList.init(
         {
             input: $("#dropdownlistPeriodoIso"),
             optionLabelTemplate: {
@@ -311,7 +309,7 @@
         }
     );
 
-    ErpDropDownList.init(
+    ERP.DropDownList.init(
         {
             input: $("#dropdownlistTipoPago"),
             optionLabelTemplate: {
@@ -359,7 +357,7 @@
         }
     );
 
-    ErpDropDownList.init(
+    ERP.DropDownList.init(
         {
             input: $("#dropdownlistFormaPago"),
             optionLabelTemplate: {
@@ -407,7 +405,7 @@
         }
     );
 
-    var TipoMoneda = ErpDropDownList.init(
+    var TipoMoneda = ERP.DropDownList.init(
         {
             input: $("#dropdownlistTipoMoneda"),
             optionLabelTemplate: {
@@ -453,7 +451,7 @@
         }
     );
 
-    var TipoProceso = ErpDropDownList.init(
+    var TipoProceso = ERP.DropDownList.init(
         {
             input: $("#dropdownlistTipoProceso"),
             optionLabelTemplate: {
@@ -529,7 +527,7 @@
         }
     );
 
-    var FechaProceso = ErpDatePicker.init(
+    var FechaProceso = ERP.DatePicker.init(
         {
             input: $("#datepickerFechaProceso"),
             optionLabelTemplate: {
@@ -549,7 +547,7 @@
         }
     );
 
-    var HoraProceso = ErpDropDownList.init(
+    var HoraProceso = ERP.DropDownList.init(
         {
             input: $("#dropdownlistHoraProceso"),
             optionLabelTemplate: {
@@ -579,7 +577,7 @@
         }
     );
 
-    ErpTextArea.init(
+    ERP.TextArea.init(
         {
             input: $("#textareaComentario")
         },
@@ -591,7 +589,7 @@
         }
     );
 
-    var ListadoDetalle = ErpGrid.init(
+    var ListadoDetalle = ERP.Grid.init(
         {
             input: $("#ListadoDetalle")
         },
@@ -845,7 +843,7 @@
 				$(this).find('.content.scrolling').css('height', 'calc(90vh - 10rem)');
 				$(this).find('.content').css('max-width', 'unset');
 
-                ErpGrid.init(
+                ERP.Grid.init(
                     {
                         input: $("#listadoOrdenesPago")
                     },

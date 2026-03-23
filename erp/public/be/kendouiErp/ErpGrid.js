@@ -1,4 +1,6 @@
-var ErpGrid = {
+window.ERP = window.ERP || {};
+
+window.ERP.Grid = {
     name: "ErpGrid",
     init: function(config, kendoConfig) {
         try {
@@ -16,7 +18,7 @@ var ErpGrid = {
                 return;
             }
 
-            const toolbarConfig = ErpToolBar.build(kendoConfig.toolbar);
+            const toolbarConfig = ERP.ToolBar.build(kendoConfig.toolbar);
 
             const ErpConfig = {
                 dataSource: ErpDataSource.build(kendoConfig.dataSource),
@@ -180,7 +182,7 @@ var ErpGrid = {
     		config.input.find('.k-toolbar-item').css('width', '100%');
 
             if (toolbarConfig) {
-                ErpToolBar.render(config.input, toolbarConfig);
+                ERP.ToolBar.render(config.input, toolbarConfig);
             }
 
             return grid;

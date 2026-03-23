@@ -21,17 +21,55 @@ window.ERP.Modal = {
 
             // Fusionar configuraciones
             const finalConfig = $.extend(true, {}, ErpConfig, fomanticConfig);
-
+ 
             // Inicializar modal de Fomantic UI
             let modalComponent = $.modal(finalConfig);
 
+            kendo.ui.progress(modalComponent, true);
+
             // Inicializar las instancias de Kendo UI sobre el HTML generado
 
-            if (configContent && typeof configContent === 'object') {
+            setTimeout(function() {
 
-                window.ERP.ComponentsInstancia.render(configContent);
+                if (configContent && typeof configContent === 'object') {
 
-            }
+                    let componente = window.ERP.ComponentsInstancia.render(configContent);
+
+                    modalComponent.erp = componente;
+
+                }
+
+                if(config.ajax){
+
+                    try{
+    
+                        $.ajax({
+                            method: config.ajax.method,
+                            url: config.ajax.url,
+                            data: config.ajax.data
+                        }).done(function(jsn){
+        
+                            config.ajax?.done(jsn);
+    
+                            kendo.ui.progress(modalComponent, false);
+
+                            modalComponent.datos = jsn.datos;
+        
+                        });
+    
+                    } catch (err) {
+                        console.error(`[ErpDialog] Error de ejecución de Ajax:`, err);
+                    }
+    
+                }else{
+
+                    kendo.ui.progress(modalComponent, false);
+
+                }
+
+            }, 50);
+
+            modalComponent.configContent = configContent;
 
             return modalComponent;
 

@@ -1,4 +1,6 @@
-var ErpDatePicker = {
+window.ERP = window.ERP || {};
+
+window.ERP.DatePicker = {
     name: "ErpDatePicker",
     init: function(config, kendoConfig) {
         try {

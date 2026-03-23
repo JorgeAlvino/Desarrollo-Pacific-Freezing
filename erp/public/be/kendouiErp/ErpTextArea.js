@@ -1,4 +1,6 @@
-var ErpTextArea = {
+window.ERP = window.ERP || {};
+
+window.ERP.TextArea = {
     name: "ErpTextArea",
     init: function(config, kendoConfig) {
         try {

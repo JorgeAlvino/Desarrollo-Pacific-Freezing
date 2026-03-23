@@ -1,6 +1,4 @@
-window.ERP = window.ERP || {};
-
-window.ERP.Upload = {
+var ErpUpload = {
     name: "ErpUpload",
     init: function(config, kendoConfig) {
         try {

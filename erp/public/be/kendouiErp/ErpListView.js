@@ -1,4 +1,6 @@
-var ErpListView = {
+window.ERP = window.ERP || {};
+
+window.ERP.ListView = {
     name: "ErpListView",
     init: function(config, kendoConfig) {
         try {
@@ -11,6 +13,8 @@ var ErpListView = {
             // Verificar si el componente ya ha sido inicializado
             if (config.input.data("kendoListView")) {
                 console.warn(`[${this.name}] El componente ya está inicializado.`);
+
+                // config.input.data("kendoListView").destroy();
                 return;
             }
 
@@ -21,7 +25,11 @@ var ErpListView = {
 
             const finalConfig = $.extend(true, {}, ErpConfig, kendoConfig);
 
-            return config.input.kendoListView(finalConfig).data("kendoListView");
+            let listview =  config.input.kendoListView(finalConfig).data("kendoListView");
+
+            config.input.find('.k-listview-content').css('height', '100%');
+
+            return listview;
 
         } catch (err) {
             console.error(`[${this.name}] Error de inicialización:`, err);

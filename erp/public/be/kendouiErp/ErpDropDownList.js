@@ -1,4 +1,6 @@
-var ErpDropDownList = {
+window.ERP = window.ERP || {};
+
+window.ERP.DropDownList = {
     name: "ErpDropDownList",
     init: function(config, kendoConfig) {
         try {

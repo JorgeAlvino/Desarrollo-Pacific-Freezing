@@ -14,8 +14,18 @@ window.ERP.Components = {
     },
 
     _container: function (f) {
-        return `<div id="${f.id || f.name || ''}" class="${f.class || ''}" style="${f.style || ''}">${f.items ? this.render(f.items.map(i => ({ ...i, inForm: f.inForm }))) : ''}</div>`;
+        let innerHtml = '';
+        if (f.items) {
+            innerHtml = this.render(f.items.map(i => ({ ...i, inForm: f.inForm })));
+        } else if (f.content) {
+            innerHtml = typeof f.content === 'object' 
+                ? this.render(f.content) 
+                : f.content;
+        }
+        return `<div id="${f.id || f.name || ''}" class="${f.class || ''}" style="${f.style || ''}">${innerHtml}</div>`;
     },
+
+    // --- fomantic | semantic UI Components (HTML + Instance Logic) ---
 
     fields: function (f) {
         f.class = `fields ${f.class || ''}`;
@@ -37,17 +47,47 @@ window.ERP.Components = {
         return this._container(f);
     },
 
+    grid_fomantic: function (f) {
+        f.class = `ui grid ${f.class || ''}`;
+        return this._container(f);
+    },
+    row: function (f) {
+        f.class = `row ${f.class || ''}`;
+        return this._container(f);
+    },
+    column: function (f) {
+        f.class = `column ${f.wide ? f.wide + ' wide' : ''} ${f.class || ''}`;
+        return this._container(f);
+    },
+    divider: function(f){
+
+        return `<div class="ui divider ${f.class || ''}" style="${f.style || ''}">${f.content || ''}</div>`;
+        
+    },
+    template: function(f){
+
+        return `${f.template || ''}`;
+
+    },
+
     // --- Kendo UI Components (HTML + Instance Logic) ---
+
+    listview: function (f) {
+        return `<div id="${f.id || f.name}" class="${f.class || ''}" style="${f.style || ''}"></div>`;
+    },
+    form: function (f) {
+        return `<form id="${f.id || f.name}" class="${f.class || ''}" style="${f.style || ''}"></form>`;
+    },
+    toolbar: function(f){
+        return `<div id="${f.id || f.name}" class="${f.class || ''}" style="${f.style || ''}"></div>`;
+    },
+
 
     upload: function (f) {
         return `<input type="file" id="${f.id || f.name}" name="${f.name}" ${f.required ? 'required' : ''}>`;
     },
 
     grid: function (f) {
-        return `<div id="${f.id || f.name}" class="${f.class || ''}"></div>`;
-    },
-
-    form: function (f) {
         return `<div id="${f.id || f.name}" class="${f.class || ''}"></div>`;
     },
 
@@ -61,19 +101,17 @@ window.ERP.Components = {
 
     textarea: function (f) {
         return `<textarea id="${f.id || f.name}" name="${f.name}" class="${f.class || ''}" ${f.required ? 'required' : ''}></textarea>`;
-    },
-
-    listview: function (f) {
-        return `<div id="${f.id || f.name}" class="${f.class || ''}"></div>`;
     }
 };
+
+const ComponentesRenderizados = {};
 
 window.ERP.ComponentsInstancia = {
     render: function (config) {
 
         if (Array.isArray(config)) {
             config.forEach(c => this.render(c));
-            return;
+            return ComponentesRenderizados;
         }
 
         const type = config.type;
@@ -86,8 +124,9 @@ window.ERP.ComponentsInstancia = {
         
         // Verificar si el tipo existe en el mapa de Kendo
         const kendoMap = window.ERP.KendoInitMap[type];
-        
+
         if (kendoMap) {
+            
             const elementId = config.id || config.name;
             const $el = $(`#${elementId}`);
             
@@ -100,21 +139,25 @@ window.ERP.ComponentsInstancia = {
                 const finalInitConfig = $.extend(true, { input: $el }, componentConfig.config || {});
                 const finalKendoConfig = $.extend(true, {}, config, componentConfig.kendoConfig || {});
 
-                kendoMap.fn.init(finalInitConfig, finalKendoConfig);
+                ComponentesRenderizados[elementId] = kendoMap.fn.init(finalInitConfig, finalKendoConfig);
+
             } else {
                 console.warn(`[ComponentsInstancia] No se encontró el elemento #${elementId} para inicializar ${type}`);
             }
         }
+
+        return ComponentesRenderizados;
     }
 };
 
 
 window.ERP.KendoInitMap = {
     'upload':       { fn: window.ERP.Upload,       prop: 'upload' },
-    'grid':         { fn: window.ErpGrid,          prop: 'grid' },
+    'listview':     { fn: window.ERP.ListView,     prop: 'listview' },
+    'toolbar':      { fn: window.ERP.ToolBar,      prop: 'toolbar' },
     'form':         { fn: window.ERP.Form,         prop: 'form' },
+    'grid':         { fn: window.ErpGrid,          prop: 'grid' },
     'datepicker':   { fn: window.ErpDatePicker,    prop: 'datepicker' },
     'dropdownlist': { fn: window.ErpDropDownList,  prop: 'dropdownlist' },
-    'textarea':     { fn: window.ErpTextArea,      prop: 'textarea' },
-    'listview':     { fn: window.ErpListView,      prop: 'listview' }
+    'textarea':     { fn: window.ErpTextArea,      prop: 'textarea' }
 };
