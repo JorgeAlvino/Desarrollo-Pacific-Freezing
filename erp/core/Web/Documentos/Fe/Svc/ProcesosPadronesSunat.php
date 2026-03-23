@@ -125,7 +125,7 @@ class Documentos_Fe_Svc_ProcesosPadronesSunat
 
                         $data = [ 
                             'pad_sunt_cont_ruc' => trim($dato[0]),
-                            'pad_sunt_cont_nombre' => trim($dato[1]),
+                            'pad_sunt_cont_nombre' => utf8_encode(trim($dato[1])),
                             'pad_sunt_cont_fecha_inicio' => DateTime::createFromFormat('d/m/Y', trim($dato[2]))->format('Y-m-d'),
                             'pad_sunt_cont_resolucion' => trim($dato[3]),
                             'pad_sunt_cont_usu' =>  $_SESSION[FE_USER_SESSION]['usu_id'],
@@ -169,13 +169,13 @@ class Documentos_Fe_Svc_ProcesosPadronesSunat
 
                     $tblPadronSunatRetenedor = new Documentos_Ds_PadronSunatRetenedor();
 
-                    $tblPadronSunatRetenedor->delete('pad_sunt_cont_id >= 1');
+                    $tblPadronSunatRetenedor->delete('pad_sunt_ret_id >= 1');
 
                     foreach($datosContent as $dato){
 
                         $data = [ 
                             'pad_sunt_ret_ruc' => trim($dato[0]),
-                            'pad_sunt_ret_nombre' => trim($dato[1]),
+                            'pad_sunt_ret_nombre' => utf8_encode(trim($dato[1])),
                             'pad_sunt_ret_fecha_inicio' => DateTime::createFromFormat('d/m/Y', trim($dato[2]))->format('Y-m-d'),
                             'pad_sunt_ret_resolucion' => trim($dato[3]),
                             'pad_sunt_ret_usu' =>  $_SESSION[FE_USER_SESSION]['usu_id'],
@@ -225,7 +225,7 @@ class Documentos_Fe_Svc_ProcesosPadronesSunat
 
                         $data = [ 
                             'pad_sunt_pvi_ruc' => trim($dato[0]),
-                            'pad_sunt_pvi_nombre' => trim($dato[1]),
+                            'pad_sunt_pvi_nombre' => utf8_encode(trim($dato[1])),
                             'pad_sunt_pvi_fecha_inicio' => DateTime::createFromFormat('d/m/Y', trim($dato[2]))->format('Y-m-d'),
                             'pad_sunt_pvi_resolucion' => trim($dato[3]),
                             'pad_sunt_pvi_usu' =>  $_SESSION[FE_USER_SESSION]['usu_id'],
@@ -255,6 +255,7 @@ class Documentos_Fe_Svc_ProcesosPadronesSunat
                         $datosContent = $filas;
 
                     }
+
                     fclose($gestor);
 
                     if(count($datosContent) <= 0){
@@ -275,7 +276,7 @@ class Documentos_Fe_Svc_ProcesosPadronesSunat
 
                         $data = [ 
                             'pad_sunt_per_ruc' => trim($dato[0]),
-                            'pad_sunt_per_nombre' => trim($dato[1]),
+                            'pad_sunt_per_nombre' => utf8_encode(trim($dato[1])),
                             'pad_sunt_per_fecha_inicio' => DateTime::createFromFormat('d/m/Y', trim($dato[2]))->format('Y-m-d'),
                             'pad_sunt_per_resolucion' => trim($dato[3]),
                             'pad_sunt_per_usu' =>  $_SESSION[FE_USER_SESSION]['usu_id'],

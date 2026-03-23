@@ -134,7 +134,7 @@ var startPage = function() {
                             switch(tabPath){
                                 case 'Contribuyente':
 
-                                    var ListadoContribuyente = ErpGrid.init(
+                                    var ListadoContribuyente = ERP.Grid.init(
                                         {
                                             input: $("#ListadoContribuyente"),
                                         },
@@ -211,7 +211,7 @@ var startPage = function() {
                                     break;
                                 case 'Retenedor':
 
-                                    var ListadoRetenedor = ErpGrid.init(
+                                    var ListadoRetenedor = ERP.Grid.init(
                                         {
                                             input: $("#ListadoRetenedor"),
                                         },
@@ -288,7 +288,7 @@ var startPage = function() {
                                     break;
                                 case 'PercepcionVentaInterna':
 
-                                    var ListadoPercepcionVentaInterna = ErpGrid.init(
+                                    var ListadoPercepcionVentaInterna = ERP.Grid.init(
                                         {
                                             input: $("#ListadoPercepcionVentaInterna"),
                                         },
@@ -365,7 +365,7 @@ var startPage = function() {
                                     break;
                                 case 'Percepcion':
 
-                                    var ListadoPercepcion = ErpGrid.init(
+                                    var ListadoPercepcion = ERP.Grid.init(
                                         {
                                             input: $("#ListadoPercepcion"),
                                         },
@@ -442,7 +442,7 @@ var startPage = function() {
                                     break;
                                 case 'SSCO':
 
-                                    var ListadoSSCO = ErpGrid.init(
+                                    var ListadoSSCO = ERP.Grid.init(
                                         {
                                             input: $("#ListadoSSCO"),
                                         },

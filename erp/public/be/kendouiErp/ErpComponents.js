@@ -81,8 +81,6 @@ window.ERP.Components = {
     toolbar: function(f){
         return `<div id="${f.id || f.name}" class="${f.class || ''}" style="${f.style || ''}"></div>`;
     },
-
-
     upload: function (f) {
         return `<input type="file" id="${f.id || f.name}" name="${f.name}" ${f.required ? 'required' : ''}>`;
     },
@@ -156,8 +154,9 @@ window.ERP.KendoInitMap = {
     'listview':     { fn: window.ERP.ListView,     prop: 'listview' },
     'toolbar':      { fn: window.ERP.ToolBar,      prop: 'toolbar' },
     'form':         { fn: window.ERP.Form,         prop: 'form' },
-    'grid':         { fn: window.ErpGrid,          prop: 'grid' },
-    'datepicker':   { fn: window.ErpDatePicker,    prop: 'datepicker' },
-    'dropdownlist': { fn: window.ErpDropDownList,  prop: 'dropdownlist' },
-    'textarea':     { fn: window.ErpTextArea,      prop: 'textarea' }
+
+    'grid':         { fn: window.ERP.Grid,          prop: 'grid' },
+    'datepicker':   { fn: window.ERP.DatePicker,    prop: 'datepicker' },
+    'dropdownlist': { fn: window.ERP.DropDownList,  prop: 'dropdownlist' },
+    'textarea':     { fn: window.ERP.TextArea,      prop: 'textarea' }
 };
