@@ -4673,7 +4673,7 @@
 			verbose: true,
 			autoShow: true,
 			closable: false,
-			title: 'Bitacora',
+			title: 'Bitacora Individual',
 			class: 'wide',
 			closeIcon: true,
 			classContent: 'scrolling',
@@ -4723,7 +4723,7 @@
 						},
 						template: function(dataItem){
 
-							let feed = '<div class="ui feed"><div class="event"><div class="label"><img src="https://sistemaerp.pacificfreezing.pe/cache/160x160-foto-171.png"></div>'+
+							let feed = '<div class="ui feed"><div class="event"><div class="label"><img src="/svc/img/160x160/fotoperfil_foto-'+ dataItem.prs_id+'.png"></div>'+
 									   '<div class="content"><div class="date"><i class="user icon"></i> '+ dataItem.prs_nombres + ' ' + dataItem.prs_apellido_paterno + ' ' + dataItem.prs_apellido_materno +'</div><div class="summary">'+
 									   '<div class="user"><span class="ui text '+ dataItem.acc_color+'"><i class="'+ dataItem.acc_icon+' icon"></i>'+ dataItem.acc_descripcion	+'</span></div><div class="date"> - '+ kendo.toString(new Date(dataItem.ws_bit_fecha_created_), "dddd, dd 'de' MMMM 'del' yyyy, hh:mm tt")  +'</div>'+
 									   '</div><div class="extra text">'+ dataItem.ws_bit_descripcion+'</div>'+
@@ -5052,7 +5052,7 @@
 															let actual = (id == dataItem.ws_bit_id) ? '<div class="ui label green">Viendo ahora</div>' : '<a class="like ui label basic" onclick="modalBitacoraDetalle('+dataItem.ws_bit_id+');">Ver detalles...</a>';
 															let evento = dataItem.ws_bit_event_id ? '<div class="ui label basic blue">'+dataItem.ws_bit_event_id +'</div>' : '';
 
-															let feed = '<div class="ui feed"><div class="event"><div class="label"><img src="https://sistemaerp.pacificfreezing.pe/cache/160x160-foto-171.png"></div>'+
+															let feed = '<div class="ui feed"><div class="event"><div class="label"><img src="/svc/img/160x160/fotoperfil_foto-'+ dataItem.prs_id+'.png"></div>'+
 																	'<div class="content"><div class="date"><i class="user icon"></i> '+ dataItem.prs_nombres + ' ' + dataItem.prs_apellido_paterno + ' ' + dataItem.prs_apellido_materno +'</div><div class="summary">'+
 																	'<div class="user"><span class="ui text '+ dataItem.acc_color+'"><i class="'+ dataItem.acc_icon+' icon"></i>'+ dataItem.acc_descripcion	+'</span></div><div class="date"> - '+ kendo.toString(new Date(dataItem.ws_bit_fecha_created_), "dddd, dd 'de' MMMM 'del' yyyy, hh:mm tt")  +'</div>'+
 																	'</div><div class="extra text">'+ dataItem.ws_bit_descripcion+'</div>'+
