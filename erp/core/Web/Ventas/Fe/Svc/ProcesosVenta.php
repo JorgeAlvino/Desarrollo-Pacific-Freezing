@@ -836,6 +836,14 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 $archivo = (new Ventas_Fe_Wgt_PdfGeneracionArchivo())->render($rsArchivoProducto['ven_arc_prod__ven_arc_id']);
 
+                $sumProductos = $this->table->getRowNuevo(['ven_arc_prod__ven_arc_id =' => $rsArchivoProducto['ven_arc_prod__ven_arc_id'], 'ven_arc_prod__edo_id !=' => ESTADO_ELIMINADO ], [
+                    'ven_arc_total_producto' => 'COUNT(ven_arc_prod_id)',
+                    'ven_arc_total_cantidad_producto' => 'IFNULL(SUM(ven_arc_prod_cantidad), 0)',
+                    'ven_arc_total_monto_producto' => 'IFNULL(SUM(ven_arc_prod_monto), 0)'
+                ]);
+
+                (new Ventas_Ds_VentaArchivo())->update($sumProductos, ['conditions' => 'ven_arc_id = ?', 'bind' => [$rsArchivoProducto['ven_arc_prod__ven_arc_id']]]);
+
                 if($rsArchivoProducto['ven_ord_prod_id'] && $rsArchivoProducto['ven_ord_prod__edo_id'] == ESTADO_REGISTRADO){
 
                     $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
@@ -925,12 +933,15 @@ class Ventas_Fe_Svc_ProcesosVenta
                         'producto' => true
                     ],
                     'params' => $this->crearParamsKendo([
-                        [ 'field' => 'ven_arc_prod__edo_id', 'operator' => 'neq', 'value' => '7'],
+                        [ 'field' => 'ven_arc_prod__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO],
                         [ 'field' => 'ven_arc_prod__ven_arc_id', 'operator' => 'eq', 'value' => $rsVentaOrdenProduccion['ven_ord_prod__ven_arc_id']]
                     ])
                 ]);
 
                 if($rsVentaArchivoProducto['total'] > 0){
+
+                    $countProductos = 0;
+                    $sumCantidad = 0;
                     
                     $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
 
@@ -943,7 +954,13 @@ class Ventas_Fe_Svc_ProcesosVenta
                             'ven_ord_prod_prodc_unir'               => $producto['ven_arc_prod_unir']
                         ]);
 
+                        $countProductos++;
+                        $sumCantidad += $producto['ven_arc_prod_cantidad'];
+
                     }
+
+                    $this->table->update(['ven_ord_prod_total_cantidad_producto' => $sumCantidad,'ven_ord_prod_total_producto' => $countProductos], ['conditions' => $this->table->getTable()['id'].' = ?', 'bind' => [$id]]);
+
                 }
 
                 $ordenProduccion = (new Ventas_Fe_Wgt_PdfGeneracionOrdenProduccion())->render($rsVentaOrdenProduccion['ven_ord_prod_id']);
@@ -973,6 +990,29 @@ class Ventas_Fe_Svc_ProcesosVenta
                 ])['rs'][0];
 
                 $ordenProduccion = (new Ventas_Fe_Wgt_PdfGeneracionOrdenProduccion())->render($rsVentaOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']);
+
+                $rsListadoProdutosActivos = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']],
+                        [ 'field' => 'ven_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                    ]),
+                    'joins' => [
+                        'orden_produccion' => true,
+                        'archivo_producto' => true
+                    ]
+                ]);
+
+                $countProductos = 0;
+                $sumCantidad = 0;
+
+                foreach($rsListadoProdutosActivos['rs'] as $productoActivo){
+
+                    $countProductos++;
+                    $sumCantidad += $productoActivo['ven_ord_prod_prodc_cantidad'] ?? $productoActivo['ven_arc_prod_cantidad'] ?? 0;
+
+                }
+
+                (new Ventas_Ds_VentaOrdenProduccion())->update(['ven_ord_prod_total_cantidad_producto' => $sumCantidad,'ven_ord_prod_total_producto' => $countProductos], ['conditions' => 'ven_ord_prod_id = ?', 'bind' => [$rsVentaOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']]]);
 
                 $tblVentaProgramacion = new Ventas_Ds_VentaProgramacion();
 
@@ -1266,6 +1306,14 @@ class Ventas_Fe_Svc_ProcesosVenta
                     ]
                 ])['rs'][0];
 
+                $sumProductos = $this->table->getRowNuevo(['ven_arc_prod__ven_arc_id =' => $rsArchivoProducto['ven_arc_prod__ven_arc_id'], 'ven_arc_prod__edo_id !=' => ESTADO_ELIMINADO], [
+                    'ven_arc_total_producto' => 'COUNT(ven_arc_prod_id)',
+                    'ven_arc_total_cantidad_producto' => 'IFNULL(SUM(ven_arc_prod_cantidad), 0)',
+                    'ven_arc_total_monto_producto' => 'IFNULL(SUM(ven_arc_prod_monto), 0)'
+                ]);
+
+                (new Ventas_Ds_VentaArchivo())->update($sumProductos, ['conditions' => 'ven_arc_id = ?', 'bind' => [$rsArchivoProducto['ven_arc_prod__ven_arc_id']]]);
+
                 if($rsArchivoProducto['ven_ord_prod_id'] && $rsArchivoProducto['ven_ord_prod__edo_id'] == ESTADO_REGISTRADO){
 
                     $ordenProduccion = (new Ventas_Fe_Wgt_PdfGeneracionOrdenProduccion())->render($rsArchivoProducto['ven_ord_prod_id']);
@@ -1350,6 +1398,29 @@ class Ventas_Fe_Svc_ProcesosVenta
                 ])['rs'][0];
 
                 $ordenProduccion = (new Ventas_Fe_Wgt_PdfGeneracionOrdenProduccion())->render($rsVentaOrdenProduccionProducto['ven_ord_prod_id']);
+
+                $rsListadoProdutosActivos = $this->table->Listado([
+                    'params' => $this->crearParamsKendo([
+                        [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsVentaOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']],
+                        [ 'field' => 'ven_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                    ]),
+                    'joins' => [
+                        'orden_produccion' => true,
+                        'archivo_producto' => true
+                    ]
+                ]);
+
+                $countProductos = 0;
+                $sumCantidad = 0;
+
+                foreach($rsListadoProdutosActivos['rs'] as $productoActivo){
+
+                    $countProductos++;
+                    $sumCantidad += $productoActivo['ven_ord_prod_prodc_cantidad'] ?? $productoActivo['ven_arc_prod_cantidad'] ?? 0;
+
+                }
+
+                (new Ventas_Ds_VentaOrdenProduccion())->update(['ven_ord_prod_total_cantidad_producto' => $sumCantidad,'ven_ord_prod_total_producto' => $countProductos], ['conditions' => 'ven_ord_prod_id = ?', 'bind' => [$rsVentaOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']]]);
 
                 $tblVentaProgramacion = new Ventas_Ds_VentaProgramacion();
 
@@ -1921,6 +1992,14 @@ class Ventas_Fe_Svc_ProcesosVenta
                 switch($rsArchivoProducto['ven_arc_prod__edo_id']){
                     case ESTADO_ELIMINADO:
 
+                        $sumProductos = $this->table->getRowNuevo(['ven_arc_prod__ven_arc_id =' => $rsArchivoProducto['ven_arc_prod__ven_arc_id'], 'ven_arc_prod__edo_id !=' => ESTADO_ELIMINADO ], [
+                            'ven_arc_total_producto' => 'COUNT(ven_arc_prod_id)',
+                            'ven_arc_total_cantidad_producto' => 'IFNULL(SUM(ven_arc_prod_cantidad), 0)',
+                            'ven_arc_total_monto_producto' => 'IFNULL(SUM(ven_arc_prod_monto), 0)'
+                        ]);
+        
+                        (new Ventas_Ds_VentaArchivo())->update($sumProductos, ['conditions' => 'ven_arc_id = ?', 'bind' => [$rsArchivoProducto['ven_arc_prod__ven_arc_id']]]);
+
                         if($rsArchivoProducto['ven_ord_prod_id'] && $rsArchivoProducto['ven_ord_prod__edo_id'] == ESTADO_REGISTRADO){
 
                             $tblVentaOrdenProduccionProducto = new Ventas_Ds_VentaOrdenProduccionProducto();
@@ -2120,6 +2199,29 @@ class Ventas_Fe_Svc_ProcesosVenta
 
                 switch($rsOrdenProduccionProducto['ven_ord_prod_prodc__edo_id']){
                     case ESTADO_ELIMINADO:
+
+                        $rsListadoProdutosActivos = $this->table->Listado([
+                            'params' => $this->crearParamsKendo([
+                                [ 'field' => 'ven_ord_prod_prodc__ven_ord_prod_id', 'operator' => 'eq', 'value' => $rsOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']],
+                                [ 'field' => 'ven_ord_prod_prodc__edo_id', 'operator' => 'neq', 'value' => ESTADO_ELIMINADO]
+                            ]),
+                            'joins' => [
+                                'orden_produccion' => true,
+                                'archivo_producto' => true
+                            ]
+                        ]);
+        
+                        $countProductos = 0;
+                        $sumCantidad = 0;
+        
+                        foreach($rsListadoProdutosActivos['rs'] as $productoActivo){
+        
+                            $countProductos++;
+                            $sumCantidad += $productoActivo['ven_ord_prod_prodc_cantidad'] ?? $productoActivo['ven_arc_prod_cantidad'] ?? 0;
+        
+                        }
+        
+                        (new Ventas_Ds_VentaOrdenProduccion())->update(['ven_ord_prod_total_cantidad_producto' => $sumCantidad,'ven_ord_prod_total_producto' => $countProductos], ['conditions' => 'ven_ord_prod_id = ?', 'bind' => [$rsOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']]]);
 
                         $ordenProduccion = (new Ventas_Fe_Wgt_PdfGeneracionOrdenProduccion())->render($rsOrdenProduccionProducto['ven_ord_prod_prodc__ven_ord_prod_id']);
 

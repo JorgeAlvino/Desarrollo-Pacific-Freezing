@@ -2,9 +2,13 @@
 
 	class Ventas_Ds_VentaArchivo extends Fw_Ds_Ds
 	{
-		private $tableName = TBL_VENTA_ARCHIVO;
-		private $tableId = 'ven_arc_id';
-		private $tableEstado = 'ven_arc__edo_id';
+		protected $tableName = TBL_VENTA_ARCHIVO;
+		protected $alias = '_arc';
+		protected $tableId = 'ven_arc_id';
+		protected $tableEstado = 'ven_arc__edo_id';
+
+		protected $columnasFiltro = ['ven_arc_id', 'ven_arc_numero', 'ven_arc__edo_id', 'ven_arc_tipo', 'ven_arc_fecha_archivo', 'ven_arc__emp_id', 'ven_arc__loc_id', 'ven_arc__usu_id'];
+		protected $columnasSelect = ['ven_arc_id', 'ven_arc__edo_id', 'ven_arc_tipo', 'ven_arc_fecha_archivo', 'ven_arc_numero', 'ven_arc_contenedor', 'ven_arc_fecha_envio', 'ven_arc_total_producto', 'ven_arc_total_cantidad_producto', 'ven_arc_total_monto_producto'];
 
 		public function getTable() {
 			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];
@@ -63,6 +67,7 @@
 				$sql->joinLeft(['_ve_v' => TBL_VENTA_EMPRESA], '_ve_v.ven_emp_id = _va.ven_arc_vendedor__ven_emp_id', [
 					'ven_emp_id_v' => '_ve_v.ven_emp_id',
 					'ven_emp_nombre_v' => '_ve_v.ven_emp_nombre',
+					'ven_emp_abreviatura_v' => '_ve_v.ven_emp_abreviatura',
 					'ven_emp_tipo_identificacion_v' => '_ve_v.ven_emp_tipo_identificacion',
 					'ven_emp_numero_identificacion_v' => '_ve_v.ven_emp_numero_identificacion',
 					'ven_emp_codigo_postal_v' => '_ve_v.ven_emp_codigo_postal',
@@ -84,6 +89,7 @@
 				$sql->joinLeft(['_ve_c' => TBL_VENTA_EMPRESA], '_ve_c.ven_emp_id = _va.ven_arc_comprador__ven_emp_id', [
 					'ven_emp_id_c' => '_ve_c.ven_emp_id',
 					'ven_emp_nombre_c' => '_ve_c.ven_emp_nombre',
+					'ven_emp_abreviatura_c' => '_ve_c.ven_emp_abreviatura',
 					'ven_emp_tipo_identificacion_c' => '_ve_c.ven_emp_tipo_identificacion',
 					'ven_emp_numero_identificacion_c' => '_ve_c.ven_emp_numero_identificacion',
 					'ven_emp_codigo_postal_c' => '_ve_c.ven_emp_codigo_postal',
@@ -137,5 +143,44 @@
 
 			return $sql->fetchRow();
 
+		}
+
+		protected function procesarRelaciones($sql, $miAlias, &$listaCampos, $joinsSolicitados) {
+        
+			// Seguridad: Si no mandaron un objeto/array desde el frontend, no hacemos nada
+			if (!is_array($joinsSolicitados)) return;
+	
+			// Recorremos cada llave que mandó el frontend en su JSON
+			foreach ($joinsSolicitados as $nombreJoin => $configJoin) {
+				
+				switch ($nombreJoin) {
+					
+					case 'archivo_producto':
+						$archivoProducto = new Ventas_Ds_VentaArchivoProducto();
+						
+						$archivoProducto->inyectarJoin($sql, $miAlias, 'ven_arc_id', '_vap', $listaCampos, [ 'columnaDestino' => 'ven_arc_prod__ven_arc_id', 'configJoin'  => $configJoin]);
+						break;
+	
+					case 'puerto_destino':
+						$dsPuerto = new Ventas_Ds_VentaPuerto();
+
+						$dsPuerto->inyectarJoin($sql, $miAlias, 'ven_arc_descarga__ven_prt_id', '_vpd', $listaCampos, [ 'columnaDestino' => 'ven_prt_id', 'sufijoFront' => '_destino']);
+	
+						break;
+					case 'puerto_origen':
+						$dsPuerto = new Ventas_Ds_VentaPuerto();
+
+						$dsPuerto->inyectarJoin($sql, $miAlias, 'ven_arc_origen__ven_prt_id', '_vpo', $listaCampos, [ 'columnaDestino' => 'ven_prt_id', 'sufijoFront' => '_origen']);
+	
+						break;
+					case 'empresa_comprador':
+						$dsEmpresa = new Ventas_Ds_VentaEmpresa();
+						
+						$dsEmpresa->inyectarJoin($sql, $miAlias, 'ven_arc_comprador__ven_emp_id', '_vec', $listaCampos, [ 'columnaDestino' => 'ven_emp_id', 'sufijoFront' => '_comprador']);
+	
+						break;
+
+				}
+			}
 		}
 	}

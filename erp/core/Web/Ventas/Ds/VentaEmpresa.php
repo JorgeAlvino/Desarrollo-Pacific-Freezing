@@ -2,9 +2,12 @@
 
 	class Ventas_Ds_VentaEmpresa extends Fw_Ds_Ds
 	{
-		private $tableName = TBL_VENTA_EMPRESA;
-		private $tableId = 'ven_emp_id';
-		private $tableEstado = 'ven_emp__edo_id';
+		protected $tableName = TBL_VENTA_EMPRESA;
+		protected $tableId = 'ven_emp_id';
+		protected $tableEstado = 'ven_emp__edo_id';
+		protected $alias = '_ve';
+		protected $columnasFiltro = ['ven_emp_id', 'ven_emp__edo_id'];
+		protected $columnasSelect = ['ven_emp_id', 'ven_emp_nombre', 'ven_emp_abreviatura'];
 
 		public function getTable() {
 			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];

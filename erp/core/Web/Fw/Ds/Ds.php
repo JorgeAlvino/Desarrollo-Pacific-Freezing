@@ -4,6 +4,12 @@
 
 	class Fw_Ds_Ds
 	{
+
+		//protected $tableName;
+		protected $alias;
+		protected $columnasFiltro = [];
+		protected $columnasSelect = [];
+
 		protected $table = '';
 		private $listaOperadores = [
 			
@@ -528,9 +534,6 @@
 		}
 
 
-
-
-
 		/**
 		 * Método para aplicar filtros y ordenes a la consulta
 		 * @param string $order
@@ -691,128 +694,314 @@
 		}
 
 
+		/**
+		 * Estandariza la recepción de Joins desde el frontend (Ajax / Kendo)
+		 * Convierte el JSON (incluyendo joins anidados) a un array asociativo limpio.
+		 * * @param string|array $joinsData Datos recibidos del request
+		 * @return array
+		 */
+		protected function parsearJoins($joinsData) {
+			// 1. Si no viene nada o está vacío, retornamos array vacío para evitar errores
+			if (empty($joinsData)) {
+				return [];
+			}
 
-		// public function paramsNuevo($order = '', $sql = '', $params = '', $listaCampos = [])
-		// {
-		// 	if ($this->shouldApplyFilters($params)) {
-		// 		$this->applyFilters($sql, $params[0]->filter, $listaCampos);
-		// 		$this->applySorting($sql, $params[0]->sort ?? null, $order, $listaCampos);
-		// 	} else {
-		// 		$sql->order($order);
-		// 	}
+			// 2. Si por alguna razón el framework ya lo convirtió a array antes, lo usamos tal cual
+			if (is_array($joinsData)) {
+				return $joinsData;
+			}
 
-		// 	$sql->prepare();
+			// 3. Si es un string (JSON de Kendo), lo decodificamos.
+			// IMPORTANTE: El "true" al final convierte los objetos anidados en arrays asociativos.
+			// Así podemos hacer: $joins['archivo']['archivo_producto_count']
+			$decodificado = json_decode($joinsData, true);
 
-		// 	if ($this->shouldApplyPagination($params)) {
-		// 		$sql->limit($params[0]->skip, $params[0]->pageSize);
-		// 		$sql->prepare();
-		// 	}
+			// 4. Si el JSON venía mal formado y json_decode devuelve null, devolvemos array vacío
+			return is_array($decodificado) ? $decodificado : [];
+		}
 
-		// 	// var_dump($sql);
-		// 	// exit();
+		/**
+		 * Función universal para inyectar esta tabla como un JOIN a una consulta principal.
+		 * * 💡 GUÍA RÁPIDA DE PARÁMETROS (Origen vs Destino):
+		 * -------------------------------------------------------------------------
+		 * - ORIGEN  (De dónde vengo): El alias y la columna de la clase en la que 
+		 * estás escribiendo el código en este momento.
+		 * - DESTINO (Hacia dónde voy): El NUEVO alias que le darás a la tabla que 
+		 * estás instanciando y su columna.
+		 * * Ejemplo: Si estás en 'Archivo' y quieres unirte a 'Producto':
+		 * $dsProd->inyectarJoin($sql, '_arch' [Origen], 'arch_id', '_prod' [Destino], ...)
+		 * -------------------------------------------------------------------------
+		 * * @param Fw_Ds_Select $sql            El objeto de la consulta SQL compartida.
+		 * @param string       $aliasOrigen    Alias SQL de la tabla que está invocando el Join.
+		 * @param string       $columnaOrigen  Columna (llave) en la tabla que invoca.
+		 * @param string       $aliasDestino   Nuevo alias SQL único para la tabla que se va a unir.
+		 * @param array        &$listaCampos   Referencia al mapa global de campos para el frontend.
+		 * @param array        $opciones       {
+		 * @type array  'configJoin'          Peticiones anidadas del frontend (para los nietos).
+		 * @type string 'sufijoFront'         Texto a concatenar en las llaves del mapa (ej: '_prin').
+		 * @type string 'tipoJoin'            'left' (default), 'inner' o 'right'.
+		 * @type string 'columnaDestino'      Si la llave foránea se llama distinto a la de origen.
+		 * @type array  'selectPersonalizado' Para inyectar cálculos como COUNT() en lugar de columnas normales.
+		 * }
+		 * @return Fw_Ds_Select El objeto SQL con el Join ya inyectado.
+		 */
+		
+		 public function inyectarJoin($sql, $aliasOrigen, $columnaOrigen, $aliasDestino, &$listaCampos, $opciones = []) {
+    
+			// 1. Extraemos las opciones
+			$configJoin          = $opciones['configJoin'] ?? [];
+			$sufijoFront         = $opciones['sufijoFront'] ?? '';
+			$columnaDestino      = $opciones['columnaDestino'] ?? $columnaOrigen;
+			$selectPers          = $opciones['selectPersonalizado'] ?? null;
+			$tipoJoin            = strtolower($opciones['tipoJoin'] ?? 'left'); 
+		
+			// 2. Definir cómo se conectan
+			$condicionOn = "{$aliasDestino}.{$columnaDestino} = {$aliasOrigen}.{$columnaOrigen}";
+		
+			// ---------------------------------------------------------
+			// 3. ¿QUÉ COLUMNAS TRAIGO?
+			// ---------------------------------------------------------
+			$columnasBase = $selectPers ?? $this->columnasSelect;
+			$columnasAInyectar = [];
 
-		// 	$result = $sql->fetchAll();
-		// 	$total = $this->calculateTotal($result, $params);
+			foreach ($columnasBase as $aliasFront => $columnaBD) {
+				
+				if (is_string($aliasFront)) {
+					// 1. YA TIENE NOMBRE ESTABLECIDO
+					// (Ej: 'total' => '_vppo.ven_pro_precio_total' o 'desc' => 'ven_com_descripcion')
+					// Lo integramos directamente como array asociativo para que el framework lo procese.
+					// Solo le agregamos el sufijo a la llave para que llegue bien al frontend.
+					$columnasAInyectar[$aliasFront . $sufijoFront] = $columnaBD;
+					
+				} else {
+					// 2. ES UNA COLUMNA CRUDA SIN ALIAS
+					// (Ej: 'ven_prt_id')
+					// Solo aquí forzamos el "AS" en texto plano para evitar el error de columnas duplicadas
+					// cuando hacemos join a la misma tabla varias veces.
+					if ($sufijoFront !== '') {
+						$columnasAInyectar[] = "{$columnaBD} AS {$columnaBD}{$sufijoFront}";
+					} else {
+						$columnasAInyectar[] = $columnaBD;
+					}
+				}
+			}
 
-		// 	return ['rs' => $result, 'total' => $total];
-		// }
+			// ---------------------------------------------------------
+			// 4. HACEMOS EL JOIN DINÁMICO
+			// ---------------------------------------------------------
+			$tablaJoin = [$aliasDestino => $this->table]; // <-- (Corregido: era tableName)
+			
+			switch ($tipoJoin) {
+				case 'inner':
+					$sql->joinInner($tablaJoin, $condicionOn, $columnasAInyectar);
+					break;
+				case 'right':
+					$sql->joinRight($tablaJoin, $condicionOn, $columnasAInyectar);
+					break;
+				case 'left':
+				default:
+					$sql->joinLeft($tablaJoin, $condicionOn, $columnasAInyectar);
+					break;
+			}
+		
+			// 5. Inyectamos al mapa del frontend (Filtros de Kendo)
+			$mapaPropio = $this->generarMapaCampos($aliasDestino, $this->columnasFiltro); 
+			
+			if ($selectPers) {
+				foreach ($selectPers as $aliasSQL => $expresion) {
+					if (is_string($aliasSQL)) {
+						$mapaPropio[$aliasSQL] = $aliasSQL;
+					}
+				}
+			}
+		
+			if ($sufijoFront !== '') {
+				$mapaConSufijo = [];
+				foreach ($mapaPropio as $keyFrontend => $valorSQL) {
+					$mapaConSufijo[$keyFrontend . $sufijoFront] = $valorSQL;
+				}
+				$listaCampos = array_merge($listaCampos, $mapaConSufijo);
+			} else {
+				$listaCampos = array_merge($listaCampos, $mapaPropio);
+			}
+		
+			// 6. EFECTO DOMINÓ: Procesar relaciones anidadas
+			if (is_array($configJoin)) {
+				// Validamos si la clase hija tiene el método (por si acaso no extendió correctamente la función vacía)
+				$this->procesarRelaciones($sql, $aliasDestino, $listaCampos, $configJoin);
+				
+			}
+		
+			return $sql;
+		}
 
-		// private function shouldApplyFilters($params): bool
-		// {
-		// 	return $params != '' && is_array($params) && is_object($params[0]->filter ?? null);
-		// }
+		protected function procesarRelaciones($sql, $miAlias, &$listaCampos, $joinsSolicitados) {
+			// Por defecto, silencio absoluto.
+			return;
+		}
 
-		// private function shouldApplyPagination($params): bool
-		// {
-		// 	return $params != '' && is_array($params) && is_object($params[0] ?? null);
-		// }
+		/**
+		 * Genera el mapa de campos soportando alias personalizados.
+		 */
+		protected function generarMapaCampos($alias, $columnas) {
+			$mapa = [];
 
-		// private function applyFilters($sql, $filter, $listaCampos): void
-		// {
-		// 	if (!is_object($filter) || empty($filter->filters)) {
-		// 		return;
-		// 	}
+			if (empty($columnas) || !is_array($columnas)) {
+				return $mapa;
+			}
 
-		// 	$where = [];
-		// 	$valWhere = [];
+			foreach ($columnas as $key => $columna) {
+				if (is_string($key)) {
+					// Si definiste un nombre propio (ej: 'descripcion' => 'ven_com_descripcion')
+					// $key es 'descripcion' y $columna es 'ven_com_descripcion'
+					$mapa[$key] = $alias . '.' . $columna;
+				} else {
+					// Comportamiento normal por defecto (ej: solo pusiste 'ven_com_id')
+					$mapa[$columna] = $alias . '.' . $columna;
+				}
+			}
 
-		// 	foreach ($filter->filters as $key => $filterItem) {
-		// 		if (!empty($filterItem->filters)) {
-		// 			$this->applyNestedFilter($sql, $filterItem, $listaCampos);
-		// 		} else {
-		// 			$this->addSimpleFilter($filterItem, $key, $where, $valWhere, $listaCampos);
-		// 		}
-		// 	}
+			return $mapa;
+		}
 
-		// 	if (!empty($where)) {
-		// 		$expWhere = implode(' ' . $filter->logic . ' ', $where);
-		// 		$this->applyWhereClause($sql, $filter->logic, $expWhere, $valWhere);
-		// 	}
-		// }
+		public function paramsNuevoRefactorizado($order = '', $sql, $params = '', $listaCampos = [])
+        {
+            // Validamos si realmente vino un parámetro válido de Kendo
+            $kendo = (is_array($params) && isset($params[0])) ? $params[0] : null;
 
-		// private function applyNestedFilter($sql, $filter, $listaCampos): void
-		// {
-		// 	$iWhere = [];
-		// 	$iValWhere = [];
+            if ($kendo) {
+                
+                // ----------------------------------------------------
+                // 1. APLICACIÓN DE FILTROS
+                // ----------------------------------------------------
+                if (isset($kendo->filter) && is_object($kendo->filter)) {
+                    $where = [];
+                    $valWhere = [];
+                    
+                    foreach ($kendo->filter->filters as $key => $filter) {
+                        // Si el filtro está anidado (ej. Kendo agrupa filtros)
+                        if (isset($filter->filters)) {
+                            $iWhere = [];
+                            $iValWhere = [];
+                            
+                            foreach ($filter->filters as $iKey => $iFilter) {
+                                // VALIDACIÓN DE SEGURIDAD: Evita errores si el campo no existe en el mapa
+                                if (!isset($listaCampos[$iFilter->field])) continue;
 
-		// 	foreach ($filter->filters as $iKey => $iFilter) {
-		// 		$iValFilter = $iFilter->value;
-		// 		$iWhere[] = sprintf($this->listaOperadores[$iFilter->operator]['expr'], 
-		// 						$listaCampos[$iFilter->field], 
-		// 						$iFilter->field . $iKey);
-		// 		$iValWhere[$iFilter->field . $iKey] = 
-		// 			sprintf($this->listaOperadores[$iFilter->operator]['val'], $iValFilter);
-		// 	}
+                                // ✨ MAGIA AQUÍ (Filtros anidados): Pasamos el valor por el formateador de fechas
+                                $iValFilter = $this->formatearFiltroKendo($iFilter->value);
+                                
+                                $iWhere[] = sprintf($this->listaOperadores[$iFilter->operator]['expr'], $listaCampos[$iFilter->field], $iFilter->field . $iKey);
+                                $iValWhere[$iFilter->field . $iKey] = sprintf($this->listaOperadores[$iFilter->operator]['val'], $iValFilter);
+                            }
+                            
+                            if (!empty($iWhere)) {
+                                $iExpWhere = implode(' ' . $filter->logic . ' ', $iWhere);
+                                $sql->where($iExpWhere, $iValWhere, TRUE);
+                            }
+                            
+                        } else {
+                            // Filtro de un solo nivel
+                            if (!isset($listaCampos[$filter->field])) continue; // Seguridad
 
-		// 	$iExpWhere = implode(' ' . $filter->logic . ' ', $iWhere);
-		// 	$this->applyWhereClause($sql, $filter->logic, $iExpWhere, $iValWhere);
-		// }
+                            // ✨ MAGIA AQUÍ (Filtros simples): Pasamos el valor por el formateador de fechas
+                            $valFilter = $this->formatearFiltroKendo($filter->value);
+                            
+                            $where[] = sprintf($this->listaOperadores[$filter->operator]['expr'], $listaCampos[$filter->field], $filter->field . $key);
+                            $valWhere[$filter->field . $key] = sprintf($this->listaOperadores[$filter->operator]['val'], $valFilter);
+                        }
+                    }
+                    
+                    if (!empty($where)) {
+                        $expWhere = implode(' ' . $kendo->filter->logic . ' ', $where);
+                        $sql->where($expWhere, $valWhere, TRUE);
+                    }
+                }
+                
+                // ----------------------------------------------------
+                // 2. APLICACIÓN DE ORDEN (SORTS)
+                // ----------------------------------------------------
+                if (isset($kendo->sort) && is_array($kendo->sort) && count($kendo->sort) > 0) {
+                    $orders = [];
+                    foreach ($kendo->sort as $sort) {
+                        if (isset($listaCampos[$sort->field])) { // Seguridad
+                            $orders[] = $listaCampos[$sort->field] . ' ' . $sort->dir;
+                        }
+                    }
+                    
+                    $sql->order(count($orders) > 0 ? implode(', ', $orders) : $order);
+                } else {
+                    $sql->order($order);
+                }
 
-		// private function addSimpleFilter($filter, $key, &$where, &$valWhere, $listaCampos): void
-		// {
-		// 	$valFilter = $filter->value;
-		// 	$where[] = sprintf($this->listaOperadores[$filter->operator]['expr'], 
-		// 					$listaCampos[$filter->field], 
-		// 					$filter->field . $key);
-		// 	$valWhere[$filter->field . $key] = 
-		// 		sprintf($this->listaOperadores[$filter->operator]['val'], $valFilter);
-		// }
+                // ----------------------------------------------------
+                // 3. APLICACIÓN DE PAGINACIÓN (LIMIT)
+                // ----------------------------------------------------
+                $pageSize = $kendo->pageSize ?? 0;
+                $skip = $kendo->skip ?? 0;
 
-		// private function applyWhereClause($sql, $logic, $condition, $bindings): void
-		// {
-		// 	if (strtolower($logic) === 'or') {
-		// 		$sql->where($condition, $bindings, true);
-		// 	} else {
-		// 		$sql->where($condition, $bindings, true);
-		// 	}
-		// }
+                if ($pageSize > 0) {
+                    // Pedimos +1 para el truco de saber si hay más páginas sin hacer un COUNT extra
+                    $sql->limit($skip, $pageSize + 1);
+                }
 
-		// private function applySorting($sql, $sort, $defaultOrder, $listaCampos): void
-		// {
-		// 	if (is_array($sort)) {
-		// 		$orders = array_map(function($item) use ($listaCampos) {
-		// 			return $listaCampos[$item->field] . ' ' . $item->dir;
-		// 		}, $sort);
+            } else {
+                // Si no hay params de Kendo, aplicamos el orden por defecto
+                $sql->order($order);
+            }
 
-		// 		if (!empty($orders)) {
-		// 			$sql->order(implode(', ', $orders));
-		// 			return;
-		// 		}
-		// 	}
+            // Ejecutamos la consulta
+            $sql->prepare();
+            $result = $sql->fetchAll();
 
-		// 	$sql->order($defaultOrder);
-		// }
+            // ----------------------------------------------------
+            // 4. LÓGICA DE RETORNO Y TOTALES (El truco inteligente)
+            // ----------------------------------------------------
+            $resultNuevo = $result;
+            $cantidadObtenida = count($result);
+            $pageSize = $kendo->pageSize ?? 0;
+            $skip = $kendo->skip ?? 0;
 
-		// private function calculateTotal(array $result, $params): int
-		// {
-		// 	$indice = array_key_last($result);
-		// 	$baseTotal = ($indice === null) ? 0 : $indice + 1;
+            // Arreglamos el límite dinámicamente usando el $pageSize
+            if ($pageSize > 0 && $cantidadObtenida > $pageSize) {
+                $resultNuevo = array_slice($result, 0, $pageSize); // Cortamos al tamaño exacto solicitado
+            }
 
-		// 	if ($this->shouldApplyPagination($params)) {
-		// 		$total = $params[0]->skip + $baseTotal;
-		// 		return ($total >= 50) ? $total + 1 : $total;
-		// 	}
+            $total = $skip + $cantidadObtenida; 
 
-		// 	return $baseTotal;
-		// }
+            return ['rs' => $resultNuevo, 'total' => $total];
+        }
+
+        /**
+         * ✨ NUEVA FUNCIÓN HELPER:
+         * Detecta y convierte las fechas de Kendo UI (UTC ISO 8601) 
+         * al formato nativo de MySQL en la zona horaria local.
+         */
+        protected function formatearFiltroKendo($valor) {
+            if (is_string($valor) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/', $valor)) {
+                try {
+                    $fecha = new DateTime($valor);
+                    
+                    // Convertimos a la zona horaria local (Garantiza que la hora coincida con el servidor de la empresa)
+                    $fecha->setTimezone(new DateTimeZone('America/Lima')); 
+                    
+                    $hora = $fecha->format('H:i:s');
+                    
+                    // Si es exactamente la medianoche, es un DatePicker normal (columna DATE)
+                    if ($hora === '00:00:00') {
+                        return $fecha->format('Y-m-d'); 
+                    } else {
+                        // Si trae horas, es un DateTimePicker (columna DATETIME)
+                        return $fecha->format('Y-m-d H:i:s'); 
+                    }
+                } catch (Exception $e) {
+                    return $valor;
+                }
+            }
+            return $valor;
+        }
+
+
 	}
+
+	

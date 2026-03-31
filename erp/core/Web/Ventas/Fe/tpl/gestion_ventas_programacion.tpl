@@ -652,7 +652,7 @@
 													},
 													componentType: 'modern',
 													fillMode: 'outline',
-													format: '{0:d}',
+													format: '{0:dd/MM/yyyy}',
 													dateInput: true,
 													autoFill: true,
 													value: new Date()

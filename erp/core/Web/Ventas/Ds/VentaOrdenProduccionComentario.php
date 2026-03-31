@@ -48,4 +48,29 @@ class Ventas_Ds_VentaOrdenProduccionComentario extends Fw_Ds_Ds
         
         return $this->paramsNuevo('_vopc.ven_ord_prod_com_orden asc, _vopc.ven_ord_prod_com_id asc', $sql , json_decode($datos['params']) , $listaCampos);
     }
+
+    public function ListadoNuevo($datos){
+        
+        $listaCampos = [
+            'ven_ord_prod_com_id' => '_vopc.ven_ord_prod_com_id',
+            'ven_ord_prod_com__edo_id' => '_vopc.ven_ord_prod_com__edo_id',
+            'ven_ord_prod_com__ven_ord_prod_id' => '_vopc.ven_ord_prod_com__ven_ord_prod_id'
+
+        ];
+
+        $jsonJoin= (is_array($datos['joins'])) ? json_decode(json_encode($datos['joins'])) : json_decode($datos['joins']);
+
+        $joins = [
+            'comentario' => $jsonJoin->comentario ?? false,
+            'orden_produccion' => $jsonJoin->orden_produccion ?? false,
+            'estado' => $jsonJoin->estado ?? true
+        ];
+        
+        $sql = new Fw_Ds_Select();
+        
+        $sql->select()->from(['_vopc' => $this->tableName]);
+        
+        return $this->paramsNuevo('', $sql , json_decode($datos['params']) , $listaCampos);
+    }
+
 }

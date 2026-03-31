@@ -2,9 +2,13 @@
 
 	class Ventas_Ds_VentaPuerto extends Fw_Ds_Ds
 	{
-		private $tableName = TBL_VENTA_PUERTO;
-		private $tableId = 'ven_prt_id';
-		private $tableEstado = 'ven_prt__edo_id';
+		protected $tableName = TBL_VENTA_PUERTO;
+		protected $tableId = 'ven_prt_id';
+		protected $tableEstado = 'ven_prt__edo_id';
+		protected $alias = '_vp';
+		protected $columnasFiltro = ['ven_prt_id', 'ven_prt__edo_id'];
+		protected $columnasSelect = ['ven_prt_id', 'ven_prt_nombre', 'ven_prt_pais'];
+
 
 		public function getTable() {
 			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];

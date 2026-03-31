@@ -5924,17 +5924,34 @@
                                     ]
                                 }
                             },
-                            {
-                                type: 'text',
-                                name: 'ven_emp_nombre',
-                                label: 'Nombre',
-                                validation: {
-                                    rules: [
-                                        { type: 'empty' },
-                                        { type: 'maxLength[200]'}
-                                    ]
-                                }
-                            },
+							{
+								type: 'fields',
+								count: 'two',
+								fields: [
+									{
+										type: 'text',
+										name: 'ven_emp_nombre',
+										label: 'Nombre',
+										validation: {
+											rules: [
+												{ type: 'empty' },
+												{ type: 'maxLength[200]'}
+											]
+										}
+									},
+									{
+										type: 'text',
+										name: 'ven_emp_abreviatura',
+										label: 'Abreviatura',
+										validation: {
+											rules: [
+												{ type: 'empty' },
+												{ type: 'maxLength[200]'}
+											]
+										}
+									}
+								]
+							},
                             {
                                 type: 'fields',
                                 count: 'two',
@@ -15350,16 +15367,35 @@
 								}
 							},
 							{
-								type: 'text',
-								label: 'Vendedor - Nombre',
-								name: 'ven_arc_vendedor_nombre',
-								validation: {
-									optional: true,
-									rules: [
-										{ type: 'empty' }
-									]
-								}
+								type: 'fields',
+								count: 'two',
+								fields: [
+									{
+										type: 'text',
+										label: 'Vendedor - Nombre',
+										name: 'ven_arc_vendedor_nombre',
+										validation: {
+											optional: true,
+											rules: [
+												{ type: 'empty' }
+											]
+										}
 
+									},
+									{
+										type: 'text',
+										label: 'Vendedor - Abreviatura',
+										name: 'ven_arc_vendedor_abreviatura',
+										validation: {
+											optional: true,
+											rules: [
+												{ type: 'empty' }
+											]
+										}
+
+									},
+
+								]
 							},
 							{
 								type: 'fields',
@@ -15553,6 +15589,7 @@
 					success: function(jsn){
 
 						jsn.datos.ven_arc_vendedor_nombre = jsn.datos.ven_arc_vendedor_nombre || jsn.datos.ven_emp_nombre_v;
+						jsn.datos.ven_arc_vendedor_abreviatura = jsn.datos.ven_arc_vendedor_abreviatura || jsn.datos.ven_emp_abreviatura_v;
 						jsn.datos.ven_arc_vendedor_tipo_identificacion = jsn.datos.ven_arc_vendedor_tipo_identificacion || jsn.datos.ven_emp_tipo_identificacion_v;
 						jsn.datos.ven_arc_vendedor_numero_identificacion = jsn.datos.ven_arc_vendedor_numero_identificacion || jsn.datos.ven_emp_numero_identificacion_v;
 						jsn.datos.ven_arc_vendedor_direccion = jsn.datos.ven_arc_vendedor_direccion || jsn.datos.ven_emp_direccion_v + ((jsn.datos.ven_emp_distrito_v) ? ', ' + jsn.datos.ven_emp_distrito_v: '' ) + ', ' + jsn.datos.ven_emp_departamento_v + ', ' + jsn.datos.ven_emp_pais_v;
@@ -15599,16 +15636,35 @@
 							}
 						},
 						{
-							type: 'text',
-							label: 'Comprador - Nombre',
-							name: 'ven_arc_comprador_nombre',
-							validation: {
-								optional: true,
-								rules: [
-									{ type: 'empty' }
-								]
-							}
+							type: 'fields',
+							count: 'two',
+							fields: [
+								{
+									type: 'text',
+									label: 'Comprador - Nombre',
+									name: 'ven_arc_comprador_nombre',
+									validation: {
+										optional: true,
+										rules: [
+											{ type: 'empty' }
+										]
+									}
 
+								},
+								{
+									type: 'text',
+									label: 'Comprador - Abreviatura',
+									name: 'ven_arc_comprador_abreviatura',
+									validation: {
+										optional: true,
+										rules: [
+											{ type: 'empty' }
+										]
+									}
+
+								},
+
+							]
 						},
 						{
 							type: 'fields',
@@ -15820,6 +15876,7 @@
 					success: function(jsn){
 
 						jsn.datos.ven_arc_comprador_nombre = jsn.datos.ven_arc_comprador_nombre || jsn.datos.ven_emp_nombre_c;
+						jsn.datos.ven_arc_comprador_abreviatura = jsn.datos.ven_arc_comprador_abreviatura || jsn.datos.ven_emp_abreviatura_c;
 						jsn.datos.ven_arc_comprador_tipo_identificacion = jsn.datos.ven_arc_comprador_tipo_identificacion || jsn.datos.ven_emp_tipo_identificacion_c;
 						jsn.datos.ven_arc_comprador_numero_identificacion = jsn.datos.ven_arc_comprador_numero_identificacion || jsn.datos.ven_emp_numero_identificacion_c;
 						jsn.datos.ven_arc_comprador_direccion = jsn.datos.ven_arc_comprador_direccion || jsn.datos.ven_emp_direccion_c + ((jsn.datos.ven_emp_distrito_c) ? ', ' + jsn.datos.ven_emp_distrito_c: '' ) + ', ' + jsn.datos.ven_emp_departamento_c + ', ' + jsn.datos.ven_emp_pais_c;
@@ -18110,26 +18167,43 @@
                                 }
                             },
 							{
-								type: 'date',
-								name: 'ven_ord_prod_fecha',
-								id: 'dateFechaOrdenProduccion',
-								label: 'Fecha Orden Producción',
-								date: {
-									label: {
-										content: 'Fecha Orden Producción'
+								type: 'fields',
+								count: 'two',
+								fields: [
+									{
+										type: 'date',
+										name: 'ven_ord_prod_fecha',
+										id: 'dateFechaOrdenProduccion',
+										label: 'Fecha Orden Producción',
+										date: {
+											label: {
+												content: 'Fecha Orden Producción'
+											},
+											componentType: 'modern',
+											fillMode: 'outline',
+											format:  "dd/MM/yyyy",
+											dateInput: true,
+											autoFill: true
+										},
+										validation: {
+											optional: true,
+											rules: [
+												{ type: 'empty' }
+											]
+										}
 									},
-									componentType: 'modern',
-									fillMode: 'outline',
-									format:  "dd/MM/yyyy",
-									dateInput: true,
-									autoFill: true
-								},
-								validation: {
-									optional: true,
-									rules: [
-										{ type: 'empty' }
-									]
-								}
+									{
+										type: 'text',
+										name: 'ven_ord_prod_productor',
+										label: 'Orden Producción - Productor',
+										validation: {
+											optional: true,
+											rules: [
+												{ type: 'empty' }
+											]
+										}
+									}
+								]
 							},
 							{
 								type: 'fields',
@@ -18148,8 +18222,8 @@
 									},
 									{
 										type: 'text',
-										name: 'ven_ord_prod_productor',
-										label: 'Orden Producción - Productor',
+										name: 'ven_ord_prod_cliente_abreviatura',
+										label: 'Orden Producción - Cliente Abreviatura',
 										validation: {
 											optional: true,
 											rules: [
@@ -18388,6 +18462,7 @@
 
 						jsn.datos.ven_ord_prod_fecha = jsn.datos.ven_ord_prod_fecha || jsn.datos.ven_arc_fecha_archivo;
 						jsn.datos.ven_ord_prod_cliente = jsn.datos.ven_ord_prod_cliente || jsn.datos.ven_arc_comprador_nombre || jsn.datos.ven_emp_nombre_c;
+						jsn.datos.ven_ord_prod_cliente_abreviatura = jsn.datos.ven_ord_prod_cliente_abreviatura || jsn.datos.ven_arc_comprador_abreviatura || jsn.datos.ven_emp_abreviatura_c;
 						jsn.datos.ven_ord_prod_productor = jsn.datos.ven_ord_prod_productor || jsn.datos.ven_arc_vendedor_nombre || jsn.datos.ven_emp_nombre_v;
 						jsn.datos.ven_ord_prod_embarcador = jsn.datos.ven_ord_prod_embarcador || jsn.datos.ven_arc_vendedor_nombre || jsn.datos.ven_emp_nombre_v;
 						jsn.datos.ven_ord_prod_destino__ven_prt_id = jsn.datos.ven_ord_prod_destino__ven_prt_id || jsn.datos.ven_arc_descarga__ven_prt_id;

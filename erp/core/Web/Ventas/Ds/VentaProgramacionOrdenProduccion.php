@@ -2,9 +2,13 @@
 
 	class Ventas_Ds_VentaProgramacionOrdenProduccion extends Fw_Ds_Ds
 	{
-		private $tableName = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
-		private $tableId = 'ven_prog_ord_prod_id';
-		private $tableEstado = 'ven_prog_ord_prod__edo_id';
+		protected $tableName = TBL_VENTA_PROGRAMACION_ORDEN_PRODUCCION;
+		protected $tableId = 'ven_prog_ord_prod_id';
+		protected $tableEstado = 'ven_prog_ord_prod__edo_id';
+		
+		protected $alias = '_vpop';
+		protected $columnasFiltro = ['ven_prog_ord_prod_id', 'ven_prog_ord_prod__edo_id'];
+		protected $columnasSelect = ['ven_prog_ord_prod_id', 'ven_prog_ord_prod_contenedor'];
 
 		public function getTable() {
 			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];

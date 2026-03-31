@@ -2,9 +2,13 @@
 
 	class Ventas_Ds_VentaArchivoProducto extends Fw_Ds_Ds
 	{
-		private $tableName = TBL_VENTA_ARCHIVO_PRODUCTO;
-        private $tableId = 'ven_arc_prod_id';
-        private $tableEstado = 'ven_arc_prod__edo_id';
+		protected $tableName = TBL_VENTA_ARCHIVO_PRODUCTO;
+        protected $tableId = 'ven_arc_prod_id';
+        protected $tableEstado = 'ven_arc_prod__edo_id';
+
+		protected $alias = '_vap';
+		protected $columnasFiltro = ['ven_arc_prod_id', 'ven_arc_prod__edo_id', 'ven_arc_prod__ven_arc_id', 'ven_arc_prod__ven_prod_id'];
+		protected $columnasSelect = ['ven_arc_prod_id', 'ven_arc_prod_titulo', 'ven_arc_prod_nombre', 'ven_arc_prod_precio', 'ven_arc_prod_cantidad'];
 
         public function getTable() {
 			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];

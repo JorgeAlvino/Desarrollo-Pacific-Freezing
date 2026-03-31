@@ -4,9 +4,13 @@
 
 	class Ventas_Ds_VentaProducto extends Fw_Ds_Ds
 	{
-		private $tableName = TBL_VENTA_PRODUCTO;
-		private $tableId = 'ven_prod_id';
-		private $tableEstado = 'ven_prod__edo_id';
+		protected $tableName = TBL_VENTA_PRODUCTO;
+		protected $tableId = 'ven_prod_id';
+		protected $tableEstado = 'ven_prod__edo_id';
+
+		protected $alias = '_vp';
+		protected $columnasFiltro = ['ven_prod_id', 'ven_prod__edo_id'];
+		protected $columnasSelect = ['ven_prod_id', 'ven_prod_titulo', 'ven_prod_nombre', 'ven_prod_titulo_op', 'ven_prod_codigo_op'];
 
 		public function getTable() {
 			return ['name' => $this->tableName, 'id' => $this->tableId, 'estado' => $this->tableEstado];
