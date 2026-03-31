@@ -27,6 +27,7 @@ var ErpDataSource = {
                     dataType: "jsonp"
                 }
             },
+            pageSize: 50,
             schema: {
                 data: 'data',
                 total: 'count'

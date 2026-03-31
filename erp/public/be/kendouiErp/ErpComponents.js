@@ -102,7 +102,7 @@ window.ERP.Components = {
     }
 };
 
-const ComponentesRenderizados = {};
+var ComponentesRenderizados = {};
 
 window.ERP.ComponentsInstancia = {
     render: function (config) {
